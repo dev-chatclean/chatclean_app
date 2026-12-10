@@ -1,67 +1,146 @@
-<img src="https://user-images.githubusercontent.com/2246121/282256557-1570674b-d142-4198-9740-69404cc6a339.png#gh-light-mode-only" width="100%" alt="Chat dashboard dark mode"/>
-<img src="https://user-images.githubusercontent.com/2246121/282256632-87f6a01b-6467-4e0e-8a93-7bbf66d03a17.png#gh-dark-mode-only" width="100%" alt="Chat dashboard"/>
+# ChatClean App
 
----
+Aplicativo móvel (iOS e Android) do ChatClean, o CRM omnichannel da ChatClean. O atendente usa o app para responder às conversas, acompanhar notificações e trabalhar fora do computador, conectado ao servidor `chat.chatclean.com.br`.
 
-# Chatwoot
+Este repositório é um fork do [Chatwoot Mobile App](https://github.com/chatwoot/chatwoot-mobile-app), mantido em `dev-chatclean/chatclean_app`. As histórias ficam no Jira, no épico CCV2-67.
 
-Mobile app for chatwoot platform. Built with React Native and Expo.
+## Stack
 
-<p>
-   <a href="https://github.com/react-native-community/releases/blob/master/CHANGELOG.md"><img src="https://img.shields.io/github/package-json/dependency-version/chatwoot/chatwoot-mobile-app/react-native?color=%2361dafb" alt="Project Dependencies"></a>
-   <img src="https://img.shields.io/github/package-json/dependency-version/chatwoot/chatwoot-mobile-app/expo?color=%2361dafb" alt="Expo">
-  <img src="https://img.shields.io/discord/647412545203994635" alt="Discord">
-  <a href="https://discord.gg/cJXdrwS"><img src="https://img.shields.io/badge/chat-Discord-violet?logo=discord" alt="Chat on Discord"></a>
-   <a href="http://makeapullrequest.com"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg" alt="Chat on Discord"></a>
- <img src="https://img.shields.io/github/license/chatwoot/chatwoot-mobile-app" alt="License">
-</p>
+- React Native 0.86, Expo SDK 57 e TypeScript
+- React Navigation, Redux Toolkit + redux-persist
+- twrnc (Tailwind) com as paletas Radix; o verde da marca entra no lugar da escala `blue`
+- axios, ActionCable (tempo real), FlashList, Reanimated
+- Firebase Messaging + Notifee (push), Sentry (erros), i18n-js (traduções)
+- Jest + Testing Library
 
-- **Supported Chatwoot version:** 3.13.0+
-- **Supported iOS versions**: 13.4+
-- **Supported Android versions**: 6.0+
+## Pré-requisitos
 
-## Features
+| Ferramenta | Versão | Observação |
+| --- | --- | --- |
+| Node | 22 | |
+| pnpm | 10.11 | `corepack enable` já usa a versão do `package.json` |
+| JDK | 17 | no Mac: `brew install openjdk@17` |
+| Android SDK | API 36 | Android Studio ou `brew install --cask android-commandlinetools` |
+| Xcode | 27 ou mais novo | só no Mac, para o iOS |
+| CocoaPods | 1.17 | `brew install cocoapods` |
+| EAS CLI | mais recente | `npx eas-cli@latest`, login com a conta Expo da ChatClean |
 
-- Do not miss out on the new customers
-- Follow up on customer conversations on go
-- Reply easily with canned responses
-- Receive realtime notifications about system activities
-- Communicate with other team members via private notes
-- Assign statuses to your conversations
-  ... and more to come!
+No Mac, deixe no shell:
 
-## Download Android/iOS application
+```sh
+export JAVA_HOME=/opt/homebrew/opt/openjdk@17
+export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools   # ou ~/Library/Android/sdk com o Android Studio
+export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+```
 
-<p >
-  <a href="https://apps.apple.com/app/id1495796682">
-    <img alt="Download on the App Store" title="App Store" src="http://i.imgur.com/0n2zqHD.png" width="140">
-  </a>
+## Primeira vez
 
-  <a href="https://play.google.com/store/apps/details?id=com.chatwoot.app&hl=en">
-    <img alt="Get it on Google Play" title="Google Play" src="http://i.imgur.com/mtGRPuM.png" width="140">
-  </a>
-</p>
+```sh
+pnpm install
+cp .env.example .env
+cp firebase-placeholders/google-services.json .
+cp firebase-placeholders/GoogleService-Info.plist .
+```
 
-## Testing
+No `.env`, preencha pelo menos:
 
-To help with testing app updates before they're released, you can:
+```sh
+EXPO_PUBLIC_CHATWOOT_BASE_URL=https://chat.chatclean.com.br
+EXPO_PUBLIC_ANDROID_GOOGLE_SERVICES_FILE=./google-services.json
+EXPO_PUBLIC_IOS_GOOGLE_SERVICES_FILE=./GoogleService-Info.plist
+EXPO_PUBLIC_ALLOW_SERVER_CHANGE=true   # mostra "Change URL" no login, útil em desenvolvimento
+SENTRY_DISABLE_AUTO_UPLOAD=true        # sem isso o build local tenta enviar os símbolos ao Sentry e falha
+```
 
-Sign up to be a beta tester
+Os arquivos de `firebase-placeholders/` são falsos: servem só para o app compilar e abrir. O push de verdade depende do projeto Firebase da ChatClean (CCV2-70). Os arquivos reais nunca vão para o repositório. O `.env`, o `google-services.json` e o `GoogleService-Info.plist` da raiz estão no `.gitignore`.
 
-- [Android](https://play.google.com/apps/testing/com.chatwoot.app) - Open this link from your Android device
-- [iOS](https://testflight.apple.com/join/yQ4yoSx4) - Open this link from your iOS device
+Depois, gere as pastas nativas:
 
-You can leave the Beta testing program at any time:
+```sh
+npx expo prebuild --clean
+```
 
-- On Android, [click this link](https://play.google.com/apps/testing/com.chatwoot.app) while logged in with your Google Play email address used to opt-in for the Beta program, then click **Leave the program**.
-- On iOS, access the `Chatwoot` app page in TestFlight and click **Stop Testing**.
+Use sempre `--clean`. Um prebuild que falhou no meio deixa `android/` ou `ios/` incompletos, e o build seguinte quebra com erros como `app.notifee:core not found`.
 
-## Feedback & Contributing
+## Rodar no Android (emulador)
 
-Feel free to send us feedback on [X](https://x.com/chatwootapp) or [file an issue](https://github.com/chatwoot/chatwoot-mobile-app/issues).
+1. Crie o emulador uma vez, por exemplo um Pixel 7 com `system-images;android-36;google_apis;arm64-v8a`, e ligue-o.
+2. Rode `npx expo run:android`. Ele compila, instala e sobe o Metro.
 
-If you wish to contribute, please take a quick look at the [CONTRIBUTING.md](https://www.chatwoot.com/docs/contributing-guide/mobile-app/setup-guide).
+Se o app abrir com a tela preta, é porque abriu antes de o Metro ficar pronto. Com o Metro de pé, rode:
 
-If there's anything you'd like to chat about, please feel free to join our [Discord](https://discord.gg/cJXdrwS) chat!
+```sh
+adb reverse tcp:8081 tcp:8081
+adb shell am start -a android.intent.action.VIEW \
+  -d "chatwootapp://expo-development-client/?url=http%3A%2F%2F127.0.0.1%3A8081"
+```
 
-_Chatwoot_ &copy; 2017-2026, Chatwoot Inc - Released under the MIT License.
+## Rodar no iOS (simulador)
+
+No Xcode 27, o `npx expo run:ios` confunde o simulador com um aparelho físico e pede assinatura de código. Compile direto com o `xcodebuild`:
+
+```sh
+cd ios && pod install && cd ..
+xcrun simctl list devices available            # pegue o UDID de um iPhone
+xcrun simctl boot <UDID>
+
+SENTRY_DISABLE_AUTO_UPLOAD=true xcodebuild \
+  -workspace ios/ChatClean.xcworkspace -scheme ChatClean \
+  -configuration Debug -sdk iphonesimulator \
+  -destination 'id=<UDID>' -derivedDataPath ios/build \
+  CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO build
+
+xcrun simctl install <UDID> ios/build/Build/Products/Debug-iphonesimulator/ChatClean.app
+npx expo start --dev-client
+xcrun simctl launch <UDID> br.com.chatclean.app
+```
+
+- **Onde ver o simulador:** o Xcode 27 não tem mais o app Simulator. A tela do iPhone aparece no DeviceHub (`/Applications/Xcode.app/Contents/Applications/DeviceHub.app`).
+- **Se o `simctl` travar:** rode `killall -9 com.apple.CoreSimulator.CoreSimulatorService` e ligue o simulador de novo.
+- **Espaço em disco:** o build do iOS ocupa muitos GB. Se aparecer `No space left on device`, apague `ios/build` e `android/app/build`, que são recriados no próximo build.
+
+## Metro e dados salvos
+
+- Depois de mudar o `.env` ou o `app.config.ts`, pare o Metro e suba de novo com `npx expo start --dev-client --clear`. Um Metro antigo continua servindo o código velho.
+- O app guarda o servidor e a sessão no armazenamento local. Se ele abrir com um servidor errado depois de uma mudança, limpe os dados:
+  - Android: `adb shell pm clear br.com.chatclean.app`
+  - iOS: desinstale com `xcrun simctl uninstall <UDID> br.com.chatclean.app`
+
+## Testes e lint
+
+```sh
+pnpm lint            # ESLint + Prettier
+npx tsc --noEmit     # tipos
+pnpm test            # Jest
+```
+
+Os três rodam no CI (`.github/workflows/ci.yml`) em todo pull request e precisam passar antes do merge.
+
+## Builds com o EAS
+
+O app está ligado ao projeto Expo `@chatcleancode/chatclean-app`. Os perfis ficam em `eas.json`:
+
+| Perfil | Para quê |
+| --- | --- |
+| `development` | dev client instalável em aparelho, com "Change URL" |
+| `development-simulator` | o mesmo, para o simulador do iOS |
+| `preview` | build interno para testar antes das lojas, com "Change URL" |
+| `production` | lojas; servidor fixo em `chat.chatclean.com.br` e versão incrementada pelo EAS |
+
+```sh
+npx eas-cli@latest build -p android --profile preview
+npx eas-cli@latest build -p ios --profile development-simulator
+```
+
+As chaves (Apple, Google, Sentry, Firebase) ficam nos secrets do EAS e do GitHub, nunca no repositório.
+
+## Como contribuir
+
+- **Branches:** saem de `develop` e levam a chave do Jira, por exemplo `feature/CCV2-70-push`.
+- **Commits:** no padrão Conventional Commits com a chave, por exemplo `feat(push): CCV2-70 register device token`.
+- **Pull requests:** vão para `develop` e precisam do CI verde. Se mudam telas, levam prints do iOS e do Android; a checagem `UI evidence` cobra isso.
+- **Atualizações do Chatwoot:** os textos de marca são trocados na carga, em `src/i18n/brandTranslations.js`, e os arquivos de tradução continuam iguais aos do upstream. Assim as atualizações do Chatwoot entram com menos conflito.
+
+## Licença
+
+MIT. O código de origem é do Chatwoot Inc.; veja [LICENSE](LICENSE).
