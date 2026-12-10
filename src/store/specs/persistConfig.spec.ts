@@ -112,7 +112,7 @@ describe('store persistence', () => {
     const { store } = await loadStore();
 
     expect(store.getState().auth.accessToken).toBeNull();
-    expect(store.getState().settings.installationUrl).toBe('https://app.chatwoot.com/');
+    expect(store.getState().settings.installationUrl).toBe('https://chat.chatclean.com.br/');
   });
 
   it('clears the saved session on logout and keeps the server', async () => {

@@ -17,6 +17,9 @@ const dark = create({
       colors: {
         ...twConfig.theme.extend.colors,
         ...darkColors,
+        // ChatClean (CCV2-69): brand green as the accent scale, matching tailwind.config.ts.
+        blue: darkColors.grass,
+        blueA: darkColors.grassA,
         gray: { ...darkColors.gray, 50: '#111113' },
         surface: '#1C1C1E',
         call: {

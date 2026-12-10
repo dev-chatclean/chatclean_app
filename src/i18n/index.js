@@ -34,10 +34,11 @@ import uk from './uk.json';
 import vi from './vi.json';
 import zh_CN from './zh_CN.json';
 import zh_TW from './zh_TW.json';
+import { brandTranslations } from './brandTranslations';
 
 i18n.locale = 'en';
 i18n.fallbacks = true;
-i18n.translations = {
+i18n.translations = brandTranslations({
   af,
   ar,
   ca,
@@ -73,6 +74,6 @@ i18n.translations = {
   zh_CN,
   zh_TW,
   zh: zh_CN,
-};
+});
 
 export default i18n;
