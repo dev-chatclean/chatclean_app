@@ -1,4 +1,5 @@
 import i18n from 'i18n-js';
+import merge from 'lodash/merge';
 
 import af from './af.json';
 import ar from './ar.json';
@@ -35,6 +36,10 @@ import vi from './vi.json';
 import zh_CN from './zh_CN.json';
 import zh_TW from './zh_TW.json';
 import { brandTranslations } from './brandTranslations';
+// ChatClean (CCV2-71): missing pt_BR strings and ChatClean vocabulary (Canal, Notificações),
+// layered over the upstream file so it keeps merging cleanly.
+import chatcleanEn from './chatclean/en.json';
+import chatcleanPtBR from './chatclean/pt_BR.json';
 
 i18n.locale = 'en';
 i18n.fallbacks = true;
@@ -45,7 +50,7 @@ i18n.translations = brandTranslations({
   cs,
   da,
   de,
-  en,
+  en: merge({}, en, chatcleanEn),
   el,
   es,
   fa,
@@ -61,7 +66,7 @@ i18n.translations = brandTranslations({
   nl,
   no,
   pl,
-  pt_BR,
+  pt_BR: merge({}, pt_BR, chatcleanPtBR),
   pt,
   ro,
   ru,

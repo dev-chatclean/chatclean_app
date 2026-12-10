@@ -1,0 +1,372 @@
+{
+  "LOGIN": {
+    "LOGIN_VIA_SSO": "Entrar com SSO",
+    "SSO_AUTH_FAILED": "Não foi possível entrar com SSO. Confira seus dados e tente de novo.",
+    "SSO_INVALID_RESPONSE": "Resposta inválida do SSO. Tente de novo.",
+    "SSO_UNEXPECTED_ERROR": "Ocorreu um erro inesperado ao entrar com SSO. Tente de novo.",
+    "MFA_SETUP_REQUIRED": {
+      "TITLE": "Verificação em duas etapas obrigatória",
+      "MESSAGE": "Sua conta exige a verificação em duas etapas. Entre no ChatClean pelo navegador para ativá-la e depois volte aqui.",
+      "OPEN_WEB": "Abrir no navegador",
+      "DISMISS": "OK"
+    }
+  },
+  "MFA": {
+    "TITLE": "Verificação em duas etapas",
+    "CANCEL": "Cancelar e voltar ao login",
+    "EMAIL": {
+      "TITLE": "Confira seu e-mail",
+      "DESCRIPTION": "Você está entrando por um aparelho novo.",
+      "INSTRUCTIONS": "Digite o código de 6 dígitos enviado para o seu e-mail",
+      "REMEMBER_DEVICE": "Não perguntar de novo neste aparelho por 30 dias"
+    },
+    "TABS": {
+      "AUTHENTICATOR_APP": "App autenticador",
+      "BACKUP_CODE": "Código de backup"
+    },
+    "INSTRUCTIONS": {
+      "AUTHENTICATOR": "Digite o código de 6 dígitos do seu app autenticador",
+      "BACKUP": "Digite um dos seus códigos de backup"
+    },
+    "PLACEHOLDERS": {
+      "BACKUP_CODE": "Código de backup"
+    },
+    "BUTTONS": {
+      "VERIFY": "Verificar",
+      "VERIFYING": "Verificando..."
+    }
+  },
+  "CONVERSATION": {
+    "HEADER": {
+      "SEARCH": "Pesquisar",
+      "FILTER": "Filtrar",
+      "CLOSE": "Fechar",
+      "SELECT_ALL": "Selecionar todas",
+      "SELECT_ALL_TITLE": "Selecionar todas",
+      "DESELECT_ALL": "Desmarcar todas",
+      "SELECT_ITEMS": "Selecionar conversas",
+      "SELECTED_COUNT": "%{count} selecionadas",
+      "DONE": "Concluir",
+      "MORE": "Mais",
+      "BACK_TO_MESSAGES": "Voltar às mensagens",
+      "BACK": "Voltar",
+      "VOICE_CALL_FAILED": "Não foi possível iniciar a ligação.",
+      "WHATSAPP_CALL_FAILED": "Não foi possível iniciar a ligação pelo WhatsApp.",
+      "WHATSAPP_CALL_PERMISSION_REQUESTED": "Pedimos ao contato permissão para ligar. Tente de novo quando ele aceitar.",
+      "WHATSAPP_CALL_PERMISSION_PENDING": "O pedido de permissão para ligar já foi enviado há pouco. Tente de novo quando o contato aceitar.",
+      "CALL_UNAVAILABLE": "Ainda não dá para ligar pelo app. Faça a ligação pelo navegador."
+    },
+    "BULK": {
+      "LABEL": "Etiqueta",
+      "ASSIGN": "Atribuir",
+      "STATUS": "Status",
+      "ADD_LABEL": "Adicionar etiqueta",
+      "ASSIGN_TO": "Atribuir a",
+      "SEARCH_AGENTS": "Pesquisar agentes",
+      "SEARCH_LABELS": "Pesquisar etiquetas"
+    },
+    "SPLIT_VIEW": {
+      "EMPTY": "Selecione uma conversa para vê-la aqui"
+    },
+    "FILTERS": {
+      "RESET": "Limpar filtros",
+      "INBOX": {
+        "TITLE": "Filtrar por canal"
+      }
+    },
+    "EXPAND_REPLY": "Expandir resposta",
+    "COMPOSE": {
+      "REPLY": "Responder",
+      "PRIVATE_NOTE": "Mensagem privada",
+      "CLOSE": "Fechar",
+      "SEND": "Enviar"
+    },
+    "PRIVATE_NOTE_SHORT": "Mensagem privada",
+    "NOT_FOUND": {
+      "CLOSE": "Fechar",
+      "PANE_DESCRIPTION": "Confira sua conexão e tente de novo. A conversa também pode ter sido apagada ou movida."
+    },
+    "EMAIL_HEAD": {
+      "CC_BCC": "Cc/Cco",
+      "REMOVE_CC": "Remover Cc e Cco",
+      "REMOVE_BCC": "Remover Cco"
+    },
+    "RESOLVE": "Resolver",
+    "REOPEN": "Reabrir",
+    "OPEN": "Abrir",
+    "AUDIO_NOT_AVAILABLE": "Não foi possível carregar este áudio",
+    "FILE_LOAD_ERROR": "Erro ao carregar o arquivo",
+    "FILE_PREVIEW_ERROR": "Não foi possível mostrar o arquivo",
+    "REQUIRED_ATTRIBUTES": {
+      "TITLE": "Informações obrigatórias",
+      "INTRO_ONE": "Preencha este campo para resolver a conversa. Nada é salvo se você fechar.",
+      "INTRO_OTHER": "Preencha estes %{count} campos para resolver a conversa. Nada é salvo se você fechar.",
+      "NEEDS_ATTENTION_ONE": "1 campo precisa de atenção antes de resolver esta conversa.",
+      "NEEDS_ATTENTION_OTHER": "%{count} campos precisam de atenção antes de resolver esta conversa.",
+      "ALL_FILLED": "Tudo preenchido. Resolva para encerrar esta conversa.",
+      "RESOLVE": "Resolver conversa",
+      "SAVE_ERROR": "Não foi possível salvar os atributos. Tente de novo.",
+      "RESOLVE_ERROR": "Os atributos foram salvos, mas não foi possível resolver a conversa. Tente de novo.",
+      "SEARCH_OPTIONS": "Pesquisar em %{count} opções",
+      "DISCARD": {
+        "TITLE": "Descartar alterações?",
+        "MESSAGE": "Os valores que você digitou não serão salvos.",
+        "KEEP_EDITING": "Continuar editando",
+        "CONFIRM": "Descartar"
+      },
+      "PLACEHOLDERS": {
+        "REQUIRED": "Obrigatório",
+        "SELECT": "Selecionar",
+        "CHOOSE": "Escolher",
+        "TYPE_HERE": "Digite aqui",
+        "NUMBER": "0,00",
+        "LINK": "https://",
+        "DATE": "Selecione uma data",
+        "CHOOSE_OPTION": "Escolha uma opção"
+      },
+      "CHECKBOX": {
+        "YES": "Sim",
+        "NO": "Não"
+      },
+      "VALIDATIONS": {
+        "REQUIRED": "Informe um valor válido",
+        "INVALID_URL": "Link inválido",
+        "INVALID_NUMBER": "Digite um número válido",
+        "INVALID_INPUT": "Valor inválido"
+      },
+      "BULK": {
+        "ALL_MISSING": "Não foi possível resolver as conversas porque faltam atributos obrigatórios",
+        "PARTIAL_SUCCESS": "Algumas conversas precisam de atributos obrigatórios antes de serem resolvidas e foram puladas"
+      }
+    },
+    "LONG_PRESS_ACTIONS": {
+      "TRANSLATE": "Traduzir"
+    },
+    "FAILED_TO_SEND": "Falha no envio",
+    "RETRY_MESSAGE": "Tentar de novo",
+    "RETRY_MESSAGE_ERROR": "Não foi possível reenviar a mensagem",
+    "TRANSLATE_SUCCESS": "Mensagem traduzida",
+    "TRANSLATE_ERROR": "Não foi possível traduzir a mensagem",
+    "VIEW_ORIGINAL": "Ver original",
+    "VIEW_TRANSLATED": "Ver tradução",
+    "EMAIL_HEADER": {
+      "VIEW_FULL_EMAIL": "Ver e-mail completo",
+      "FULL_EMAIL_TITLE": "E-mail"
+    },
+    "VOICE_CALL": {
+      "INCOMING_CALL": "Ligação recebida",
+      "OUTGOING_CALL": "Ligação feita",
+      "CALL_IN_PROGRESS": "Ligação em andamento",
+      "NO_ANSWER_OUTBOUND_LABEL": "Não atendida",
+      "NO_ANSWER_OUTBOUND_SUBTEXT": "O contato não atendeu",
+      "MISSED_CALL": "Ligação perdida",
+      "JOIN_CALL": "Entrar na ligação",
+      "CALL_BACK": "Ligar de volta",
+      "MISSED_CALL_INBOUND_SUBTEXT": "Nenhum agente atendeu",
+      "MISSED_CALL_DECLINED_BY": "Recusada por %{agentName}",
+      "MISSED_CALL_OUTSIDE_HOURS": "Fora do horário de atendimento",
+      "CALL_ENDED": "Ligação encerrada",
+      "HANDLED_BY": "Atendida por %{agentName}",
+      "NOT_ANSWERED_YET": "Ainda não atendida",
+      "CALLING": "Ligando…",
+      "TRANSCRIPT": "Transcrição",
+      "TRANSCRIPT_SHOW_MORE": "Mostrar mais",
+      "TRANSCRIPT_SHOW_LESS": "Mostrar menos"
+    },
+    "VOICE_WIDGET": {
+      "INCOMING_CALL": "Ligação recebida",
+      "UNKNOWN_CALLER": "Número desconhecido",
+      "END_CALL_TO_SWITCH_ACCOUNT": "Encerre a ligação para trocar de conta",
+      "MICROPHONE_BLOCKED_TITLE": "O microfone está desligado para o ChatClean",
+      "MICROPHONE_BLOCKED_BODY": "As ligações precisam do microfone. Ative-o nos Ajustes para fazer e atender ligações pelo app.",
+      "OPEN_SETTINGS": "Abrir ajustes",
+      "NOT_NOW": "Agora não",
+      "REJECT_CALL": "Recusar",
+      "JOIN_CALL": "Atender",
+      "END_CALL": "Encerrar",
+      "GO_TO_CONVERSATION": "Abrir conversa",
+      "ANSWER_UNAVAILABLE": "Ainda não dá para atender pelo app. Atenda pelo navegador.",
+      "REJECT_FAILED": "Não foi possível recusar a ligação",
+      "CALLING": "Ligando…",
+      "RINGING": "Chamando…",
+      "CONNECTING": "Conectando…",
+      "MUTE": "Silenciar",
+      "UNMUTE": "Ativar som",
+      "SPEAKER": "Alto-falante",
+      "AUDIO_ROUTE": "Áudio",
+      "ON_HOLD": "Em espera",
+      "RESUME": "Retomar",
+      "INCOMING_CALLS_COUNT": "%{count} ligações recebidas",
+      "END_AND_ANSWER": "Encerrar e atender",
+      "SILENCE_ALL": "Silenciar todas para mim",
+      "ANSWERING_ENDS_CURRENT": "Atender encerra a ligação em andamento",
+      "ANSWERING_THIS_ENDS_CURRENT": "Atender esta encerra a ligação em andamento",
+      "TAP_HINT": "Toque numa ligação para atender ou recusar. Silenciar todas só esconde para você; elas continuam tocando para os outros agentes.",
+      "RINGING_FOR": "Chamando há %{duration}",
+      "CALL_SCREEN_TITLE": "Áudio do ChatClean",
+      "VIEW": "Ver",
+      "HOLD": "Espera",
+      "ROUTE_EARPIECE": "Fone do aparelho",
+      "ROUTE_SPEAKER": "Alto-falante",
+      "ROUTE_BLUETOOTH": "Bluetooth",
+      "ROUTE_WIRED": "Fone com fio",
+      "ANSWERED_ELSEWHERE": "Esta ligação foi atendida por outro agente.",
+      "CALL_ALREADY_ENDED": "A pessoa desligou antes de você atender.",
+      "JOIN_FAILED": "Não foi possível conectar a ligação.",
+      "MINIMISE": "Minimizar ligação",
+      "RETURN_TO_CALL": "Voltar à ligação"
+    }
+  },
+  "SETTINGS": {
+    "AVAILABILITY_ERROR": "Não foi possível mudar seu status. Tente de novo.",
+    "AVAILABILITY": "Disponibilidade",
+    "STATUS": "Status",
+    "RECEIVE_CONVERSATIONS": "Receber conversas",
+    "RECEIVE_VOICE_CALLS": "Receber ligações",
+    "WORK_PAUSED": "Você não vai receber conversas nem ligações novas até ficar Online de novo.",
+    "APPEARANCE": "Aparência",
+    "APPEARANCE_SYSTEM": "Sistema",
+    "APPEARANCE_LIGHT": "Claro",
+    "APPEARANCE_DARK": "Escuro",
+    "APPEARANCE_SYSTEM_DESCRIPTION": "Sistema segue a aparência do aparelho."
+  },
+  "NOTIFICATION": {
+    "INBOX": "Notificações",
+    "SPLIT_VIEW_EMPTY": "Selecione uma notificação para ver a conversa",
+    "TYPES": {
+      "VOICE_CALL_MISSED": "Ligação perdida",
+      "SLA_MISSED_NEXT_RESPONSE": "Meta de SLA de Próxima Resposta não foi alcançada para a conversa"
+    }
+  },
+  "AVAILABILITY": {
+    "ONLINE": "Online",
+    "OFFLINE": "Offline"
+  },
+  "NOTIFICATION_PREFERENCE": {
+    "VOICE_CALL_MISSED": "Você perde uma ligação"
+  },
+  "FILTER": {
+    "ALL_INBOXES": "Todos os canais",
+    "FILTER_BY_INBOX": "Filtrar por canal",
+    "CHOOSE_INBOX": "Selecionar canal"
+  },
+  "CONTACT_DETAILS": {
+    "CALL_OPTIONS_TITLE": "Escolha como ligar",
+    "PHONE_DIALER": "Discador do telefone"
+  },
+  "CONTACT_CONVERSATIONS": {
+    "TITLE": "Conversas anteriores",
+    "EMPTY": "Nenhuma conversa anterior"
+  },
+  "CONVERSATION_LABELS": {
+    "EMPTY_LIST": "Por favor, adicione etiquetas à sua conta",
+    "NO_LABEL": "Nenhuma etiqueta atribuída",
+    "NO_RESULT": "Nenhuma etiqueta encontrada"
+  },
+  "CONTACT_LABELS": {
+    "EMPTY_LIST": "Por favor, adicione etiquetas à sua conta",
+    "NO_LABEL": "Nenhuma etiqueta atribuída"
+  },
+  "CONVERSATION_ATTACHMENT": {
+    "OPTIONS": {
+      "MACROS": "Macros",
+      "WHATSAPP_TEMPLATES": "Templates do WhatsApp"
+    }
+  },
+  "ERRORS": {
+    "UNABLE_TO_OPEN_LINK": "Não foi possível abrir este link",
+    "UNEXPECTED_TITLE": "Algo deu errado",
+    "UNEXPECTED_DESCRIPTION": "O app teve um problema inesperado. Você pode tentar de novo sem reiniciar.",
+    "TRY_AGAIN": "Tentar de novo"
+  },
+  "BANNER": {
+    "ANONYMOUS_CALLER_CANNOT_REPLY": "Não é possível enviar mensagens porque o número desta pessoa não está disponível."
+  },
+  "SLA": {
+    "FRT": "FRT",
+    "NRT": "NRT",
+    "STATUS": {
+      "FRT": "FRT %{status}",
+      "NRT": "NRT %{status}",
+      "RT": "RT %{status}"
+    }
+  },
+  "MACRO": {
+    "TITLE": "Macros",
+    "EXECUTED_WITHOUT_RESOLVING": "Macro executada. A conversa não foi resolvida porque faltam atributos obrigatórios."
+  },
+  "CONTENT_TEMPLATE": {
+    "TITLE": "Templates",
+    "SELECT_TEMPLATE": "Selecionar template do WhatsApp",
+    "VARIABLES": "Variáveis",
+    "SEND": "Enviar",
+    "NO_TEMPLATES": "Nenhum template disponível",
+    "NO_RESULTS": "Nenhum template encontrado para a sua pesquisa",
+    "SEARCH_PLACEHOLDER": "Pesquise o template que você quer enviar",
+    "IMAGE_URL": "Link da imagem",
+    "VIDEO_URL": "Link do vídeo",
+    "DOCUMENT_URL": "Link do documento",
+    "MEDIA_URL": "Link da mídia",
+    "IMAGE_URL_PLACEHOLDER": "https://...",
+    "MEDIA_URL_PLACEHOLDER": "https://...",
+    "IMAGE_PREVIEW_FAILED": "Não foi possível carregar a imagem do link",
+    "DOCUMENT_NAME": "Nome do documento",
+    "DOCUMENT_NAME_PLACEHOLDER": "Nome do arquivo (opcional)",
+    "BUTTON_PARAMETERS": "Parâmetros dos botões",
+    "HEADER_VARIABLES": "Variáveis do cabeçalho"
+  },
+  "SEARCH": {
+    "PLACEHOLDER": "Digite 2 ou mais letras para pesquisar",
+    "HINT": "Pesquise pelo número da conversa, e-mail, telefone ou texto das mensagens para resultados melhores.",
+    "ALL_RESULTS": "Todos os resultados",
+    "RECENT_SEARCHES": "Pesquisas recentes",
+    "CLEAR_ALL": "Limpar tudo",
+    "VIEW_MORE": "Ver mais",
+    "TAP_TO_RETRY": "Toque para tentar de novo",
+    "NO_RESULTS": "Nenhum resultado em {{sectionLabel}} para '{{searchQuery}}'",
+    "ERROR_CANCELLED": "Não foi possível carregar os resultados.",
+    "ERROR_GENERIC": "Algo deu errado. Tente de novo.",
+    "SECTIONS": {
+      "CONTACTS": "Contatos",
+      "CONVERSATIONS": "Conversas",
+      "MESSAGES": "Mensagens"
+    }
+  },
+  "COPILOT": {
+    "IMPROVE_REPLY": "Melhorar resposta",
+    "CHANGE_TONE": "Mudar o tom",
+    "FIX_GRAMMAR": "Corrigir gramática",
+    "SUGGEST_REPLY": "Sugerir resposta",
+    "SUMMARIZE": "Resumir conversa",
+    "SUMMARIZE_SHORT": "Resumir",
+    "THINKING": "O Copilot está pensando",
+    "FOLLOW_UP_PLACEHOLDER": "Envie outros pedidos e continue a conversa",
+    "SELECT_TONE": "Escolher tom",
+    "TONE_PROFESSIONAL": "Profissional",
+    "TONE_FRIENDLY": "Amigável",
+    "TONE_STRAIGHTFORWARD": "Direto",
+    "TONE_CASUAL": "Descontraído",
+    "TONE_CONFIDENT": "Confiante",
+    "GENERATION_FAILED": "Não foi possível gerar o conteúdo. Tente de novo.",
+    "FOLLOW_UP_FAILED": "Não foi possível enviar o pedido. Tente de novo."
+  },
+  "CHATCLEAN": {
+    "TIME": {
+      "NOW": "agora",
+      "AGO": "há %{time}",
+      "UNITS": {
+        "MINUTE": "min",
+        "HOUR": "h",
+        "DAY": "d",
+        "MONTH": {
+          "one": " mês",
+          "other": " meses"
+        },
+        "YEAR": {
+          "one": " ano",
+          "other": " anos"
+        }
+      }
+    }
+  }
+}
