@@ -21,6 +21,11 @@ const chatwootAppColors = {
   ...radixUILightColors,
   ...radixUIDarkColors,
   ...callColors,
+  // ChatClean (CCV2-69): the accent scale (blue) uses the brand green, as on the web app (CCV2-18).
+  blue: radixUILightColors.grass,
+  blueA: radixUILightColors.grassA,
+  blueDark: radixUIDarkColors.grassDark,
+  blueDarkA: radixUIDarkColors.grassDarkA,
 };
 
 export const twConfig = {

@@ -92,6 +92,9 @@ const LoginScreen = () => {
   };
 
   // TODO: Change this condition based on EE check
+  // ChatClean (CCV2-69): store builds stay on chat.chatclean.com.br; dev and preview builds can point elsewhere.
+  const canChangeServer = process.env.EXPO_PUBLIC_ALLOW_SERVER_CHANGE === 'true';
+
   // Show SSO login button only if installation URL contains app.chatwoot.com
   const showSsoLogin = installationUrl.includes('app.chatwoot.com');
 
@@ -272,15 +275,20 @@ const LoginScreen = () => {
             handlePress={handleSubmit(onSubmit)}
           />
 
+          {canChangeServer && (
+            <Pressable
+              style={tailwind.style('flex-row justify-center items-center mt-6')}
+              onPress={openConfigInstallationURL}>
+              <Animated.Text style={tailwind.style('text-sm text-gray-900')}>
+                {i18n.t('LOGIN.CHANGE_URL')}
+              </Animated.Text>
+            </Pressable>
+          )}
           <Pressable
-            style={tailwind.style('flex-row justify-center items-center mt-6')}
-            onPress={openConfigInstallationURL}>
-            <Animated.Text style={tailwind.style('text-sm text-gray-900')}>
-              {i18n.t('LOGIN.CHANGE_URL')}
-            </Animated.Text>
-          </Pressable>
-          <Pressable
-            style={tailwind.style('flex-row justify-center items-center mt-4')}
+            style={tailwind.style(
+              'flex-row justify-center items-center',
+              canChangeServer ? 'mt-4' : 'mt-6',
+            )}
             onPress={() => languagesModalSheetRef.current?.present()}>
             <Animated.Text style={tailwind.style('text-sm text-gray-900')}>
               {i18n.t('LOGIN.CHANGE_LANGUAGE')}

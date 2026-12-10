@@ -76,11 +76,7 @@ import {
 } from '@/store/auth/authSelectors';
 import { logout } from '@/store/auth/authSlice';
 import { authActions } from '@/store/auth/authActions';
-import {
-  selectLocale,
-  selectIsChatwootCloud,
-  selectPushToken,
-} from '@/store/settings/settingsSelectors';
+import { selectLocale, selectPushToken } from '@/store/settings/settingsSelectors';
 import { settingsActions } from '@/store/settings/settingsActions';
 import { setLocale } from '@/store/settings/settingsSlice';
 
@@ -180,7 +176,6 @@ const SettingsScreen = () => {
     operatingSystem: Platform.OS, // android/ios
   };
 
-  const isChatwootCloud = useAppSelector(selectIsChatwootCloud);
   const hasVoiceInbox = useAppSelector(state => selectAllInboxes(state).some(isVoiceCallEnabled));
   const supportsWorkPreferences = useAppSelector(selectSupportsWorkPreferences);
   const showWorkPreferences = hasVoiceInbox && supportsWorkPreferences;
@@ -190,8 +185,6 @@ const SettingsScreen = () => {
     isLocked: isWorkPreferenceLocked,
     toggle: toggleWorkPreference,
   } = useWorkPreferences();
-
-  const chatwootInstance = isChatwootCloud ? `${appName} cloud` : `${appName} self-hosted`;
 
   const accounts = useSelector(selectAccounts) || [];
 
@@ -360,14 +353,19 @@ const SettingsScreen = () => {
       subtitleType: 'light',
       onPressListItem: openHelpCenter,
     },
-    {
-      hasChevron: true,
-      title: i18n.t('SETTINGS.CHAT_WITH_US'),
-      icon: <ChatwootIcon />,
-      subtitle: '',
-      subtitleType: 'light',
-      onPressListItem: () => toggleWidget(true),
-    },
+    // ChatClean (CCV2-69): the chat widget needs a website token; without one the item opens nothing.
+    ...(process.env.EXPO_PUBLIC_CHATWOOT_WEBSITE_TOKEN
+      ? [
+          {
+            hasChevron: true,
+            title: i18n.t('SETTINGS.CHAT_WITH_US'),
+            icon: <ChatwootIcon />,
+            subtitle: '',
+            subtitleType: 'light' as const,
+            onPressListItem: () => toggleWidget(true),
+          },
+        ]
+      : []),
   ];
 
   const listContent = (
@@ -436,7 +434,7 @@ const SettingsScreen = () => {
           style={tailwind.style('p-4 items-center')}
           onLongPress={() => debugActionsSheetRef.current?.present()}>
           <Text style={tailwind.style('text-sm text-gray-700 ')}>
-            {`${chatwootInstance} ${appVersionDetails}`}
+            {`${appName} ${appVersionDetails}`}
           </Text>
         </Pressable>
       </Animated.ScrollView>
