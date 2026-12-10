@@ -47,3 +47,7 @@ GoogleService-Info.plist
 !modules/chatwoot-calls/ios/
 !modules/chatwoot-calls/android/
 modules/chatwoot-calls/android/build/
+
+# ChatClean: placeholder Firebase files for local builds (fake keys, safe to commit)
+!firebase-placeholders/google-services.json
+!firebase-placeholders/GoogleService-Info.plist
