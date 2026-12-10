@@ -2,6 +2,11 @@
 
 Aplicativo móvel (iOS e Android) do ChatClean, o CRM omnichannel da ChatClean. O atendente usa o app para responder às conversas, acompanhar notificações e trabalhar fora do computador, conectado ao servidor `chat.chatclean.com.br`.
 
+<p>
+  <img src="docs/screenshots/login-android.png" width="240" alt="Login do ChatClean no Android" />
+  <img src="docs/screenshots/login-ios.png" width="240" alt="Login do ChatClean no iOS" />
+</p>
+
 Este repositório é um fork do [Chatwoot Mobile App](https://github.com/chatwoot/chatwoot-mobile-app), mantido em `dev-chatclean/chatclean_app`. As histórias ficam no Jira, no épico CCV2-67.
 
 ## Stack
