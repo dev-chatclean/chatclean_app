@@ -1,5 +1,6 @@
 import { createSelector } from '@reduxjs/toolkit';
 import { RootState } from '@/store';
+import { getDeviceLocale } from '@/i18n/deviceLocale';
 
 export const selectSettings = (state: RootState) => state.settings;
 
@@ -8,9 +9,10 @@ export const selectInstallationUrl = createSelector(
   settings => settings.installationUrl,
 );
 
-export const selectLocale = createSelector(selectSettings, settings =>
-  settings.localeValue === 'zh' ? 'zh_CN' : settings.localeValue,
-);
+export const selectLocale = createSelector(selectSettings, settings => {
+  if (!settings.uiFlags.isLocaleSet) return getDeviceLocale();
+  return settings.localeValue === 'zh' ? 'zh_CN' : settings.localeValue;
+});
 
 export const selectIsLocaleSet = createSelector(
   selectSettings,
