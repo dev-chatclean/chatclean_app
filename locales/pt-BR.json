@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "O ChatClean usa a câmera para você enviar fotos e vídeos nas conversas.",
+    "NSPhotoLibraryUsageDescription": "O ChatClean usa sua galeria para você enviar imagens nas conversas.",
+    "NSMicrophoneUsageDescription": "O ChatClean usa o microfone para você gravar mensagens de voz.",
+    "NSAppleMusicUsageDescription": "O ChatClean não usa o Apple Music, mas um recurso do sistema pode pedir esta permissão."
+  }
+}

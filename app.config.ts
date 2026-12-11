@@ -4,24 +4,26 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   return {
     name: 'ChatClean',
     slug: process.env.EXPO_PUBLIC_APP_SLUG || 'chatclean-app',
-    version: '4.11.7',
+    version: '1.0.0',
     orientation: 'portrait',
     icon: './assets/icon.png',
     userInterfaceStyle: 'automatic',
     scheme: 'chatwootapp',
+    locales: { 'pt-BR': './locales/pt-BR.json' },
     ios: {
-      supportsTablet: true,
+      supportsTablet: false,
       bundleIdentifier: 'br.com.chatclean.app',
       infoPlist: {
         NSCameraUsageDescription:
-          'This app requires access to the camera to upload images and videos.',
+          'ChatClean uses the camera so you can send photos and videos in conversations.',
         NSPhotoLibraryUsageDescription:
-          'This app requires access to the photo library to upload images.',
+          'ChatClean uses your photo library so you can send images in conversations.',
         NSMicrophoneUsageDescription:
-          'This app requires access to the microphone for voice calls and voice notes.',
+          'ChatClean uses the microphone so you can record voice messages.',
         NSAppleMusicUsageDescription:
-          'This app does not use Apple Music, but a system API may require this permission.',
-        UIBackgroundModes: ['fetch', 'remote-notification', 'audio', 'voip'],
+          'ChatClean does not use Apple Music, but a system API may require this permission.',
+        // ChatClean (CCV2-112): no voice calls, so no 'audio' or 'voip' background modes.
+        UIBackgroundModes: ['fetch', 'remote-notification'],
         ITSAppUsesNonExemptEncryption: false,
       },
       // Please use the relative path to the google-services.json file
@@ -36,10 +38,14 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         'android.permission.CAMERA',
         'android.permission.RECORD_AUDIO',
         'android.permission.POST_NOTIFICATIONS',
+      ],
+      // ChatClean (CCV2-112): voice calls are not shipped (the chatwoot-calls module is excluded
+      // from autolinking), so drop the call and overlay permissions Google Play restricts.
+      blockedPermissions: [
         'android.permission.USE_FULL_SCREEN_INTENT',
-        'android.permission.FOREGROUND_SERVICE',
-        'android.permission.FOREGROUND_SERVICE_MICROPHONE',
         'android.permission.MANAGE_OWN_CALLS',
+        'android.permission.FOREGROUND_SERVICE_MICROPHONE',
+        'android.permission.SYSTEM_ALERT_WINDOW',
       ],
       // Please use the relative path to the google-services.json file
       googleServicesFile: process.env.EXPO_PUBLIC_ANDROID_GOOGLE_SERVICES_FILE,
@@ -122,6 +128,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ],
       './with-ffmpeg-pod.js',
       './with-android-notification-channel.js',
+      './with-android-no-screen-share.js',
       './with-notifee-maven-repo.js',
       './with-ios-modular-headers.js',
       './with-ios-scene-lifecycle.js',
