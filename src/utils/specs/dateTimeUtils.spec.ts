@@ -1,4 +1,9 @@
-import { formatTimeToShortForm, formatRelativeTime } from '@/utils/dateTimeUtils';
+import i18n from '@/i18n';
+import {
+  formatTimeToShortForm,
+  formatRelativeTime,
+  unixTimestampToReadableTime,
+} from '@/utils/dateTimeUtils';
 
 describe('#dynamicTime', () => {
   it('returns correct value', () => {
@@ -43,8 +48,33 @@ describe('formatTimeToShortForm', () => {
   });
 
   it('should handle time strings with "about/over/almost"', () => {
-    expect(formatTimeToShortForm('about 2 minutes ago')).toBe(' 2m');
-    expect(formatTimeToShortForm('over 5 hours ago')).toBe(' 5h');
-    expect(formatTimeToShortForm('almost 3 days ago')).toBe(' 3d');
+    expect(formatTimeToShortForm('about 2 minutes ago')).toBe('2m');
+    expect(formatTimeToShortForm('over 5 hours ago')).toBe('5h');
+    expect(formatTimeToShortForm('almost 3 days ago')).toBe('3d');
+  });
+});
+
+describe('ChatClean pt_BR dates and times', () => {
+  beforeEach(() => {
+    i18n.locale = 'pt_BR';
+  });
+
+  afterEach(() => {
+    i18n.locale = 'en';
+  });
+
+  it('writes the short relative time in Portuguese', () => {
+    expect(formatTimeToShortForm('less than a minute ago', true)).toBe('agora');
+    expect(formatTimeToShortForm('5 minutes ago', true)).toBe('há 5min');
+    expect(formatTimeToShortForm('about 3 hours ago', true)).toBe('há 3h');
+    expect(formatTimeToShortForm('2 days ago')).toBe('2d');
+    expect(formatTimeToShortForm('a month ago', true)).toBe('há 1 mês');
+    expect(formatTimeToShortForm('6 months ago', true)).toBe('há 6 meses');
+    expect(formatTimeToShortForm('2 years ago')).toBe('2 anos');
+  });
+
+  it('uses 24-hour time', () => {
+    const afternoon = new Date(2026, 11, 10, 14, 5).getTime() / 1000;
+    expect(unixTimestampToReadableTime(afternoon)).toBe('14:05');
   });
 });

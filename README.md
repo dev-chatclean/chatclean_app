@@ -121,6 +121,13 @@ pnpm test            # Jest
 
 Os três rodam no CI (`.github/workflows/ci.yml`) em todo pull request e precisam passar antes do merge.
 
+## Idioma e vocabulário
+
+- O app segue o idioma do aparelho até o usuário escolher outro em Configurações: aparelho em português abre em pt-BR, qualquer outro idioma abre em inglês.
+- A tradução oficial (`src/i18n/pt_BR.json`, vinda do Crowdin do Chatwoot) não é editada. O que falta nela e o vocabulário da ChatClean ficam em `src/i18n/chatclean/pt_BR.json`, aplicado por cima na carga. Os textos novos da ChatClean, como os de tempo relativo, ficam em `src/i18n/chatclean/en.json`.
+- O vocabulário segue o sistema web em produção: "Canal" no lugar de "Caixa de entrada" e "Notificações" para a tela de notificações.
+- Depois de trazer uma versão nova do Chatwoot, rode `pnpm test`. O teste `src/i18n/specs/chatcleanPtBR.spec.ts` lista os textos novos ainda sem tradução e qualquer "caixa de entrada" que tenha voltado. Corrija em `src/i18n/chatclean/pt_BR.json`.
+
 ## Builds com o EAS
 
 O app está ligado ao projeto Expo `@chatcleancode/chatclean-app`. Os perfis ficam em `eas.json`:

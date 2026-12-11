@@ -1,0 +1,21 @@
+{
+  "CHATCLEAN": {
+    "TIME": {
+      "NOW": "now",
+      "AGO": "%{time} ago",
+      "UNITS": {
+        "MINUTE": "m",
+        "HOUR": "h",
+        "DAY": "d",
+        "MONTH": {
+          "one": "mo",
+          "other": "mo"
+        },
+        "YEAR": {
+          "one": "y",
+          "other": "y"
+        }
+      }
+    }
+  }
+}
