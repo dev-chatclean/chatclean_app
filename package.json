@@ -183,6 +183,11 @@
         ],
         "listUnknownPackages": true
       }
+    },
+    "autolinking": {
+      "exclude": [
+        "chatwoot-calls"
+      ]
     }
   },
   "pnpm": {
