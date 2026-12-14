@@ -2,6 +2,7 @@ import React from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, withSpring } from 'react-native-reanimated';
 import { BlurView } from '@react-native-community/blur';
+import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
@@ -17,10 +18,13 @@ import i18n from '@/i18n';
 // its label in a green pill and the others show only the icon.
 
 const BAR_COLOR = '#0E3B22';
-// Frosted green: the blur shows what scrolls behind the bar, the tint keeps it on brand.
-// Android draws the community blur poorly over React Native views, so it gets a denser tint.
+// Frosted green: on iOS 26+ the system glass tinted green; older iOS blurs with a green
+// tint on top; Android draws the community blur poorly, so it gets a denser tint instead.
+const useLiquidGlass = Platform.OS === 'ios' && isLiquidGlassAvailable();
+const GLASS_TINT = 'rgba(35, 122, 62, 0.55)';
 const BAR_TINT = Platform.OS === 'ios' ? 'rgba(14, 59, 34, 0.5)' : 'rgba(14, 59, 34, 0.94)';
 const BAR_BLUR_AMOUNT = 24;
+const BAR_RADIUS = 24;
 const ACTIVE_FILL = '#237A3E';
 const ACTIVE_INK = '#FFFFFF';
 const IDLE_INK = '#C4DDCB';
@@ -101,16 +105,29 @@ export const BrandTabBar = ({ state, descriptors, navigation }: BottomTabBarProp
         },
         hideStyle,
       ]}>
-      <View style={tailwind.style('absolute inset-0 rounded-3xl overflow-hidden')}>
-        {Platform.OS === 'ios' && (
-          <BlurView
-            blurType="dark"
-            blurAmount={BAR_BLUR_AMOUNT}
-            style={tailwind.style('absolute inset-0')}
-          />
-        )}
-        <View style={[tailwind.style('absolute inset-0'), { backgroundColor: BAR_TINT }]} />
-      </View>
+      {useLiquidGlass ? (
+        <GlassView
+          glassEffectStyle="regular"
+          tintColor={GLASS_TINT}
+          colorScheme="dark"
+          style={[tailwind.style('absolute inset-0'), { borderRadius: BAR_RADIUS }]}
+        />
+      ) : (
+        <View
+          style={[
+            tailwind.style('absolute inset-0 overflow-hidden'),
+            { borderRadius: BAR_RADIUS },
+          ]}>
+          {Platform.OS === 'ios' && (
+            <BlurView
+              blurType="dark"
+              blurAmount={BAR_BLUR_AMOUNT}
+              style={tailwind.style('absolute inset-0')}
+            />
+          )}
+          <View style={[tailwind.style('absolute inset-0'), { backgroundColor: BAR_TINT }]} />
+        </View>
+      )}
       {state.routes.map((route, index) => {
         const focused = state.index === index;
         const { options } = descriptors[route.key];
