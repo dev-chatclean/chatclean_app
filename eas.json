@@ -13,10 +13,7 @@
     "development": {
       "extends": "base",
       "developmentClient": true,
-      "distribution": "internal",
-      "env": {
-        "EXPO_PUBLIC_ALLOW_SERVER_CHANGE": "true"
-      }
+      "distribution": "internal"
     },
     "development-simulator": {
       "extends": "development",
@@ -26,10 +23,7 @@
     },
     "preview": {
       "extends": "base",
-      "distribution": "internal",
-      "env": {
-        "EXPO_PUBLIC_ALLOW_SERVER_CHANGE": "true"
-      }
+      "distribution": "internal"
     },
     "production": {
       "extends": "base",

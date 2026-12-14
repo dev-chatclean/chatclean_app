@@ -30,14 +30,16 @@ export const NotificationMentionIcon = () => {
   );
 };
 
+// ChatClean (CCV2-69): a plain speech bubble in the brand green (grass 800) instead of the Chatwoot mark.
 export const NotificationNewMessageIcon = () => {
   return (
     <Svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-      <Rect width="20" height="20" rx="10" fill="#2781F6" />
+      <Rect width="20" height="20" rx="10" fill="#3D9A54" />
       <Path
-        d="M15 15H9.9996C7.24319 15 5 12.7567 5 9.99955C5 7.24335 7.24319 5 9.99965 5C12.7568 5 15 7.24335 15 9.99955V15Z"
+        d="M6.5 5.75h7a1.75 1.75 0 0 1 1.75 1.75v4a1.75 1.75 0 0 1-1.75 1.75H10l-2.75 2v-2H6.5A1.75 1.75 0 0 1 4.75 11.5v-4A1.75 1.75 0 0 1 6.5 5.75Z"
         stroke="white"
         strokeWidth="1.4"
+        strokeLinejoin="round"
       />
     </Svg>
   );
