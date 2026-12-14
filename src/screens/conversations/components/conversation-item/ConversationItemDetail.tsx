@@ -20,7 +20,6 @@ import { SLA, SLAEvent } from '@/types/common/SLA';
 import { Inbox } from '@/types/Inbox';
 import { TypingMessage } from './TypingMessage';
 import { IOS_LIST_TEXT, useIOSListText } from '@/utils';
-import { useIsRowSelected } from '@/navigation/split/SelectedRowBackground';
 
 type ConversationDetailSubCellProps = Pick<
   Conversation,
@@ -56,7 +55,6 @@ const checkIfPropsAreSame = (
 export const ConversationItemDetailContent = memo((props: ConversationDetailSubCellProps) => {
   const tailwind = useTailwind();
   const iosText = useIOSListText();
-  const isRowSelected = useIsRowSelected();
   const {
     id: conversationId,
     priority,
@@ -91,13 +89,7 @@ export const ConversationItemDetailContent = memo((props: ConversationDetailSubC
   }
 
   return (
-    <NativeView
-      style={tailwind.style(
-        'flex-1 border-b-[1px]',
-        isRowSelected ? 'border-b-transparent' : 'border-b-blackA-A3',
-        'gap-1 py-3',
-        iosText ? 'pr-2.5' : '',
-      )}>
+    <NativeView style={tailwind.style('flex-1 gap-1 py-3', iosText ? 'pr-2.5' : '')}>
       <AnimatedNativeView
         style={tailwind.style(
           'flex flex-row justify-between items-center',

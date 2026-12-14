@@ -1,0 +1,98 @@
+import React from 'react';
+import { Pressable, Text, View } from 'react-native';
+
+import { useAppDispatch, useAppSelector } from '@/hooks';
+import { selectFilters, setFilters } from '@/store/conversation/conversationFilterSlice';
+import { useTailwind } from '@/theme/useTailwind';
+import { useHaptic } from '@/utils';
+import i18n from '@/i18n';
+
+// ChatClean (CCV2-117): the two filters agents change most stay on screen, so a pending
+// conversation is one tap away instead of hidden behind the filter menu.
+const ASSIGNEE_TABS = [
+  { value: 'me', label: 'CONVERSATION.MINE' },
+  { value: 'unassigned', label: 'CONVERSATION.UN_ASSIGNED' },
+  { value: 'all', label: 'CONVERSATION.ALL' },
+] as const;
+
+const STATUS_CHIPS = [
+  { value: 'open', label: 'FILTER.OPEN' },
+  { value: 'pending', label: 'FILTER.PENDING' },
+  { value: 'resolved', label: 'FILTER.RESOLVED' },
+] as const;
+
+export const QuickFilters = () => {
+  const tailwind = useTailwind();
+  const dispatch = useAppDispatch();
+  const filters = useAppSelector(selectFilters);
+  const hapticSelection = useHaptic();
+  // The dark palette turns the 800/900 steps light, so the selected label flips to dark there.
+  const activeText = tailwind.isDark ? 'text-gray-50' : 'text-white';
+
+  const select = (key: 'assignee_type' | 'status', value: string) => {
+    if (filters[key] === value) return;
+    hapticSelection?.();
+    dispatch(setFilters({ key, value }));
+  };
+
+  return (
+    <View style={tailwind.style('px-4 pb-3 gap-3')}>
+      <View style={tailwind.style('flex-row rounded-2xl p-1 gap-1 bg-gray-100')}>
+        {ASSIGNEE_TABS.map(tab => {
+          const active = filters.assignee_type === tab.value;
+          return (
+            <Pressable
+              key={tab.value}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: active }}
+              onPress={() => select('assignee_type', tab.value)}
+              style={tailwind.style(
+                'flex-1 h-9 rounded-xl items-center justify-center',
+                active ? 'bg-white shadow-sm' : '',
+              )}>
+              <Text
+                numberOfLines={1}
+                style={tailwind.style(
+                  'text-cxs',
+                  active ? 'font-inter-580-24 text-gray-950' : 'font-inter-medium-24 text-gray-800',
+                )}>
+                {i18n.t(tab.label)}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      <View style={tailwind.style('flex-row gap-2')}>
+        {STATUS_CHIPS.map(chip => {
+          const active = filters.status === chip.value;
+          const pending = chip.value === 'pending';
+          return (
+            <Pressable
+              key={chip.value}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active }}
+              onPress={() => select('status', chip.value)}
+              style={tailwind.style(
+                'h-8 px-3.5 rounded-full items-center justify-center border',
+                active
+                  ? pending
+                    ? 'bg-amber-800 border-amber-800'
+                    : 'bg-blue-900 border-blue-900'
+                  : pending
+                    ? 'bg-amber-100 border-amber-400'
+                    : 'bg-white border-gray-300',
+              )}>
+              <Text
+                style={tailwind.style(
+                  'text-cxs font-inter-580-24',
+                  active ? activeText : pending ? 'text-amber-900' : 'text-gray-900',
+                )}>
+                {i18n.t(chip.label)}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+};
