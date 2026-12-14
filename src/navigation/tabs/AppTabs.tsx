@@ -20,6 +20,8 @@ import ResolveAttributesScreen from '@/screens/resolve-attributes/ResolveAttribu
 import type { ResolveAttributesParams } from '@/screens/resolve-attributes/useRequiredAttributes';
 import ConversationFiltersScreen from '@/screens/conversation-filters/ConversationFiltersScreen';
 import NewConversationScreen from '@/screens/new-conversation/NewConversationScreen';
+import DealDetailScreen, { type DealDetailParams } from '@/screens/pipeline/DealDetailScreen';
+import DealFormScreen, { type DealFormParams } from '@/screens/pipeline/DealFormScreen';
 import TransferConversationScreen, {
   type TransferConversationParams,
 } from '@/screens/transfer-conversation/TransferConversationScreen';
@@ -36,6 +38,7 @@ import { Tabs } from './Tabs';
 export type TabParamList = {
   Home: undefined;
   Conversations: undefined;
+  Pipeline: undefined;
   Inbox: undefined;
   Settings: undefined;
   Login: undefined;
@@ -71,6 +74,8 @@ export type TabBarExcludedScreenParamList = {
   TransferConversation: TransferConversationParams;
   ConversationFilters: undefined;
   NewConversation: undefined;
+  DealDetail: DealDetailParams;
+  DealForm: DealFormParams;
   CloseConversation: CloseConversationParams;
 };
 const Stack = createNativeStackNavigator<TabBarExcludedScreenParamList>();
@@ -144,6 +149,16 @@ export const AppTabs = () => {
             options={{ presentation: 'modal' }}
             name="NewConversation"
             component={NewConversationScreen}
+          />
+          <Stack.Screen
+            options={{ presentation: 'modal' }}
+            name="DealDetail"
+            component={DealDetailScreen}
+          />
+          <Stack.Screen
+            options={{ presentation: 'modal' }}
+            name="DealForm"
+            component={DealFormScreen}
           />
           <Stack.Screen
             options={{ presentation: 'modal' }}

@@ -268,7 +268,10 @@ export const HomeScreen = () => {
 
         {deals !== null && (
           <>
-            <SectionTitle title={i18n.t('CHATCLEAN.HOME.RECENT_DEALS')} />
+            <SectionTitle
+              title={i18n.t('CHATCLEAN.HOME.RECENT_DEALS')}
+              onSeeAll={() => navigation.navigate('Pipeline')}
+            />
             <View style={tailwind.style('mx-4 rounded-3xl overflow-hidden', cardBackground)}>
               {deals.length === 0 ? (
                 <Text style={tailwind.style('p-5 text-[14px] text-gray-700')}>
@@ -276,8 +279,11 @@ export const HomeScreen = () => {
                 </Text>
               ) : (
                 deals.map((deal, index) => (
-                  <View
+                  <Pressable
                     key={deal.id}
+                    onPress={() =>
+                      navigation.dispatch(StackActions.push('DealDetail', { dealId: deal.id }))
+                    }
                     style={tailwind.style(
                       'flex-row items-center gap-3 px-4 py-3.5',
                       index > 0 ? 'border-t border-gray-100' : '',
@@ -325,7 +331,7 @@ export const HomeScreen = () => {
                       ]}>
                       {formatMoney(deal.value)}
                     </Text>
-                  </View>
+                  </Pressable>
                 ))
               )}
             </View>

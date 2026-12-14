@@ -3,7 +3,7 @@ import { Pressable, Text } from 'react-native';
 import Animated, { useAnimatedStyle, withSpring } from 'react-native-reanimated';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Path } from 'react-native-svg';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 import { BRAND_TAB_BAR_GAP, BRAND_TAB_BAR_HEIGHT } from '@/constants';
 import { useAppSelector } from '@/hooks';
@@ -24,6 +24,7 @@ const TAB_LABELS: Record<string, string> = {
   Home: 'FOOTER.HOME',
   Inbox: 'FOOTER.NOTIFICATION',
   Conversations: 'FOOTER.CONVERSATION',
+  Pipeline: 'CHATCLEAN.PIPELINE.TAB',
   Settings: 'FOOTER.SETTINGS',
 };
 
@@ -41,6 +42,12 @@ const TabIcon = ({ name, color }: { name: string; color: string }) => (
       <Path d="M3.5 10.5 12 3.5l8.5 7V19a2 2 0 0 1-2 2H15v-6H9v6H5.5a2 2 0 0 1-2-2v-8.5Z" />
     ) : name === 'Conversations' ? (
       <Path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" />
+    ) : name === 'Pipeline' ? (
+      <>
+        <Rect x={3} y={4} width={5} height={15} rx={1.5} />
+        <Rect x={10} y={4} width={5} height={11} rx={1.5} />
+        <Rect x={17} y={4} width={5} height={7} rx={1.5} />
+      </>
     ) : name === 'Inbox' ? (
       <>
         <Path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z" />
