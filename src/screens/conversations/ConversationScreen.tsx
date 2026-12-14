@@ -57,6 +57,7 @@ import { clearAssignableAgents } from '@/store/assignable-agent/assignableAgentS
 import i18n from '@/i18n';
 import ActionBottomSheet from '@/navigation/tabs/ActionBottomSheet';
 import { getCurrentRouteName } from '@/utils/navigationUtils';
+import { splitLabelFilter } from '@/utils/conversationUtils';
 import { IOS_DESIGN, useTabBarHeight, useIsSplitLayout, useSideTabBarLayout } from '@/utils';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -207,6 +208,9 @@ const ConversationList = ({
         page: page,
         sortBy: filters.sort_by,
         inboxId: parseInt(filters.inbox_id),
+        teamId: parseInt(filters.team_id),
+        labels: splitLabelFilter(filters.labels),
+        unattended: filters.unattended === 'true',
       } as ConversationPayload;
 
       dispatch(conversationActions.fetchConversations(conversationFilters));

@@ -420,6 +420,20 @@
       "SEE_ALL": "Ver todos",
       "NO_DEALS": "Nenhum negócio no pipeline ainda.",
       "NO_CONVERSATIONS": "Nenhuma conversa aberta com você."
+    },
+    "FILTERS": {
+      "TITLE": "Filtros avançados",
+      "TEAM": "Departamento",
+      "ALL_TEAMS": "Todos os departamentos",
+      "INBOX": "Canal",
+      "LABELS": "Etiquetas",
+      "UNATTENDED": "Somente conversas não respondidas",
+      "UNREAD": "Somente conversas com mensagem não lida",
+      "CLEAR": "Limpar",
+      "APPLY": "Aplicar"
+    },
+    "CONVERSATION_CARD": {
+      "OUTSIDE_WINDOW": "Fora da janela de tempo"
     }
   },
   "FOOTER": {

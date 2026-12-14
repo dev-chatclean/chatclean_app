@@ -80,7 +80,9 @@ export const ConversationItemContainer = memo((props: ConversationItemContainerP
     meta: {
       sender: { name: senderName, thumbnail: senderThumbnail, id: contactId },
       assignee,
+      team,
     },
+    canReply,
     id,
     priority,
     unreadCount,
@@ -168,6 +170,8 @@ export const ConversationItemContainer = memo((props: ConversationItemContainerP
     lastMessage,
     inboxId,
     assignee: assignee || null,
+    teamName: team?.name ?? null,
+    canReply,
     slaPolicyId,
     appliedSla: appliedSla || null,
     appliedSlaConversationDetails: {

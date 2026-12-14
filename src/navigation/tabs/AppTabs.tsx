@@ -18,6 +18,7 @@ import EmailMessageScreen from '@/screens/email-message/EmailMessageScreen';
 import SearchScreen from '@/screens/search/SearchScreen';
 import ResolveAttributesScreen from '@/screens/resolve-attributes/ResolveAttributesScreen';
 import type { ResolveAttributesParams } from '@/screens/resolve-attributes/useRequiredAttributes';
+import ConversationFiltersScreen from '@/screens/conversation-filters/ConversationFiltersScreen';
 import TransferConversationScreen, {
   type TransferConversationParams,
 } from '@/screens/transfer-conversation/TransferConversationScreen';
@@ -67,6 +68,7 @@ export type TabBarExcludedScreenParamList = {
   ConversationAction: undefined;
   ResolveAttributes: ResolveAttributesParams;
   TransferConversation: TransferConversationParams;
+  ConversationFilters: undefined;
   CloseConversation: CloseConversationParams;
 };
 const Stack = createNativeStackNavigator<TabBarExcludedScreenParamList>();
@@ -130,6 +132,11 @@ export const AppTabs = () => {
             options={{ presentation: 'modal' }}
             name="TransferConversation"
             component={TransferConversationScreen}
+          />
+          <Stack.Screen
+            options={{ presentation: 'modal' }}
+            name="ConversationFilters"
+            component={ConversationFiltersScreen}
           />
           <Stack.Screen
             options={{ presentation: 'modal' }}

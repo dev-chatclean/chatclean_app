@@ -3,16 +3,21 @@ import { Pressable, Text, View } from 'react-native';
 
 import { useAppDispatch, useAppSelector } from '@/hooks';
 import { selectFilters, setFilters } from '@/store/conversation/conversationFilterSlice';
+import { StackActions, useNavigation } from '@react-navigation/native';
+
+import { Icon } from '@/components-next';
+import { FilterIcon } from '@/svg-icons';
 import { useTailwind } from '@/theme/useTailwind';
 import { useHaptic } from '@/utils';
+import { countAdvancedFilters } from '@/utils/conversationUtils';
 import i18n from '@/i18n';
 
 // ChatClean (CCV2-117): the two filters agents change most stay on screen, so a pending
 // conversation is one tap away instead of hidden behind the filter menu.
 const ASSIGNEE_TABS = [
-  { value: 'me', label: 'CONVERSATION.MINE' },
-  { value: 'unassigned', label: 'CONVERSATION.UN_ASSIGNED' },
-  { value: 'all', label: 'CONVERSATION.ALL' },
+  { value: 'me', label: 'CONVERSATION.MINE', count: 'mineCount' },
+  { value: 'unassigned', label: 'CONVERSATION.UN_ASSIGNED', count: 'unassignedCount' },
+  { value: 'all', label: 'CONVERSATION.ALL', count: 'allCount' },
 ] as const;
 
 const STATUS_CHIPS = [
@@ -24,7 +29,10 @@ const STATUS_CHIPS = [
 export const QuickFilters = () => {
   const tailwind = useTailwind();
   const dispatch = useAppDispatch();
+  const navigation = useNavigation();
   const filters = useAppSelector(selectFilters);
+  const counts = useAppSelector(state => state.conversations.meta);
+  const advancedCount = countAdvancedFilters(filters);
   const hapticSelection = useHaptic();
   // The dark palette turns the 800/900 steps light, so the selected label flips to dark there.
   const activeText = tailwind.isDark ? 'text-gray-50' : 'text-white';
@@ -57,12 +65,13 @@ export const QuickFilters = () => {
                   active ? 'font-inter-580-24 text-gray-950' : 'font-inter-medium-24 text-gray-800',
                 )}>
                 {i18n.t(tab.label)}
+                {counts[tab.count] ? ` ${counts[tab.count]}` : ''}
               </Text>
             </Pressable>
           );
         })}
       </View>
-      <View style={tailwind.style('flex-row gap-2')}>
+      <View style={tailwind.style('flex-row gap-2 items-center')}>
         {STATUS_CHIPS.map(chip => {
           const active = filters.status === chip.value;
           const pending = chip.value === 'pending';
@@ -92,6 +101,21 @@ export const QuickFilters = () => {
             </Pressable>
           );
         })}
+        <Pressable
+          onPress={() => navigation.dispatch(StackActions.push('ConversationFilters'))}
+          accessibilityRole="button"
+          accessibilityLabel={i18n.t('CHATCLEAN.FILTERS.TITLE')}
+          style={tailwind.style(
+            'ml-auto h-8 px-3 rounded-full flex-row items-center gap-1 border',
+            advancedCount ? 'bg-blue-100 border-blue-700' : 'bg-white border-gray-300',
+          )}>
+          <Icon icon={<FilterIcon stroke={tailwind.color('text-gray-950')} />} size={16} />
+          {advancedCount > 0 && (
+            <Text style={tailwind.style('text-cxs font-inter-580-24 text-gray-950')}>
+              {advancedCount}
+            </Text>
+          )}
+        </Pressable>
       </View>
     </View>
   );

@@ -39,6 +39,9 @@ describe('ConversationService', () => {
     expect(apiService.get).toHaveBeenCalledWith('conversations', {
       params: {
         inbox_id: null,
+        team_id: null,
+        labels: null,
+        conversation_type: null,
         assignee_type: 'all',
         status: 'open',
         page: 1,

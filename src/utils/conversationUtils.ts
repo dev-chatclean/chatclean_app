@@ -9,14 +9,43 @@ import { formatDate } from '@/utils/dateTimeUtils';
 const filterByStatus = (chatStatus: string, filterStatus: string) =>
   filterStatus === 'all' ? true : chatStatus === filterStatus;
 
+export const splitLabelFilter = (labels: string | undefined) =>
+  labels ? labels.split(',').filter(Boolean) : [];
+
+// Counts the advanced filters in use, for the badge on the list's filter button.
+export const countAdvancedFilters = (filters: FilterState) =>
+  [
+    filters.team_id && filters.team_id !== '0',
+    filters.inbox_id && filters.inbox_id !== '0',
+    splitLabelFilter(filters.labels).length > 0,
+    filters.unattended === 'true',
+    filters.unread === 'true',
+  ].filter(Boolean).length;
+
 export const shouldApplyFilters = (conversation: Conversation, filters: FilterState) => {
-  const { inbox_id: inboxId, status } = filters;
+  const { inbox_id: inboxId, status, team_id: teamId, labels, unattended, unread } = filters;
   const { status: chatStatus, inboxId: chatInboxId } = conversation;
   let shouldFilter = filterByStatus(chatStatus, status);
   const hasInboxFilter = inboxId && inboxId !== '0';
   if (hasInboxFilter) {
     const filterByInbox = Number(inboxId) === chatInboxId;
     shouldFilter = shouldFilter && filterByInbox;
+  }
+  // ChatClean (CCV2-118): the advanced filters, mirrored here so live updates respect them.
+  if (teamId && teamId !== '0') {
+    shouldFilter = shouldFilter && conversation.meta?.team?.id === Number(teamId);
+  }
+  const labelFilter = splitLabelFilter(labels);
+  if (labelFilter.length) {
+    shouldFilter = shouldFilter && conversation.labels.some(label => labelFilter.includes(label));
+  }
+  if (unattended === 'true') {
+    // The server's "unattended": never answered, or a customer message waiting for a reply.
+    shouldFilter =
+      shouldFilter && (!conversation.firstReplyCreatedAt || !!conversation.waitingSince);
+  }
+  if (unread === 'true') {
+    shouldFilter = shouldFilter && conversation.unreadCount > 0;
   }
 
   return shouldFilter;

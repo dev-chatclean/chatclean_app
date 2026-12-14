@@ -68,6 +68,20 @@
       "SEE_ALL": "See all",
       "NO_DEALS": "No deals in the pipeline yet.",
       "NO_CONVERSATIONS": "No open conversations assigned to you."
+    },
+    "FILTERS": {
+      "TITLE": "Advanced filters",
+      "TEAM": "Department",
+      "ALL_TEAMS": "All departments",
+      "INBOX": "Channel",
+      "LABELS": "Labels",
+      "UNATTENDED": "Only unanswered conversations",
+      "UNREAD": "Only conversations with unread messages",
+      "CLEAR": "Clear",
+      "APPLY": "Apply"
+    },
+    "CONVERSATION_CARD": {
+      "OUTSIDE_WINDOW": "Outside the reply window"
     }
   },
   "FOOTER": {

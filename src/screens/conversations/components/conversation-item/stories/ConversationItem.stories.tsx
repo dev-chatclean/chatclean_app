@@ -70,6 +70,8 @@ export const AllVariants: Story = {
       <ConversationItem
         {...conversationWithAllFields}
         isSelected={false}
+        teamName={null}
+        canReply
         unreadCount={2}
         availabilityStatus="offline"
         inboxId={1}
@@ -84,6 +86,8 @@ export const AllVariants: Story = {
       <ConversationItem
         {...conversationWithMoreLabels}
         isSelected={false}
+        teamName={null}
+        canReply
         unreadCount={2}
         availabilityStatus="offline"
         inboxId={1}
@@ -98,6 +102,8 @@ export const AllVariants: Story = {
       <ConversationItem
         {...conversationWithOneLineMessage}
         isSelected={false}
+        teamName={null}
+        canReply
         unreadCount={2}
         availabilityStatus="offline"
         inboxId={1}
@@ -111,6 +117,8 @@ export const AllVariants: Story = {
       <ConversationItem
         {...conversationWithOutgoingMessage}
         isSelected={false}
+        teamName={null}
+        canReply
         availabilityStatus="online"
         inboxId={1}
         currentState="none"
@@ -122,6 +130,8 @@ export const AllVariants: Story = {
       <ConversationItem
         {...conversationWithAttachment}
         isSelected={false}
+        teamName={null}
+        canReply
         availabilityStatus="online"
         inboxId={1}
         currentState="none"
@@ -135,6 +145,8 @@ export const AllVariants: Story = {
       <ConversationItem
         {...conversationWithNonEnglishContact}
         isSelected={false}
+        teamName={null}
+        canReply
         availabilityStatus="online"
         inboxId={1}
         currentState="none"
@@ -148,6 +160,8 @@ export const AllVariants: Story = {
       <ConversationItem
         {...conversation}
         isSelected={false}
+        teamName={null}
+        canReply
         labels={['billing', 'lead']}
         unreadCount={2}
         availabilityStatus="offline"
@@ -159,6 +173,8 @@ export const AllVariants: Story = {
       <ConversationItem
         {...conversation}
         isSelected={false}
+        teamName={null}
+        canReply
         assignee={{
           id: 1,
           name: 'John Doe',
@@ -173,6 +189,8 @@ export const AllVariants: Story = {
       <ConversationItem
         {...conversationWithLabelAndSLA}
         isSelected={false}
+        teamName={null}
+        canReply
         unreadCount={0}
         availabilityStatus="online"
         inboxId={1}
@@ -183,6 +201,8 @@ export const AllVariants: Story = {
       <ConversationItem
         {...conversationWithAgentAndUnreadCount}
         isSelected={false}
+        teamName={null}
+        canReply
         availabilityStatus="online"
         inboxId={1}
         currentState="none"
@@ -191,6 +211,8 @@ export const AllVariants: Story = {
       <ConversationItem
         {...conversationWithMarkdownMessage}
         isSelected={false}
+        teamName={null}
+        canReply
         currentState="none"
         unreadCount={1}
         availabilityStatus="online"
@@ -201,6 +223,8 @@ export const AllVariants: Story = {
       <ConversationItem
         {...conversationWithNewLineMessage}
         isSelected={false}
+        teamName={null}
+        canReply
         currentState="none"
         unreadCount={1}
         availabilityStatus="online"

@@ -52,10 +52,22 @@ const closingConfig = (closingReasonId?: number): AccountScopedRequestConfig | u
 
 export class ConversationService {
   static async getConversations(payload: ConversationPayload): Promise<ConversationListResponse> {
-    const { status, assigneeType, page, sortBy, inboxId = 0 } = payload;
+    const {
+      status,
+      assigneeType,
+      page,
+      sortBy,
+      inboxId = 0,
+      teamId = 0,
+      labels = [],
+      unattended,
+    } = payload;
 
     const params = {
       inbox_id: inboxId || null,
+      team_id: teamId || null,
+      labels: labels.length ? labels : null,
+      conversation_type: unattended ? 'unattended' : null,
       assignee_type: assigneeType,
       status: status,
       page: page,
