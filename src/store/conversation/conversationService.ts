@@ -1,4 +1,4 @@
-import { apiService } from '@/services/APIService';
+import { apiService, type AccountScopedRequestConfig } from '@/services/APIService';
 import type {
   ConversationPayload,
   MessagesPayload,
@@ -45,6 +45,10 @@ import {
   transformConversationCustomAttributes,
 } from '@/utils/camelCaseKeys';
 import type { AxiosRequestConfig } from 'axios';
+
+// The closing form shows the server's own message (e.g. a reason deactivated meanwhile).
+const closingConfig = (closingReasonId?: number): AccountScopedRequestConfig | undefined =>
+  closingReasonId ? { quietStatuses: [422] } : undefined;
 
 export class ConversationService {
   static async getConversations(payload: ConversationPayload): Promise<ConversationListResponse> {
@@ -136,6 +140,7 @@ export class ConversationService {
     const response = await apiService.post<ToggleConversationStatusAPIResponse>(
       `conversations/${conversationId}/toggle_status`,
       payload,
+      closingConfig(payload.closing_reason_id),
     );
     const {
       payload: { current_status: currentStatus, snoozed_until: snoozedUntil },
@@ -165,7 +170,7 @@ export class ConversationService {
     };
   }
   static async bulkAction(payload: BulkActionPayload): Promise<void> {
-    await apiService.post('bulk_actions', payload);
+    await apiService.post('bulk_actions', payload, closingConfig(payload.closing_reason_id));
   }
   static async assignConversation(payload: AssigneePayload): Promise<AssigneeAPIResponse> {
     const { conversationId, assigneeId, teamId } = payload;

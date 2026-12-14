@@ -21,6 +21,9 @@ import type { ResolveAttributesParams } from '@/screens/resolve-attributes/useRe
 import TransferConversationScreen, {
   type TransferConversationParams,
 } from '@/screens/transfer-conversation/TransferConversationScreen';
+import CloseConversationScreen, {
+  type CloseConversationParams,
+} from '@/screens/close-conversation/CloseConversationScreen';
 
 import { SideColumnDivider } from './SideColumnDivider';
 import { LayoutChangeCover } from './LayoutChangeCover';
@@ -63,6 +66,7 @@ export type TabBarExcludedScreenParamList = {
   ConversationAction: undefined;
   ResolveAttributes: ResolveAttributesParams;
   TransferConversation: TransferConversationParams;
+  CloseConversation: CloseConversationParams;
 };
 const Stack = createNativeStackNavigator<TabBarExcludedScreenParamList>();
 
@@ -125,6 +129,11 @@ export const AppTabs = () => {
             options={{ presentation: 'modal' }}
             name="TransferConversation"
             component={TransferConversationScreen}
+            />
+            <Stack.Screen
+              options={{ presentation: 'modal' }}
+            name="CloseConversation"
+            component={CloseConversationScreen}
           />
           <Stack.Screen
             options={{ headerShown: false, animation: 'slide_from_right' }}

@@ -234,7 +234,15 @@ export const conversationActions = {
   bulkAction: createAsyncThunk<void, BulkActionPayload>(
     'conversations/bulkAction',
     async (payload, { rejectWithValue }) => {
-      await ConversationService.bulkAction(payload);
+      try {
+        await ConversationService.bulkAction(payload);
+      } catch (error) {
+        const { response } = error as AxiosError<ApiErrorResponse>;
+        if (!response) {
+          throw error;
+        }
+        return rejectWithValue(response.data);
+      }
     },
   ),
   assignConversation: createAsyncThunk<AssigneeAPIResponse, AssigneePayload>(

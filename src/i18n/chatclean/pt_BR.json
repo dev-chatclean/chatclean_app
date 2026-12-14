@@ -380,6 +380,17 @@
       "CONFIRM": "Transferir",
       "SUCCESS": "Atendimento transferido",
       "FAILED": "Não foi possível transferir o atendimento"
+    },
+    "CLOSING": {
+      "TITLE": "Fechar atendimento",
+      "DESCRIPTION": "Escolha por que este atendimento está sendo fechado.",
+      "BULK_DESCRIPTION": "Escolha por que estes %{count} atendimentos estão sendo fechados. O motivo vale para todos.",
+      "SALE_VALUE_LABEL": "Valor da venda (R$)",
+      "SALE_VALUE_PLACEHOLDER": "Ex.: 1500,00",
+      "CONFIRM": "Fechar",
+      "NO_REASONS": "Não há motivo de fechamento ativo, por isso não é possível fechar atendimentos. Peça a um administrador para cadastrar um em Configurações → Motivos de fechamento.",
+      "LOAD_ERROR": "Não foi possível carregar os motivos de fechamento. Tente de novo.",
+      "ERROR": "Não foi possível fechar o atendimento. Tente de novo."
     }
   }
 }

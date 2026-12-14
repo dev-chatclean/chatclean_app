@@ -26,6 +26,14 @@ export const useRequiredAttributes = () => {
     [requiredAttributes],
   );
 
+  // ChatClean (CCV2-115): closing always goes through the closing reason form.
+  const openCloseForm = useCallback(
+    (conversationIds: number[]) => {
+      navigation.dispatch(StackActions.push('CloseConversation', { conversationIds }));
+    },
+    [navigation],
+  );
+
   const openResolveForm = useCallback(
     (params: ResolveAttributesParams) => {
       navigation.dispatch(StackActions.push('ResolveAttributes', params));
@@ -51,5 +59,5 @@ export const useRequiredAttributes = () => {
     [hasMissingAttributes],
   );
 
-  return { hasMissingAttributes, openResolveForm, getBulkStatusIds };
+  return { hasMissingAttributes, openResolveForm, openCloseForm, getBulkStatusIds };
 };

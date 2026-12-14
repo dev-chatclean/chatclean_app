@@ -53,7 +53,7 @@ export const ChatHeaderContainer = (props: ChatScreenHeaderProps) => {
   const hasActiveCall = useAppSelector(selectHasActiveCall);
   const hasIncomingCall = useAppSelector(selectHasIncomingCall);
   const [isStartingCall, setIsStartingCall] = useState(false);
-  const { hasMissingAttributes, openResolveForm } = useRequiredAttributes();
+  const { hasMissingAttributes, openResolveForm, openCloseForm } = useRequiredAttributes();
   const voiceCallProvider = getVoiceCallProvider(inbox);
 
   const appliedSla = conversation?.appliedSla;
@@ -152,8 +152,12 @@ export const ChatHeaderContainer = (props: ChatScreenHeaderProps) => {
       conversationStatus === CONVERSATION_STATUS.OPEN
         ? CONVERSATION_STATUS.RESOLVED
         : CONVERSATION_STATUS.OPEN;
-    if (updatedStatus === CONVERSATION_STATUS.RESOLVED && hasMissingAttributes(conversation)) {
-      openResolveForm({ conversationId });
+    if (updatedStatus === CONVERSATION_STATUS.RESOLVED) {
+      if (hasMissingAttributes(conversation)) {
+        openResolveForm({ conversationId });
+      } else {
+        openCloseForm([conversationId]);
+      }
       return;
     }
     await dispatch(
