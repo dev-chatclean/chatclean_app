@@ -243,6 +243,9 @@ export const ChatHeaderContainer = (props: ChatScreenHeaderProps) => {
       onBackPress={isInDetailPane && splitView ? splitView.closeConversation : handleBackPress}
       onContactDetailsPress={handleNavigationToContactDetails}
       onToggleChatStatus={toggleChatStatus}
+      onTransferPress={() =>
+        navigation.dispatch(StackActions.push('TransferConversation', { conversationId }))
+      }
       onOpenActions={
         isInDetailPane && splitView
           ? splitView.openActions
