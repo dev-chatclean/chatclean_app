@@ -262,7 +262,7 @@ const InboxScreen = () => {
               ? ['top', 'left']
               : ['top', 'left', 'right']
         }
-        style={tailwind.style('flex-1 bg-white')}>
+        style={tailwind.style('flex-1', tailwind.isDark ? 'bg-gray-50' : 'bg-[#F2F6F2]')}>
         <StatusBar
           translucent
           backgroundColor={tailwind.color('bg-white')}

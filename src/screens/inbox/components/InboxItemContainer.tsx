@@ -10,6 +10,7 @@ import type { Notification } from '@/types/Notification';
 import type { MarkAsReadPayload } from '@/store/notification/notificationTypes';
 import { MarkAsRead, MarkAsUnRead, DeleteIcon } from '@/svg-icons';
 import { InboxItem } from './InboxItem';
+import { ContainerWidthContext, useContainerWidth } from '@/context/ContainerWidthContext';
 import { formatRelativeTime } from '@/utils/dateTimeUtils';
 import { formatTimeToShortForm } from '@/utils/dateTimeUtils';
 import { Icon, Swipeable } from '@/components-next';
@@ -58,9 +59,14 @@ const DeleteComponent = React.memo(() => {
   );
 });
 
+// Horizontal margin of the card (mx-3 on both sides).
+const CARD_INSET = 24;
+
 export const InboxItemContainerComponent = (props: InboxItemContainerProps) => {
   const { index, item, openedRowIndex, nextConversationId } = props;
   const dispatch = useAppDispatch();
+  const tailwind = useTailwind();
+  const listWidth = useContainerWidth();
 
   const navigation = useNavigation();
   const splitView = useSplitView();
@@ -138,40 +144,45 @@ export const InboxItemContainerComponent = (props: InboxItemContainerProps) => {
   const notificationType = item.notificationType;
   const pushTitle = i18n.t(`NOTIFICATION.TYPES.${notificationType.toUpperCase()}`);
 
+  // ChatClean (CCV2-117): notifications are rounded cards, like the conversation list.
   return (
-    <Swipeable
-      spacing={27}
-      leftElement={isRead ? <ReadComponent /> : <UnreadComponent />}
-      rightElement={<DeleteComponent />}
-      handleLeftElementPress={onSwipeLeftAction}
-      handleOnLeftOverswiped={onSwipeLeftAction}
-      handleRightElementPress={onSwipeRightAction}
-      handleOnRightOverswiped={onSwipeRightAction}
-      handlePress={onPressAction}
-      triggerOverswipeOnFlick
-      rightElementBgColor="bg-ruby-800"
-      {...{ index, openedRowIndex }}>
-      <SelectedRowBackground
-        selected={
-          !!item.primaryActor?.id && splitView?.selectedConversationId === item.primaryActor.id
-        }
-        beforeSelected={
-          !!nextConversationId && splitView?.selectedConversationId === nextConversationId
-        }>
-        <InboxItem
-          isRead={isRead}
-          assignee={assignee}
-          lastActivityAt={lastActivityAt}
-          sender={sender}
-          conversationId={conversationId}
-          priority={priority}
-          inbox={inbox || null}
-          additionalAttributes={additionalAttributes}
-          pushMessageTitle={pushTitle}
-          notificationType={notificationType}
-        />
-      </SelectedRowBackground>
-    </Swipeable>
+    <Animated.View style={tailwind.style('mx-3 my-1 rounded-2xl overflow-hidden')}>
+      <ContainerWidthContext.Provider value={listWidth - CARD_INSET}>
+        <Swipeable
+          spacing={27}
+          leftElement={isRead ? <ReadComponent /> : <UnreadComponent />}
+          rightElement={<DeleteComponent />}
+          handleLeftElementPress={onSwipeLeftAction}
+          handleOnLeftOverswiped={onSwipeLeftAction}
+          handleRightElementPress={onSwipeRightAction}
+          handleOnRightOverswiped={onSwipeRightAction}
+          handlePress={onPressAction}
+          triggerOverswipeOnFlick
+          rightElementBgColor="bg-ruby-800"
+          {...{ index, openedRowIndex }}>
+          <SelectedRowBackground
+            selected={
+              !!item.primaryActor?.id && splitView?.selectedConversationId === item.primaryActor.id
+            }
+            beforeSelected={
+              !!nextConversationId && splitView?.selectedConversationId === nextConversationId
+            }>
+            <InboxItem
+              isRead={isRead}
+              assignee={assignee}
+              lastActivityAt={lastActivityAt}
+              sender={sender}
+              conversationId={conversationId}
+              priority={priority}
+              inbox={inbox || null}
+              additionalAttributes={additionalAttributes}
+              pushMessageTitle={pushTitle}
+              notificationType={notificationType}
+            />
+          </SelectedRowBackground>
+        </Swipeable>
+      </ContainerWidthContext.Provider>
+    </Animated.View>
   );
 };
 

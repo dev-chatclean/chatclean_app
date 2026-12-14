@@ -128,7 +128,8 @@ const SettingsScreen = () => {
   const hasOverlayHeader = IOS_DESIGN || sideTabBar !== null;
   const scrollEdge = useScrollEdge();
   const [headerHeight, setHeaderHeight] = useState(0);
-  const pageBackground = IOS_DESIGN && !isSplit ? 'bg-gray-50' : 'bg-white';
+  // ChatClean (CCV2-117): same soft green ground as the lists.
+  const pageBackground = isSplit ? 'bg-white' : tailwind.isDark ? 'bg-gray-50' : 'bg-[#F2F6F2]';
   const savedAvailabilityStatus =
     (useSelector(selectCurrentUserAvailability) as AvailabilityStatus) || 'offline';
   const [pendingAvailability, setPendingAvailability] = useState<AvailabilityStatus | null>(null);
@@ -393,21 +394,27 @@ const SettingsScreen = () => {
         scrollIndicatorInsets={hasOverlayHeader ? { top: headerHeight } : undefined}
         contentContainerStyle={tailwind.style(`pb-[${tabBarHeight - 1}px]`)}>
         {hasOverlayHeader ? <HeaderSpacer height={headerHeight} /> : null}
-        <Animated.View style={tailwind.style('flex justify-center items-center pt-4 gap-4')}>
+        {/* ChatClean (CCV2-117): profile on a dark green brand card. */}
+        <Animated.View
+          style={[
+            tailwind.style('mx-4 mt-2 p-4 rounded-3xl flex-row items-center gap-4'),
+            { backgroundColor: '#0E3B22' },
+          ]}>
           <UserAvatar
             src={avatarUrl}
             name={name}
             status={availabilityStatus}
-            parentsBackground={pageBackground}
+            parentsBackground="bg-[#0E3B22]"
           />
-          <Animated.View style={tailwind.style('flex flex-col items-center gap-1')}>
-            <Animated.Text style={tailwind.style('text-[22px] font-inter-580-24 text-gray-950')}>
+          <Animated.View style={tailwind.style('flex-1 flex-col gap-1')}>
+            <Animated.Text
+              numberOfLines={1}
+              style={tailwind.style('text-[19px] font-inter-580-24 text-white')}>
               {name}
             </Animated.Text>
             <Animated.Text
-              style={tailwind.style(
-                'text-[15px] font-inter-420-20 leading-[17.25px] text-gray-900',
-              )}>
+              numberOfLines={1}
+              style={[tailwind.style('text-[14px] font-inter-420-20'), { color: '#C4DDCB' }]}>
               {email}
             </Animated.Text>
           </Animated.View>
