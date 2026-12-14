@@ -18,6 +18,9 @@ import EmailMessageScreen from '@/screens/email-message/EmailMessageScreen';
 import SearchScreen from '@/screens/search/SearchScreen';
 import ResolveAttributesScreen from '@/screens/resolve-attributes/ResolveAttributesScreen';
 import type { ResolveAttributesParams } from '@/screens/resolve-attributes/useRequiredAttributes';
+import CloseConversationScreen, {
+  type CloseConversationParams,
+} from '@/screens/close-conversation/CloseConversationScreen';
 
 import { SideColumnDivider } from './SideColumnDivider';
 import { LayoutChangeCover } from './LayoutChangeCover';
@@ -59,6 +62,7 @@ export type TabBarExcludedScreenParamList = {
   ConversationDetails: undefined;
   ConversationAction: undefined;
   ResolveAttributes: ResolveAttributesParams;
+  CloseConversation: CloseConversationParams;
 };
 const Stack = createNativeStackNavigator<TabBarExcludedScreenParamList>();
 
@@ -116,6 +120,11 @@ export const AppTabs = () => {
             options={{ presentation: 'modal' }}
             name="ResolveAttributes"
             component={ResolveAttributesScreen}
+          />
+          <Stack.Screen
+            options={{ presentation: 'modal' }}
+            name="CloseConversation"
+            component={CloseConversationScreen}
           />
           <Stack.Screen
             options={{ headerShown: false, animation: 'slide_from_right' }}

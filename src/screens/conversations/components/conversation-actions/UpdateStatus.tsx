@@ -74,7 +74,8 @@ export const UpdateStatus = () => {
     : filterStatusList(selectedConversation?.status || 'open');
 
   const conversations = useAppSelector(selectConversationsState).entities;
-  const { hasMissingAttributes, openResolveForm, getBulkStatusIds } = useRequiredAttributes();
+  const { hasMissingAttributes, openResolveForm, openCloseForm, getBulkStatusIds } =
+    useRequiredAttributes();
 
   const hapticSelection = useHaptic();
 
@@ -83,8 +84,11 @@ export const UpdateStatus = () => {
     if (isMultipleConversationsSelected) {
       const ids = getBulkStatusIds(status, selectedIds);
       if (ids.length === 0) return;
-      const payload = { type: 'Conversation', ids, fields: { status } };
-      dispatch(conversationActions.bulkAction(payload));
+      if (status === 'resolved') {
+        openCloseForm(ids);
+      } else {
+        dispatch(conversationActions.bulkAction({ type: 'Conversation', ids, fields: { status } }));
+      }
       actionsModalSheetRef.current?.dismiss();
       dispatch(setCurrentState('none'));
     } else {
@@ -92,6 +96,11 @@ export const UpdateStatus = () => {
       if (status === 'resolved' && hasMissingAttributes(conversations[selectedConversation.id])) {
         actionsModalSheetRef.current?.dismiss();
         openResolveForm({ conversationId: selectedConversation.id });
+        return;
+      }
+      if (status === 'resolved') {
+        actionsModalSheetRef.current?.dismiss();
+        openCloseForm([selectedConversation.id]);
         return;
       }
       dispatch(

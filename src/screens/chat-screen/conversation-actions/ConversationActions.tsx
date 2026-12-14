@@ -49,7 +49,7 @@ export const ConversationActions = () => {
   const conversation = useAppSelector(state => selectConversationById(state, conversationId));
 
   const installationUrl = useAppSelector(selectInstallationUrl);
-  const { hasMissingAttributes, openResolveForm } = useRequiredAttributes();
+  const { hasMissingAttributes, openResolveForm, openCloseForm } = useRequiredAttributes();
 
   const { status, muted: isMuted, meta, priority = null } = conversation || {};
   const { assignee, team } = meta || {};
@@ -90,6 +90,8 @@ export const ConversationActions = () => {
       dispatch(conversationActions.unmuteConversation({ conversationId }));
     } else if (status === 'resolved' && hasMissingAttributes(conversation)) {
       openResolveForm({ conversationId });
+    } else if (status === 'resolved') {
+      openCloseForm([conversationId]);
     } else {
       dispatch(
         conversationActions.toggleConversationStatus({

@@ -17,6 +17,17 @@
         }
       }
     },
-    "SELECT_ACTION": "Select action"
+    "SELECT_ACTION": "Select action",
+    "CLOSING": {
+      "TITLE": "Close conversation",
+      "DESCRIPTION": "Choose why this conversation is being closed.",
+      "BULK_DESCRIPTION": "Choose why these %{count} conversations are being closed. The reason applies to all of them.",
+      "SALE_VALUE_LABEL": "Sale value (R$)",
+      "SALE_VALUE_PLACEHOLDER": "Ex.: 1500.00",
+      "CONFIRM": "Close",
+      "NO_REASONS": "There is no active closing reason, so conversations cannot be closed. Ask an administrator to add one in Settings → Closing reasons.",
+      "LOAD_ERROR": "Could not load the closing reasons. Try again.",
+      "ERROR": "Could not close the conversation. Try again."
+    }
   }
 }
