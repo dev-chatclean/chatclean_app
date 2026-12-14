@@ -15,6 +15,7 @@ import { useTabBarHeight } from '@/utils';
 import { formatRelativeTime, formatTimeToShortForm } from '@/utils/dateTimeUtils';
 import type { Conversation, ConversationListMeta } from '@/types';
 import i18n from '@/i18n';
+import { useInternalChatUnread } from '@/screens/internal-chat/useInternalChatUnread';
 
 import {
   HomeDeal,
@@ -31,7 +32,7 @@ const BRAND_TINT = '#E6F2E8';
 const MORNING_END = 12;
 const AFTERNOON_END = 18;
 
-type IconName = 'chat' | 'inbox' | 'team' | 'bell';
+type IconName = 'chat' | 'inbox' | 'team' | 'bell' | 'tasks' | 'internal';
 
 const ICON_PATHS: Record<IconName, React.ReactNode> = {
   chat: (
@@ -48,6 +49,19 @@ const ICON_PATHS: Record<IconName, React.ReactNode> = {
       <Circle cx={9} cy={8} r={3.5} />
       <Path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5" />
       <Path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.5.8 2.5 2.6 3 5.2" />
+    </>
+  ),
+  tasks: (
+    <>
+      <Path d="M8 3v3M16 3v3M4 9h16" />
+      <Path d="M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" />
+      <Path d="m9 14.5 2 2 4-4" />
+    </>
+  ),
+  internal: (
+    <>
+      <Path d="M4 4h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H9l-4 3v-3H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z" />
+      <Path d="M16 8h4a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-1v3l-4-3h-4a1 1 0 0 1-1-1v-1" />
     </>
   ),
   bell: (
@@ -147,6 +161,7 @@ export const HomeScreen = () => {
   const iconInk = isDark ? tailwind.color('text-blue-900') : BRAND_GREEN;
   const firstName = (user?.available_name || user?.name || '').split(' ')[0];
 
+  const internalUnread = useInternalChatUnread();
   const shortcuts: { icon: IconName; title: string; caption: string; onPress: () => void }[] = [
     {
       icon: 'chat',
@@ -171,6 +186,18 @@ export const HomeScreen = () => {
       title: i18n.t('FOOTER.NOTIFICATION'),
       caption: i18n.t('CHATCLEAN.HOME.UNREAD_COUNT', { count: unreadCount }),
       onPress: () => navigation.navigate('Inbox'),
+    },
+    {
+      icon: 'tasks',
+      title: i18n.t('CHATCLEAN.TASKS.TITLE'),
+      caption: i18n.t('CHATCLEAN.HOME.TASKS_CAPTION'),
+      onPress: () => navigation.dispatch(StackActions.push('Tasks')),
+    },
+    {
+      icon: 'internal',
+      title: i18n.t('CHATCLEAN.INTERNAL_CHAT.TAB'),
+      caption: i18n.t('CHATCLEAN.HOME.UNREAD_COUNT', { count: internalUnread ?? 0 }),
+      onPress: () => navigation.dispatch(StackActions.push('InternalChats')),
     },
   ];
 

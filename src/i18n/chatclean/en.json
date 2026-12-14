@@ -67,7 +67,8 @@
       "RECENT_CONVERSATIONS": "Recent conversations",
       "SEE_ALL": "See all",
       "NO_DEALS": "No deals in the pipeline yet.",
-      "NO_CONVERSATIONS": "No open conversations assigned to you."
+      "NO_CONVERSATIONS": "No open conversations assigned to you.",
+      "TASKS_CAPTION": "Your schedule"
     },
     "FILTERS": {
       "TITLE": "Advanced filters",
@@ -174,6 +175,116 @@
       "UNIT_PRICE": "Unit price",
       "SAVE_DEAL": "Create opportunity",
       "CREATED": "Opportunity created"
+    },
+    "TASKS": {
+      "TITLE": "Tasks",
+      "NEW": "New task",
+      "NEW_TITLE": "New task",
+      "EDIT": "Edit task",
+      "REMINDER_TOAST": "Reminder: %{title}",
+      "ALL_DAY": "All day",
+      "MARK_DONE": "Mark as done",
+      "OVERDUE": "Overdue",
+      "TODAY": "Today",
+      "TOMORROW": "Tomorrow",
+      "EMPTY": "No tasks here.",
+      "EMPTY_DAY": "No tasks on this day.",
+      "VIEW_LIST": "List",
+      "VIEW_KANBAN": "Kanban",
+      "VIEW_CALENDAR": "Calendar",
+      "FILTER_OPEN": "Open",
+      "FILTER_DONE": "Done",
+      "FILTER_ALL": "All",
+      "ANY_PRIORITY": "Any priority",
+      "UNAVAILABLE": "Tasks are not available on this account yet.",
+      "TYPE": "Type",
+      "TASK_TITLE": "Title",
+      "TITLE_PLACEHOLDER": "E.g. Call the customer",
+      "WHEN": "When",
+      "DURATION": "Duration",
+      "PRIORITY": "Priority",
+      "REMINDER": "Reminder",
+      "RECURRENCE": "Repeat",
+      "STATUS": "Status",
+      "DESCRIPTION_PLACEHOLDER": "Task details (optional)",
+      "CREATE": "Create task",
+      "SAVE": "Save",
+      "CREATED": "Task created",
+      "SAVED": "Task saved",
+      "DELETE": "Delete",
+      "DELETE_TITLE": "Delete this task?",
+      "MINUTES": {
+        "one": "%{count} min",
+        "other": "%{count} min"
+      },
+      "HOURS": {
+        "one": "%{count} h",
+        "other": "%{count} h"
+      },
+      "REMINDER_NONE": "No reminder",
+      "REMINDER_MINUTES": {
+        "one": "%{count} min before",
+        "other": "%{count} min before"
+      },
+      "REMINDER_HOURS": {
+        "one": "%{count} hour before",
+        "other": "%{count} hours before"
+      },
+      "REMINDER_DAYS": {
+        "one": "%{count} day before",
+        "other": "%{count} days before"
+      },
+      "TYPES": {
+        "CALL": "Call",
+        "MEETING": "Meeting",
+        "FOLLOW_UP": "Follow-up",
+        "EMAIL": "Email",
+        "VISIT": "Visit",
+        "OTHER": "Other"
+      },
+      "PRIORITIES": {
+        "LOW": "Low",
+        "MEDIUM": "Medium",
+        "HIGH": "High",
+        "URGENT": "Urgent"
+      },
+      "STATUSES": {
+        "PENDING": "Pending",
+        "IN_PROGRESS": "In progress",
+        "DONE": "Done"
+      },
+      "RECURRENCES": {
+        "NEVER": "Never",
+        "DAILY": "Every day",
+        "WEEKLY": "Every week",
+        "MONTHLY": "Every month"
+      }
+    },
+    "INTERNAL_CHAT": {
+      "CONVERSATIONS_TAB": "Conversations",
+      "TAB": "Internal chat",
+      "YOU": "You",
+      "NO_MESSAGES": "No messages yet",
+      "GROUP_BADGE": "Group",
+      "NEW": "New internal chat",
+      "FILTER_ALL": "All",
+      "FILTER_UNREAD": "Unread",
+      "FILTER_GROUPS": "Groups",
+      "UNAVAILABLE": "Internal chat is not available on this account yet.",
+      "EMPTY": "No internal chats yet. Tap + to start one.",
+      "BACK": "Back",
+      "START": "Start the conversation.",
+      "PLACEHOLDER": "Write a message",
+      "SEND": "Send",
+      "DIRECT": "Direct chat",
+      "GROUP": "Group",
+      "GROUP_NAME": "Group name",
+      "SEARCH_USERS": "Search teammates",
+      "CREATE_GROUP": {
+        "one": "Create group with %{count} person",
+        "other": "Create group with %{count} people"
+      },
+      "NO_USERS": "No other teammates found."
     }
   },
   "FOOTER": {

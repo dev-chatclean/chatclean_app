@@ -22,6 +22,13 @@ import ConversationFiltersScreen from '@/screens/conversation-filters/Conversati
 import NewConversationScreen from '@/screens/new-conversation/NewConversationScreen';
 import DealDetailScreen, { type DealDetailParams } from '@/screens/pipeline/DealDetailScreen';
 import DealFormScreen, { type DealFormParams } from '@/screens/pipeline/DealFormScreen';
+import TasksScreen from '@/screens/tasks/TasksScreen';
+import TaskFormScreen, { type TaskFormParams } from '@/screens/tasks/TaskFormScreen';
+import InternalChatListScreen from '@/screens/internal-chat/InternalChatListScreen';
+import InternalChatRoomScreen, {
+  type InternalChatRoomParams,
+} from '@/screens/internal-chat/InternalChatRoomScreen';
+import NewInternalChatScreen from '@/screens/internal-chat/NewInternalChatScreen';
 import TransferConversationScreen, {
   type TransferConversationParams,
 } from '@/screens/transfer-conversation/TransferConversationScreen';
@@ -76,6 +83,11 @@ export type TabBarExcludedScreenParamList = {
   NewConversation: undefined;
   DealDetail: DealDetailParams;
   DealForm: DealFormParams;
+  Tasks: undefined;
+  TaskForm: TaskFormParams;
+  InternalChats: undefined;
+  InternalChatRoom: InternalChatRoomParams;
+  NewInternalChat: undefined;
   CloseConversation: CloseConversationParams;
 };
 const Stack = createNativeStackNavigator<TabBarExcludedScreenParamList>();
@@ -159,6 +171,31 @@ export const AppTabs = () => {
             options={{ presentation: 'modal' }}
             name="DealForm"
             component={DealFormScreen}
+          />
+          <Stack.Screen
+            options={{ animation: 'slide_from_right' }}
+            name="Tasks"
+            component={TasksScreen}
+          />
+          <Stack.Screen
+            options={{ presentation: 'modal' }}
+            name="TaskForm"
+            component={TaskFormScreen}
+          />
+          <Stack.Screen
+            options={{ animation: 'slide_from_right' }}
+            name="InternalChats"
+            component={InternalChatListScreen}
+          />
+          <Stack.Screen
+            options={{ animation: 'slide_from_right' }}
+            name="InternalChatRoom"
+            component={InternalChatRoomScreen}
+          />
+          <Stack.Screen
+            options={{ presentation: 'modal' }}
+            name="NewInternalChat"
+            component={NewInternalChatScreen}
           />
           <Stack.Screen
             options={{ presentation: 'modal' }}

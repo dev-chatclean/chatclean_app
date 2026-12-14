@@ -11,6 +11,8 @@ import { useTailwind } from '@/theme/useTailwind';
 import { useHaptic } from '@/utils';
 import { countAdvancedFilters } from '@/utils/conversationUtils';
 import i18n from '@/i18n';
+import { InternalChatTabs } from '@/screens/internal-chat/InternalChatTabs';
+import { useInternalChatUnread } from '@/screens/internal-chat/useInternalChatUnread';
 
 // ChatClean (CCV2-119): brand green for the "new conversation" shortcut.
 const NEW_CONVERSATION_GREEN = '#237A3E';
@@ -37,6 +39,7 @@ export const QuickFilters = () => {
   const counts = useAppSelector(state => state.conversations.meta);
   const advancedCount = countAdvancedFilters(filters);
   const hapticSelection = useHaptic();
+  const internalUnread = useInternalChatUnread();
   // The dark palette turns the 800/900 steps light, so the selected label flips to dark there.
   const activeText = tailwind.isDark ? 'text-gray-50' : 'text-white';
 
@@ -48,6 +51,11 @@ export const QuickFilters = () => {
 
   return (
     <View style={tailwind.style('px-4 pb-3 gap-3')}>
+      <InternalChatTabs
+        active="conversations"
+        unread={internalUnread}
+        onSelect={() => navigation.dispatch(StackActions.push('InternalChats'))}
+      />
       <View style={tailwind.style('flex-row rounded-2xl p-1 gap-1 bg-gray-100')}>
         {ASSIGNEE_TABS.map(tab => {
           const active = filters.assignee_type === tab.value;

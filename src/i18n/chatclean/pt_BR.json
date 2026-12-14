@@ -419,7 +419,8 @@
       "RECENT_CONVERSATIONS": "Atendimentos recentes",
       "SEE_ALL": "Ver todos",
       "NO_DEALS": "Nenhum negócio no pipeline ainda.",
-      "NO_CONVERSATIONS": "Nenhuma conversa aberta com você."
+      "NO_CONVERSATIONS": "Nenhuma conversa aberta com você.",
+      "TASKS_CAPTION": "Sua agenda"
     },
     "FILTERS": {
       "TITLE": "Filtros avançados",
@@ -526,6 +527,116 @@
       "UNIT_PRICE": "Valor unitário (R$)",
       "SAVE_DEAL": "Criar oportunidade",
       "CREATED": "Oportunidade criada"
+    },
+    "TASKS": {
+      "TITLE": "Tarefas",
+      "NEW": "Nova tarefa",
+      "NEW_TITLE": "Nova tarefa",
+      "EDIT": "Editar tarefa",
+      "REMINDER_TOAST": "Lembrete: %{title}",
+      "ALL_DAY": "Dia inteiro",
+      "MARK_DONE": "Marcar como concluída",
+      "OVERDUE": "Atrasada",
+      "TODAY": "Hoje",
+      "TOMORROW": "Amanhã",
+      "EMPTY": "Nenhuma tarefa por aqui.",
+      "EMPTY_DAY": "Nenhuma tarefa neste dia.",
+      "VIEW_LIST": "Lista",
+      "VIEW_KANBAN": "Kanban",
+      "VIEW_CALENDAR": "Calendário",
+      "FILTER_OPEN": "Abertas",
+      "FILTER_DONE": "Concluídas",
+      "FILTER_ALL": "Todas",
+      "ANY_PRIORITY": "Qualquer prioridade",
+      "UNAVAILABLE": "As tarefas ainda não estão disponíveis nesta conta.",
+      "TYPE": "Tipo",
+      "TASK_TITLE": "Título",
+      "TITLE_PLACEHOLDER": "Ex.: Ligar para o cliente",
+      "WHEN": "Quando",
+      "DURATION": "Duração",
+      "PRIORITY": "Prioridade",
+      "REMINDER": "Lembrete",
+      "RECURRENCE": "Repetir",
+      "STATUS": "Status",
+      "DESCRIPTION_PLACEHOLDER": "Detalhes da tarefa (opcional)",
+      "CREATE": "Criar tarefa",
+      "SAVE": "Salvar",
+      "CREATED": "Tarefa criada",
+      "SAVED": "Tarefa salva",
+      "DELETE": "Excluir",
+      "DELETE_TITLE": "Excluir esta tarefa?",
+      "MINUTES": {
+        "one": "%{count} min",
+        "other": "%{count} min"
+      },
+      "HOURS": {
+        "one": "%{count} h",
+        "other": "%{count} h"
+      },
+      "REMINDER_NONE": "Sem lembrete",
+      "REMINDER_MINUTES": {
+        "one": "%{count} min antes",
+        "other": "%{count} min antes"
+      },
+      "REMINDER_HOURS": {
+        "one": "%{count} hora antes",
+        "other": "%{count} horas antes"
+      },
+      "REMINDER_DAYS": {
+        "one": "%{count} dia antes",
+        "other": "%{count} dias antes"
+      },
+      "TYPES": {
+        "CALL": "Ligação",
+        "MEETING": "Reunião",
+        "FOLLOW_UP": "Follow-up",
+        "EMAIL": "E-mail",
+        "VISIT": "Visita",
+        "OTHER": "Outro"
+      },
+      "PRIORITIES": {
+        "LOW": "Baixa",
+        "MEDIUM": "Média",
+        "HIGH": "Alta",
+        "URGENT": "Urgente"
+      },
+      "STATUSES": {
+        "PENDING": "Pendente",
+        "IN_PROGRESS": "Em andamento",
+        "DONE": "Concluída"
+      },
+      "RECURRENCES": {
+        "NEVER": "Não repetir",
+        "DAILY": "Todo dia",
+        "WEEKLY": "Toda semana",
+        "MONTHLY": "Todo mês"
+      }
+    },
+    "INTERNAL_CHAT": {
+      "CONVERSATIONS_TAB": "Atendimentos",
+      "TAB": "Chat interno",
+      "YOU": "Você",
+      "NO_MESSAGES": "Nenhuma mensagem ainda",
+      "GROUP_BADGE": "Grupo",
+      "NEW": "Nova conversa interna",
+      "FILTER_ALL": "Todas",
+      "FILTER_UNREAD": "Não lidas",
+      "FILTER_GROUPS": "Grupos",
+      "UNAVAILABLE": "O chat interno ainda não está disponível nesta conta.",
+      "EMPTY": "Nenhuma conversa interna ainda. Toque em + para começar.",
+      "BACK": "Voltar",
+      "START": "Comece a conversa.",
+      "PLACEHOLDER": "Escreva uma mensagem",
+      "SEND": "Enviar",
+      "DIRECT": "Conversa direta",
+      "GROUP": "Grupo",
+      "GROUP_NAME": "Nome do grupo",
+      "SEARCH_USERS": "Buscar pessoas da equipe",
+      "CREATE_GROUP": {
+        "one": "Criar grupo com %{count} pessoa",
+        "other": "Criar grupo com %{count} pessoas"
+      },
+      "NO_USERS": "Nenhuma outra pessoa da equipe encontrada."
     }
   },
   "FOOTER": {
