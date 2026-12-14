@@ -38,6 +38,10 @@ jest.mock('@/store/notification/notificationAction', () => ({
 }));
 jest.mock('@/store/inbox/inboxSelectors', () => ({ selectInboxById: jest.fn() }));
 jest.mock('@/i18n', () => ({ t: (key: string) => key }));
+jest.mock('@/context/ContainerWidthContext', () => {
+  const { createContext } = jest.requireActual('react');
+  return { ContainerWidthContext: createContext(null), useContainerWidth: () => 390 };
+});
 
 const notification = (id: number) =>
   ({
