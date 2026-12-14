@@ -53,7 +53,6 @@ No `.env`, preencha pelo menos:
 EXPO_PUBLIC_CHATWOOT_BASE_URL=https://chat.chatclean.com.br
 EXPO_PUBLIC_ANDROID_GOOGLE_SERVICES_FILE=./google-services.json
 EXPO_PUBLIC_IOS_GOOGLE_SERVICES_FILE=./GoogleService-Info.plist
-EXPO_PUBLIC_ALLOW_SERVER_CHANGE=true   # mostra "Change URL" no login, útil em desenvolvimento
 SENTRY_DISABLE_AUTO_UPLOAD=true        # sem isso o build local tenta enviar os símbolos ao Sentry e falha
 ```
 
