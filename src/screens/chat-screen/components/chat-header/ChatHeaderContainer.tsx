@@ -196,6 +196,12 @@ export const ChatHeaderContainer = (props: ChatScreenHeaderProps) => {
             onSelect: handleNavigation,
           }
         : undefined,
+      // ChatClean (CCV2-116): transfer with team, agent and an internal note, like the web.
+      {
+        title: i18n.t('CHATCLEAN.TRANSFER.ACTION'),
+        onSelect: () =>
+          navigation.dispatch(StackActions.push('TransferConversation', { conversationId })),
+      },
       ...dashboardRoutes,
     ].filter((item): item is DashboardList => item !== undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps

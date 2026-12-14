@@ -17,6 +17,18 @@
         }
       }
     },
-    "SELECT_ACTION": "Select action"
+    "SELECT_ACTION": "Select action",
+    "TRANSFER": {
+      "ACTION": "Transfer",
+      "TITLE": "Transfer conversation",
+      "TEAM": "Team",
+      "AGENT": "Agent",
+      "NOTE": "Note (internal)",
+      "NOTE_PLACEHOLDER": "Optional: tell the next person what is going on",
+      "NONE": "None",
+      "CONFIRM": "Transfer",
+      "SUCCESS": "Conversation transferred",
+      "FAILED": "Could not transfer the conversation"
+    }
   }
 }

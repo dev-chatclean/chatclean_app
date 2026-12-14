@@ -368,6 +368,18 @@
         }
       }
     },
-    "SELECT_ACTION": "Escolha uma ação"
+    "SELECT_ACTION": "Escolha uma ação",
+    "TRANSFER": {
+      "ACTION": "Transferir",
+      "TITLE": "Transferir atendimento",
+      "TEAM": "Departamento",
+      "AGENT": "Usuário",
+      "NOTE": "Observação (interna)",
+      "NOTE_PLACEHOLDER": "Opcional: conte para quem recebe o que está acontecendo",
+      "NONE": "Nenhum",
+      "CONFIRM": "Transferir",
+      "SUCCESS": "Atendimento transferido",
+      "FAILED": "Não foi possível transferir o atendimento"
+    }
   }
 }

@@ -2,6 +2,7 @@ import { useTailwind } from '@/theme/useTailwind';
 import React, { useEffect } from 'react';
 import { Alert, Platform, Share } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
+import { StackActions, useNavigation } from '@react-navigation/native';
 import Animated from 'react-native-reanimated';
 
 import { Button } from '@/components-next';
@@ -44,6 +45,7 @@ export const ConversationActions = () => {
   const paneRightInset = usePaneRightInset();
   const SCREEN_WIDTH = useContainerWidth();
   const dispatch = useAppDispatch();
+  const navigation = useNavigation();
   const { updateParticipantSheetRef, actionsModalSheetRef } = useRefsContext();
   const { conversationId } = useChatWindowContext();
   const conversation = useAppSelector(state => selectConversationById(state, conversationId));
@@ -148,6 +150,15 @@ export const ConversationActions = () => {
             onChangeAssignee={onChangeAssignee}
             onChangeTeamAssignee={onChangeTeamAssignee}
             onChangePriority={onChangePriority}
+          />
+        </Animated.View>
+        <Animated.View style={tailwind.style('px-4', sectionGap)}>
+          <Button
+            variant="secondary"
+            handlePress={() =>
+              navigation.dispatch(StackActions.push('TransferConversation', { conversationId }))
+            }
+            text={i18n.t('CHATCLEAN.TRANSFER.ACTION')}
           />
         </Animated.View>
         <Animated.View style={tailwind.style(sectionGap)}>
