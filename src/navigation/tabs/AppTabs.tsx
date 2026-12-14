@@ -129,9 +129,9 @@ export const AppTabs = () => {
             options={{ presentation: 'modal' }}
             name="TransferConversation"
             component={TransferConversationScreen}
-            />
-            <Stack.Screen
-              options={{ presentation: 'modal' }}
+          />
+          <Stack.Screen
+            options={{ presentation: 'modal' }}
             name="CloseConversation"
             component={CloseConversationScreen}
           />
