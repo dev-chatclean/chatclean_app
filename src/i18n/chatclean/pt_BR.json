@@ -277,7 +277,8 @@
     "UNABLE_TO_OPEN_LINK": "Não foi possível abrir este link",
     "UNEXPECTED_TITLE": "Algo deu errado",
     "UNEXPECTED_DESCRIPTION": "O app teve um problema inesperado. Você pode tentar de novo sem reiniciar.",
-    "TRY_AGAIN": "Tentar de novo"
+    "TRY_AGAIN": "Tentar de novo",
+    "COMMON_ERROR": "Não foi possível conectar ao servidor da ChatClean. Tente de novo mais tarde."
   },
   "BANNER": {
     "ANONYMOUS_CALLER_CANNOT_REPLY": "Não é possível enviar mensagens porque o número desta pessoa não está disponível."
