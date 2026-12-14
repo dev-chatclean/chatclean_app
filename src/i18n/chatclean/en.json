@@ -43,6 +43,34 @@
     },
     "LOGIN": {
       "SERVER": "Server"
+    },
+    "HOME": {
+      "GOOD_MORNING": "Good morning",
+      "GOOD_AFTERNOON": "Good afternoon",
+      "GOOD_EVENING": "Good evening",
+      "MINE": "My conversations",
+      "UNASSIGNED": "Unassigned",
+      "ALL": "All conversations",
+      "OPEN_COUNT": {
+        "one": "%{count} open",
+        "other": "%{count} open"
+      },
+      "WAITING_COUNT": {
+        "one": "%{count} waiting",
+        "other": "%{count} waiting"
+      },
+      "UNREAD_COUNT": {
+        "one": "%{count} unread",
+        "other": "%{count} unread"
+      },
+      "RECENT_DEALS": "Recent deals",
+      "RECENT_CONVERSATIONS": "Recent conversations",
+      "SEE_ALL": "See all",
+      "NO_DEALS": "No deals in the pipeline yet.",
+      "NO_CONVERSATIONS": "No open conversations assigned to you."
     }
+  },
+  "FOOTER": {
+    "HOME": "Home"
   }
 }

@@ -395,6 +395,34 @@
     },
     "LOGIN": {
       "SERVER": "Servidor"
+    },
+    "HOME": {
+      "GOOD_MORNING": "Bom dia",
+      "GOOD_AFTERNOON": "Boa tarde",
+      "GOOD_EVENING": "Boa noite",
+      "MINE": "Minhas conversas",
+      "UNASSIGNED": "Sem responsável",
+      "ALL": "Todas as conversas",
+      "OPEN_COUNT": {
+        "one": "%{count} aberta",
+        "other": "%{count} abertas"
+      },
+      "WAITING_COUNT": {
+        "one": "%{count} aguardando",
+        "other": "%{count} aguardando"
+      },
+      "UNREAD_COUNT": {
+        "one": "%{count} não lida",
+        "other": "%{count} não lidas"
+      },
+      "RECENT_DEALS": "Negócios recentes",
+      "RECENT_CONVERSATIONS": "Atendimentos recentes",
+      "SEE_ALL": "Ver todos",
+      "NO_DEALS": "Nenhum negócio no pipeline ainda.",
+      "NO_CONVERSATIONS": "Nenhuma conversa aberta com você."
     }
+  },
+  "FOOTER": {
+    "HOME": "Início"
   }
 }

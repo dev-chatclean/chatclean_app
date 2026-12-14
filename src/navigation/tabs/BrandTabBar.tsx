@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text } from 'react-native';
 import Animated, { useAnimatedStyle, withSpring } from 'react-native-reanimated';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,7 +12,8 @@ import { useTailwind } from '@/theme/useTailwind';
 import { useHaptic } from '@/utils';
 import i18n from '@/i18n';
 
-// ChatClean (CCV2-117): phone tab bar, a floating dark green capsule with labelled tabs.
+// ChatClean (CCV2-117): phone tab bar, a floating dark green capsule; the selected tab shows
+// its label in a green pill and the others show only the icon.
 
 const BAR_COLOR = '#0E3B22';
 const ACTIVE_FILL = '#237A3E';
@@ -20,6 +21,7 @@ const ACTIVE_INK = '#FFFFFF';
 const IDLE_INK = '#C4DDCB';
 
 const TAB_LABELS: Record<string, string> = {
+  Home: 'FOOTER.HOME',
   Inbox: 'FOOTER.NOTIFICATION',
   Conversations: 'FOOTER.CONVERSATION',
   Settings: 'FOOTER.SETTINGS',
@@ -35,7 +37,9 @@ const TabIcon = ({ name, color }: { name: string; color: string }) => (
     strokeWidth={2}
     strokeLinecap="round"
     strokeLinejoin="round">
-    {name === 'Conversations' ? (
+    {name === 'Home' ? (
+      <Path d="M3.5 10.5 12 3.5l8.5 7V19a2 2 0 0 1-2 2H15v-6H9v6H5.5a2 2 0 0 1-2-2v-8.5Z" />
+    ) : name === 'Conversations' ? (
       <Path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" />
     ) : name === 'Inbox' ? (
       <>
@@ -108,23 +112,22 @@ export const BrandTabBar = ({ state, descriptors, navigation }: BottomTabBarProp
             onLongPress={() => navigation.emit({ type: 'tabLongPress', target: route.key })}
             accessibilityRole="button"
             accessibilityState={focused ? { selected: true } : {}}
-            accessibilityLabel={options.tabBarAccessibilityLabel}
+            accessibilityLabel={
+              options.tabBarAccessibilityLabel ?? i18n.t(TAB_LABELS[route.name] ?? route.name)
+            }
             testID={options.tabBarTestID}
             style={[
-              tailwind.style('items-center justify-center rounded-2xl px-4 py-1.5 gap-1'),
+              tailwind.style('flex-row items-center justify-center rounded-2xl px-4 h-11 gap-2'),
               focused ? { backgroundColor: ACTIVE_FILL } : null,
             ]}>
             <TabIcon name={route.name} color={ink} />
-            <View>
+            {focused && (
               <Text
                 numberOfLines={1}
-                style={[
-                  tailwind.style(focused ? 'font-inter-580-24' : 'font-inter-medium-24'),
-                  { fontSize: 11, color: ink },
-                ]}>
+                style={[tailwind.style('font-inter-580-24'), { fontSize: 13, color: ink }]}>
                 {i18n.t(TAB_LABELS[route.name] ?? route.name)}
               </Text>
-            </View>
+            )}
           </Pressable>
         );
       })}

@@ -18,6 +18,8 @@ import {
   ConversationIconFilled,
   ConversationIconOutline,
   InboxIconFilled,
+  HomeIconFilled,
+  HomeIconOutline,
   InboxIconOutline,
   SettingsIconFilled,
   SettingsIconOutline,
@@ -46,6 +48,8 @@ type TabBarIconsProps = {
 
 const TabBarIcons = ({ focused, route, compact }: TabBarIconsProps) => {
   switch (route.name) {
+    case 'Home':
+      return focused ? <HomeIconFilled compact={compact} /> : <HomeIconOutline compact={compact} />;
     case 'Conversations':
       return focused ? (
         <ConversationIconFilled compact={compact} />

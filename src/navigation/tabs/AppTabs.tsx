@@ -32,6 +32,7 @@ import { InAppCallScreen } from '@/screens/call';
 import { Tabs } from './Tabs';
 
 export type TabParamList = {
+  Home: undefined;
   Conversations: undefined;
   Inbox: undefined;
   Settings: undefined;
