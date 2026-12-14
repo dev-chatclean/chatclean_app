@@ -40,6 +40,9 @@
       "NO_REASONS": "There is no active closing reason, so conversations cannot be closed. Ask an administrator to add one in Settings → Closing reasons.",
       "LOAD_ERROR": "Could not load the closing reasons. Try again.",
       "ERROR": "Could not close the conversation. Try again."
+    },
+    "LOGIN": {
+      "SERVER": "Server"
     }
   }
 }

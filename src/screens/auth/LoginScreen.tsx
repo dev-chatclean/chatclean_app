@@ -13,7 +13,7 @@ import { resetAuth } from '@/store/auth/authSlice';
 import { authActions } from '@/store/auth/authActions';
 import { useAppDispatch, useAppSelector } from '@/hooks';
 
-import { BottomSheetHeader, LanguageList, Button, Icon, AuthButton } from '@/components-next';
+import { BottomSheetHeader, LanguageList, Icon, AuthButton } from '@/components-next';
 import { Sheet } from '@/components-next/common/sheet/Sheet';
 import {
   selectInstallationUrl,
@@ -25,6 +25,12 @@ import { setLocale } from '@/store/settings/settingsSlice';
 import { useRefsContext } from '@/context/RefsContext';
 import { SsoUtils } from '@/utils/ssoUtils';
 import { showMfaSetupRequiredAlert } from './utils/mfaSetupRequiredAlert';
+
+const BRAND_DARK = '#0E3B22';
+const BRAND_GREEN = '#237A3E';
+const BRAND_MUTED = '#C4DDCB';
+const INPUT_STYLE =
+  'h-12 rounded-2xl border-[1.5px] border-[#D5DED6] bg-[#FAFCFA] text-base font-inter-normal-20 text-gray-950';
 
 type FormData = {
   email: string;
@@ -53,6 +59,7 @@ const LoginScreen = () => {
   const installationUrl = useAppSelector(selectInstallationUrl);
   const baseUrl = useAppSelector(selectBaseUrl);
   const activeLocale = useAppSelector(selectLocale);
+  const serverHost = installationUrl.replace(/^https?:\/\//, '').replace(/\/$/, '');
 
   useEffect(() => {
     languagesModalSheetRef.current?.dismiss();
@@ -125,37 +132,60 @@ const LoginScreen = () => {
     }
   };
 
+  // ChatClean (CCV2-117): dark green welcome band, the form on a card, and the server
+  // always visible with "Alterar URL" next to it.
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={tailwind.style('flex-1 bg-white')}>
-      <StatusBar
-        translucent
-        backgroundColor={tailwind.color('bg-white')}
-        barStyle={'dark-content'}
-      />
-      <View style={tailwind.style('flex-1 bg-white')}>
-        <KeyboardAwareScrollView
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          bottomOffset={24}
-          contentContainerStyle={tailwind.style('px-6 pt-24 pb-8')}>
-          <Image
-            // eslint-disable-next-line @typescript-eslint/no-var-requires, @typescript-eslint/no-require-imports
-            source={require('@/assets/images/logo.png')}
-            style={tailwind.style('w-10 h-10')}
-            resizeMode="contain"
-          />
-          <View style={tailwind.style('pt-6 gap-4')}>
-            <Animated.Text style={tailwind.style('text-2xl text-gray-950 font-inter-semibold-20')}>
+    <SafeAreaView edges={['left', 'right']} style={tailwind.style('flex-1 bg-[#F4F7F3]')}>
+      <StatusBar translucent backgroundColor={BRAND_DARK} barStyle="light-content" />
+      <KeyboardAwareScrollView
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        bottomOffset={24}
+        contentContainerStyle={tailwind.style('pb-8')}>
+        <View
+          style={[
+            tailwind.style('px-7 pt-20 pb-24 gap-7 rounded-b-[32px]'),
+            { backgroundColor: BRAND_DARK },
+          ]}>
+          <View style={tailwind.style('flex-row items-center gap-2.5')}>
+            <Image
+              // eslint-disable-next-line @typescript-eslint/no-var-requires, @typescript-eslint/no-require-imports
+              source={require('@/assets/images/logo.png')}
+              style={tailwind.style('w-10 h-10 rounded-full')}
+              resizeMode="contain"
+            />
+            <Animated.Text style={tailwind.style('text-[22px] font-inter-semibold-20 text-white')}>
+              ChatClean
+            </Animated.Text>
+          </View>
+          <View style={tailwind.style('gap-2')}>
+            <Animated.Text
+              style={tailwind.style(
+                'text-[28px] leading-[34px] font-inter-semibold-20 text-white',
+              )}>
               {i18n.t('LOGIN.TITLE')}
             </Animated.Text>
             <Animated.Text
-              style={tailwind.style(
-                'font-inter-normal-20 leading-[18px] tracking-[0.32px] text-gray-900',
-              )}>
+              style={[
+                tailwind.style('text-[15px] leading-[21px] font-inter-normal-20'),
+                { color: BRAND_MUTED },
+              ]}>
               {i18n.t('LOGIN.DESCRIPTION', { baseUrl })}
             </Animated.Text>
           </View>
+        </View>
 
+        <View
+          style={[
+            tailwind.style('mx-5 -mt-16 p-6 gap-4 rounded-3xl bg-white'),
+            {
+              shadowColor: BRAND_DARK,
+              shadowOffset: { width: 0, height: 12 },
+              shadowRadius: 24,
+              shadowOpacity: 0.12,
+              elevation: 6,
+            },
+          ]}>
           {showSsoLogin && (
             <View>
               <AuthButton
@@ -164,10 +194,8 @@ const LoginScreen = () => {
                 handlePress={handleSsoLogin}
                 disabled={isLoggingIn}
                 variant="outline"
-                style={tailwind.style('mt-8')}
               />
-
-              <View style={tailwind.style('flex-row items-center my-6')}>
+              <View style={tailwind.style('flex-row items-center mt-4')}>
                 <View style={tailwind.style('flex-1 h-px bg-gray-300')} />
                 <Animated.Text style={tailwind.style('px-4 text-sm text-gray-600')}>
                   OR
@@ -187,18 +215,13 @@ const LoginScreen = () => {
               },
             }}
             render={({ field: { onChange, onBlur, value } }) => (
-              <View style={tailwind.style('pt-2 gap-2')}>
-                <Animated.Text style={tailwind.style('font-inter-420-20 text-gray-950')}>
+              <View style={tailwind.style('gap-1.5')}>
+                <Animated.Text
+                  style={tailwind.style('text-[13px] font-inter-580-24 text-[#3F5247]')}>
                   {i18n.t('LOGIN.EMAIL')}
                 </Animated.Text>
                 <TextInput
-                  style={[
-                    tailwind.style(
-                      'text-base font-inter-normal-20 tracking-[0.24px] leading-[20px] android:leading-[18px]',
-                      'py-2 px-3 rounded-xl text-gray-950 bg-blackA-A4',
-                      'h-10',
-                    ),
-                  ]}
+                  style={tailwind.style(INPUT_STYLE, 'px-3.5')}
                   onBlur={onBlur}
                   onChangeText={onChange}
                   value={value}
@@ -226,19 +249,14 @@ const LoginScreen = () => {
               },
             }}
             render={({ field: { onChange, onBlur, value } }) => (
-              <View style={tailwind.style('pt-8 gap-2')}>
-                <Animated.Text style={tailwind.style('font-inter-420-20  text-gray-950')}>
+              <View style={tailwind.style('gap-1.5')}>
+                <Animated.Text
+                  style={tailwind.style('text-[13px] font-inter-580-24 text-[#3F5247]')}>
                   {i18n.t('LOGIN.PASSWORD')}
                 </Animated.Text>
                 <View style={tailwind.style('relative')}>
                   <TextInput
-                    style={[
-                      tailwind.style(
-                        'text-base font-inter-normal-20 tracking-[0.24px] leading-[20px] android:leading-[18px]',
-                        'py-2 pl-3 pr-10 rounded-xl text-gray-950 bg-blackA-A4',
-                        'h-10',
-                      ),
-                    ]}
+                    style={tailwind.style(INPUT_STYLE, 'pl-3.5 pr-12')}
                     onBlur={onBlur}
                     onChangeText={onChange}
                     value={value}
@@ -246,7 +264,10 @@ const LoginScreen = () => {
                     secureTextEntry={!showPassword}
                   />
                   <Pressable
-                    style={tailwind.style('absolute right-4 top-2.5')}
+                    accessibilityRole="button"
+                    style={tailwind.style(
+                      'absolute right-1 top-0 h-12 w-11 items-center justify-center',
+                    )}
                     onPress={() => setShowPassword(!showPassword)}>
                     <Icon size={20} icon={showPassword ? <EyeIcon /> : <EyeSlash />} />
                   </Pressable>
@@ -261,34 +282,60 @@ const LoginScreen = () => {
             name="password"
           />
 
-          <Pressable style={tailwind.style('pt-1 mb-8')} onPress={openResetPassword}>
-            <Animated.Text style={tailwind.style('text-blue-800 font-inter-medium-24 text-right')}>
+          <Pressable style={tailwind.style('self-end py-1')} onPress={openResetPassword}>
+            <Animated.Text style={tailwind.style('text-[13px] font-inter-580-24 text-[#237A3E]')}>
               {i18n.t('LOGIN.FORGOT_PASSWORD')}
             </Animated.Text>
           </Pressable>
 
-          <Button
-            text={isLoggingIn ? i18n.t('LOGIN.LOGIN_LOADING') : i18n.t('LOGIN.LOGIN')}
-            handlePress={handleSubmit(onSubmit)}
-          />
-
-          {/* ChatClean (CCV2-69): every build lets the user point the app at their own server. */}
           <Pressable
-            style={tailwind.style('flex-row justify-center items-center mt-6')}
-            onPress={openConfigInstallationURL}>
-            <Animated.Text style={tailwind.style('text-sm text-gray-900')}>
+            accessibilityRole="button"
+            disabled={isLoggingIn}
+            onPress={handleSubmit(onSubmit)}
+            style={[
+              tailwind.style('h-[52px] rounded-2xl items-center justify-center'),
+              { backgroundColor: BRAND_GREEN, opacity: isLoggingIn ? 0.7 : 1 },
+            ]}>
+            <Animated.Text style={tailwind.style('text-base font-inter-580-24 text-white')}>
+              {isLoggingIn ? i18n.t('LOGIN.LOGIN_LOADING') : i18n.t('LOGIN.LOGIN')}
+            </Animated.Text>
+          </Pressable>
+        </View>
+
+        <View
+          style={tailwind.style(
+            'mx-5 mt-5 px-4 py-3.5 rounded-2xl flex-row items-center gap-3 bg-[#E6F2E8]',
+          )}>
+          <View style={tailwind.style('flex-1 gap-0.5')}>
+            <Animated.Text style={tailwind.style('text-xs font-inter-580-24 text-[#3F5247]')}>
+              {i18n.t('CHATCLEAN.LOGIN.SERVER')}
+            </Animated.Text>
+            <Animated.Text
+              numberOfLines={1}
+              style={tailwind.style('text-sm font-inter-580-24 text-[#10231A]')}>
+              {serverHost}
+            </Animated.Text>
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            onPress={openConfigInstallationURL}
+            style={tailwind.style(
+              'h-11 px-3.5 rounded-full items-center justify-center bg-white border-[1.5px] border-[#237A3E]',
+            )}>
+            <Animated.Text style={tailwind.style('text-[13px] font-inter-580-24 text-[#237A3E]')}>
               {i18n.t('LOGIN.CHANGE_URL')}
             </Animated.Text>
           </Pressable>
-          <Pressable
-            style={tailwind.style('flex-row justify-center items-center mt-4')}
-            onPress={() => languagesModalSheetRef.current?.present()}>
-            <Animated.Text style={tailwind.style('text-sm text-gray-900')}>
-              {i18n.t('LOGIN.CHANGE_LANGUAGE')}
-            </Animated.Text>
-          </Pressable>
-        </KeyboardAwareScrollView>
-      </View>
+        </View>
+
+        <Pressable
+          style={tailwind.style('self-center h-11 px-4 mt-3 items-center justify-center')}
+          onPress={() => languagesModalSheetRef.current?.present()}>
+          <Animated.Text style={tailwind.style('text-sm font-inter-medium-24 text-[#3F5247]')}>
+            {i18n.t('LOGIN.CHANGE_LANGUAGE')}
+          </Animated.Text>
+        </Pressable>
+      </KeyboardAwareScrollView>
       <Sheet ref={languagesModalSheetRef} detents={[0.7]} scrollable>
         <ScrollView showsVerticalScrollIndicator={false}>
           <BottomSheetHeader headerText={i18n.t('SETTINGS.SET_LANGUAGE')} />

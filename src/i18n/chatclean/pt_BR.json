@@ -392,6 +392,9 @@
       "NO_REASONS": "Não há motivo de fechamento ativo, por isso não é possível fechar atendimentos. Peça a um administrador para cadastrar um em Configurações → Motivos de fechamento.",
       "LOAD_ERROR": "Não foi possível carregar os motivos de fechamento. Tente de novo.",
       "ERROR": "Não foi possível fechar o atendimento. Tente de novo."
+    },
+    "LOGIN": {
+      "SERVER": "Servidor"
     }
   }
 }
