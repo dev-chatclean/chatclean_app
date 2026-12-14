@@ -1,6 +1,7 @@
 import React from 'react';
-import { Pressable, Text } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, withSpring } from 'react-native-reanimated';
+import { BlurView } from '@react-native-community/blur';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
@@ -16,6 +17,10 @@ import i18n from '@/i18n';
 // its label in a green pill and the others show only the icon.
 
 const BAR_COLOR = '#0E3B22';
+// Frosted green: the blur shows what scrolls behind the bar, the tint keeps it on brand.
+// Android draws the community blur poorly over React Native views, so it gets a denser tint.
+const BAR_TINT = Platform.OS === 'ios' ? 'rgba(14, 59, 34, 0.5)' : 'rgba(14, 59, 34, 0.94)';
+const BAR_BLUR_AMOUNT = 24;
 const ACTIVE_FILL = '#237A3E';
 const ACTIVE_INK = '#FFFFFF';
 const IDLE_INK = '#C4DDCB';
@@ -44,9 +49,9 @@ const TabIcon = ({ name, color }: { name: string; color: string }) => (
       <Path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" />
     ) : name === 'Pipeline' ? (
       <>
-        <Rect x={3} y={4} width={5} height={15} rx={1.5} />
-        <Rect x={10} y={4} width={5} height={11} rx={1.5} />
-        <Rect x={17} y={4} width={5} height={7} rx={1.5} />
+        <Rect x={3} y={7} width={18} height={13} rx={2} />
+        <Path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+        <Path d="M3 13h18" />
       </>
     ) : name === 'Inbox' ? (
       <>
@@ -88,7 +93,6 @@ export const BrandTabBar = ({ state, descriptors, navigation }: BottomTabBarProp
         {
           bottom: offset,
           height: BRAND_TAB_BAR_HEIGHT,
-          backgroundColor: BAR_COLOR,
           shadowColor: BAR_COLOR,
           shadowOffset: { width: 0, height: 10 },
           shadowRadius: 18,
@@ -97,6 +101,16 @@ export const BrandTabBar = ({ state, descriptors, navigation }: BottomTabBarProp
         },
         hideStyle,
       ]}>
+      <View style={tailwind.style('absolute inset-0 rounded-3xl overflow-hidden')}>
+        {Platform.OS === 'ios' && (
+          <BlurView
+            blurType="dark"
+            blurAmount={BAR_BLUR_AMOUNT}
+            style={tailwind.style('absolute inset-0')}
+          />
+        )}
+        <View style={[tailwind.style('absolute inset-0'), { backgroundColor: BAR_TINT }]} />
+      </View>
       {state.routes.map((route, index) => {
         const focused = state.index === index;
         const { options } = descriptors[route.key];
