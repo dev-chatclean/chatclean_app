@@ -1,10 +1,11 @@
-/* eslint-disable @typescript-eslint/no-var-requires */
+import * as ReactNative from 'react-native';
 import Animated from 'react-native-reanimated';
 
-export const NativeView =
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  require('react-native/Libraries/Components/View/ViewNativeComponent').default;
+// The host view without the JS wrapper of <View>; react-native exports it publicly but leaves it untyped.
+export const NativeView = (
+  ReactNative as unknown as { unstable_NativeView: typeof ReactNative.View }
+).unstable_NativeView;
 
 export const AnimatedNativeView = Animated.createAnimatedComponent(
   NativeView,
-) as unknown as typeof NativeView;
+) as unknown as typeof Animated.View;
