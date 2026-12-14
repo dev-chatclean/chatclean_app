@@ -434,6 +434,27 @@
     },
     "CONVERSATION_CARD": {
       "OUTSIDE_WINDOW": "Fora da janela de tempo"
+    },
+    "NEW_CONVERSATION": {
+      "TITLE": "Novo atendimento",
+      "RECIPIENT": "Para quem",
+      "BY_NUMBER": "Número",
+      "BY_CONTACT": "Contato existente",
+      "COUNTRY_CODE": "Código do país",
+      "PHONE_PLACEHOLDER": "DDD + número",
+      "NAME_PLACEHOLDER": "Nome (opcional)",
+      "SEARCH_PLACEHOLDER": "Buscar por nome, e-mail ou telefone",
+      "CHANGE": "Trocar",
+      "INBOX": "Canal",
+      "TEMPLATE": "Modelo de mensagem",
+      "TEMPLATE_HINT": "No WhatsApp Oficial, a primeira mensagem precisa ser um modelo aprovado pela Meta.",
+      "NO_TEMPLATES": "Este canal ainda não tem modelos aprovados.",
+      "RECIPIENT_FIRST": "Informe o número ou escolha o contato antes do modelo.",
+      "MESSAGE": "Mensagem",
+      "MESSAGE_PLACEHOLDER": "Escreva a primeira mensagem (opcional)",
+      "CANCEL": "Cancelar",
+      "CONFIRM": "Iniciar atendimento",
+      "SUCCESS": "Atendimento iniciado"
     }
   },
   "FOOTER": {

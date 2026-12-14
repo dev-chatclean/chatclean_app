@@ -19,6 +19,7 @@ import SearchScreen from '@/screens/search/SearchScreen';
 import ResolveAttributesScreen from '@/screens/resolve-attributes/ResolveAttributesScreen';
 import type { ResolveAttributesParams } from '@/screens/resolve-attributes/useRequiredAttributes';
 import ConversationFiltersScreen from '@/screens/conversation-filters/ConversationFiltersScreen';
+import NewConversationScreen from '@/screens/new-conversation/NewConversationScreen';
 import TransferConversationScreen, {
   type TransferConversationParams,
 } from '@/screens/transfer-conversation/TransferConversationScreen';
@@ -69,6 +70,7 @@ export type TabBarExcludedScreenParamList = {
   ResolveAttributes: ResolveAttributesParams;
   TransferConversation: TransferConversationParams;
   ConversationFilters: undefined;
+  NewConversation: undefined;
   CloseConversation: CloseConversationParams;
 };
 const Stack = createNativeStackNavigator<TabBarExcludedScreenParamList>();
@@ -137,6 +139,11 @@ export const AppTabs = () => {
             options={{ presentation: 'modal' }}
             name="ConversationFilters"
             component={ConversationFiltersScreen}
+          />
+          <Stack.Screen
+            options={{ presentation: 'modal' }}
+            name="NewConversation"
+            component={NewConversationScreen}
           />
           <Stack.Screen
             options={{ presentation: 'modal' }}

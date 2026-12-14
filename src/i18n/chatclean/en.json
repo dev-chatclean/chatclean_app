@@ -82,6 +82,27 @@
     },
     "CONVERSATION_CARD": {
       "OUTSIDE_WINDOW": "Outside the reply window"
+    },
+    "NEW_CONVERSATION": {
+      "TITLE": "New conversation",
+      "RECIPIENT": "Recipient",
+      "BY_NUMBER": "Number",
+      "BY_CONTACT": "Existing contact",
+      "COUNTRY_CODE": "Country code",
+      "PHONE_PLACEHOLDER": "Area code + number",
+      "NAME_PLACEHOLDER": "Name (optional)",
+      "SEARCH_PLACEHOLDER": "Search by name, email or phone",
+      "CHANGE": "Change",
+      "INBOX": "Channel",
+      "TEMPLATE": "Message template",
+      "TEMPLATE_HINT": "On the official WhatsApp, the first message must be a template approved by Meta.",
+      "NO_TEMPLATES": "This channel has no approved templates yet.",
+      "RECIPIENT_FIRST": "Enter the number or pick the contact before the template.",
+      "MESSAGE": "Message",
+      "MESSAGE_PLACEHOLDER": "Write the first message (optional)",
+      "CANCEL": "Cancel",
+      "CONFIRM": "Start conversation",
+      "SUCCESS": "Conversation started"
     }
   },
   "FOOTER": {

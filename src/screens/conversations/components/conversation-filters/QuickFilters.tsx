@@ -6,11 +6,14 @@ import { selectFilters, setFilters } from '@/store/conversation/conversationFilt
 import { StackActions, useNavigation } from '@react-navigation/native';
 
 import { Icon } from '@/components-next';
-import { FilterIcon } from '@/svg-icons';
+import { AddIcon, FilterIcon } from '@/svg-icons';
 import { useTailwind } from '@/theme/useTailwind';
 import { useHaptic } from '@/utils';
 import { countAdvancedFilters } from '@/utils/conversationUtils';
 import i18n from '@/i18n';
+
+// ChatClean (CCV2-119): brand green for the "new conversation" shortcut.
+const NEW_CONVERSATION_GREEN = '#237A3E';
 
 // ChatClean (CCV2-117): the two filters agents change most stay on screen, so a pending
 // conversation is one tap away instead of hidden behind the filter menu.
@@ -115,6 +118,16 @@ export const QuickFilters = () => {
               {advancedCount}
             </Text>
           )}
+        </Pressable>
+        <Pressable
+          onPress={() => navigation.dispatch(StackActions.push('NewConversation'))}
+          accessibilityRole="button"
+          accessibilityLabel={i18n.t('CHATCLEAN.NEW_CONVERSATION.TITLE')}
+          style={[
+            tailwind.style('h-8 w-8 rounded-full items-center justify-center'),
+            { backgroundColor: NEW_CONVERSATION_GREEN },
+          ]}>
+          <Icon icon={<AddIcon stroke="#FFFFFF" />} size={18} />
         </Pressable>
       </View>
     </View>
