@@ -290,6 +290,9 @@
       "TITLE": "Update ChatClean",
       "MESSAGE": "This version of the app no longer works. Install version %{version} or newer from the store to keep working.",
       "BUTTON": "Update now"
+    },
+    "SETTINGS": {
+      "RUNNING_UPDATE": "update %{id}"
     }
   },
   "FOOTER": {
