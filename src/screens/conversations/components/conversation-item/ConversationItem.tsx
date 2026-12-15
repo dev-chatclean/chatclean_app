@@ -37,6 +37,8 @@ export type ConversationItemProps = {
   lastMessage?: Message | null;
   inboxId: number;
   assignee: Agent | null;
+  teamName: string | null;
+  canReply: boolean;
 
   // SLA related
   slaPolicyId?: number | null;
@@ -78,6 +80,8 @@ export const ConversationItem = memo(
     lastMessage,
     inboxId,
     assignee,
+    teamName,
+    canReply,
     slaPolicyId = null,
     appliedSla = null,
     appliedSlaConversationDetails = {},
@@ -107,6 +111,8 @@ export const ConversationItem = memo(
             unreadCount,
             labels,
             assignee,
+            teamName,
+            canReply,
             senderName,
             timestamp,
             inbox,

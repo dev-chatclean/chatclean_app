@@ -13,8 +13,6 @@ import {
   Overflow,
   PhoneOutlineIcon,
   SLAIcon,
-  StatusOpenIcon,
-  StatusResolvedIcon,
 } from '@/svg-icons';
 import { Sheet } from '@/components-next/common/sheet/Sheet';
 import i18n from '@/i18n';
@@ -52,6 +50,7 @@ type ChatHeaderProps = {
   onBackPress: () => void;
   onContactDetailsPress: () => void;
   onToggleChatStatus: () => void;
+  onTransferPress?: () => void;
   onOpenActions?: () => void;
 };
 
@@ -82,6 +81,7 @@ export const ChatHeader = ({
   onBackPress,
   onContactDetailsPress,
   onToggleChatStatus,
+  onTransferPress,
   onOpenActions,
 }: ChatHeaderProps) => {
   const tailwind = useTailwind();
@@ -417,7 +417,18 @@ export const ChatHeader = ({
   }
 
   return (
-    <Animated.View style={tailwind.style('border-b-[1px] border-b-slate-100')}>
+    <Animated.View
+      style={[
+        tailwind.style('bg-white rounded-b-3xl'),
+        {
+          shadowColor: '#10231A',
+          shadowOffset: { width: 0, height: 4 },
+          shadowRadius: 12,
+          shadowOpacity: 0.06,
+          elevation: 3,
+          zIndex: 1,
+        },
+      ]}>
       <Animated.View style={tailwind.style('flex flex-row items-center gap-3 px-4 pt-2 pb-[13px]')}>
         {actionsInToolbar ? null : (
           <Pressable
@@ -517,18 +528,31 @@ export const ChatHeader = ({
                 ) : null}
               </Pressable>
             )}
+            {/* ChatClean (CCV2-117): Transfer and Close side by side, close as the main action. */}
+            {actionsInToolbar || !onTransferPress ? null : (
+              <Pressable
+                hitSlop={4}
+                accessibilityRole="button"
+                onPress={onTransferPress}
+                style={tailwind.style(
+                  'flex-row items-center h-9 px-3.5 rounded-xl bg-white border border-gray-300',
+                )}>
+                <Animated.Text
+                  style={tailwind.style('text-[14px] font-inter-580-24 text-gray-950')}>
+                  {i18n.t('CHATCLEAN.TRANSFER.ACTION')}
+                </Animated.Text>
+              </Pressable>
+            )}
             {actionsInToolbar ? null : (
               <Pressable
                 hitSlop={4}
+                accessibilityRole="button"
                 onPress={onToggleChatStatus}
-                style={tailwind.style(
-                  'flex-row items-center gap-1.5 h-8 pl-[9px] pr-3 rounded-lg bg-gray-100',
-                )}>
-                <Icon icon={isOpen ? <StatusResolvedIcon /> : <StatusOpenIcon />} size={16} />
-                <Animated.Text
-                  style={tailwind.style(
-                    'text-[15px] font-inter-medium-24 tracking-[0.225px] text-gray-950',
-                  )}>
+                style={[
+                  tailwind.style('flex-row items-center h-9 px-3.5 rounded-xl'),
+                  { backgroundColor: isOpen ? '#237A3E' : '#0E3B22' },
+                ]}>
+                <Animated.Text style={tailwind.style('text-[14px] font-inter-580-24 text-white')}>
                   {statusLabel}
                 </Animated.Text>
               </Pressable>

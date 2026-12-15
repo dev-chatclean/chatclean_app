@@ -277,7 +277,8 @@
     "UNABLE_TO_OPEN_LINK": "Não foi possível abrir este link",
     "UNEXPECTED_TITLE": "Algo deu errado",
     "UNEXPECTED_DESCRIPTION": "O app teve um problema inesperado. Você pode tentar de novo sem reiniciar.",
-    "TRY_AGAIN": "Tentar de novo"
+    "TRY_AGAIN": "Tentar de novo",
+    "COMMON_ERROR": "Não foi possível conectar ao servidor da ChatClean. Tente de novo mais tarde."
   },
   "BANNER": {
     "ANONYMOUS_CALLER_CANNOT_REPLY": "Não é possível enviar mensagens porque o número desta pessoa não está disponível."
@@ -368,6 +369,277 @@
         }
       }
     },
-    "SELECT_ACTION": "Escolha uma ação"
+    "SELECT_ACTION": "Escolha uma ação",
+    "TRANSFER": {
+      "ACTION": "Transferir",
+      "TITLE": "Transferir atendimento",
+      "TEAM": "Departamento",
+      "AGENT": "Usuário",
+      "NOTE": "Observação (interna)",
+      "NOTE_PLACEHOLDER": "Opcional: conte para quem recebe o que está acontecendo",
+      "NONE": "Nenhum",
+      "CONFIRM": "Transferir",
+      "SUCCESS": "Atendimento transferido",
+      "FAILED": "Não foi possível transferir o atendimento"
+    },
+    "CLOSING": {
+      "TITLE": "Fechar atendimento",
+      "DESCRIPTION": "Escolha por que este atendimento está sendo fechado.",
+      "BULK_DESCRIPTION": "Escolha por que estes %{count} atendimentos estão sendo fechados. O motivo vale para todos.",
+      "SALE_VALUE_LABEL": "Valor da venda (R$)",
+      "SALE_VALUE_PLACEHOLDER": "Ex.: 1500,00",
+      "CONFIRM": "Fechar",
+      "NO_REASONS": "Não há motivo de fechamento ativo, por isso não é possível fechar atendimentos. Peça a um administrador para cadastrar um em Configurações → Motivos de fechamento.",
+      "LOAD_ERROR": "Não foi possível carregar os motivos de fechamento. Tente de novo.",
+      "ERROR": "Não foi possível fechar o atendimento. Tente de novo."
+    },
+    "LOGIN": {
+      "SERVER": "Servidor"
+    },
+    "HOME": {
+      "GOOD_MORNING": "Bom dia",
+      "GOOD_AFTERNOON": "Boa tarde",
+      "GOOD_EVENING": "Boa noite",
+      "MINE": "Minhas conversas",
+      "UNASSIGNED": "Sem responsável",
+      "ALL": "Todas as conversas",
+      "OPEN_COUNT": {
+        "one": "%{count} aberta",
+        "other": "%{count} abertas"
+      },
+      "WAITING_COUNT": {
+        "one": "%{count} aguardando",
+        "other": "%{count} aguardando"
+      },
+      "UNREAD_COUNT": {
+        "one": "%{count} não lida",
+        "other": "%{count} não lidas"
+      },
+      "RECENT_DEALS": "Negócios recentes",
+      "RECENT_CONVERSATIONS": "Atendimentos recentes",
+      "SEE_ALL": "Ver todos",
+      "NO_DEALS": "Nenhum negócio no pipeline ainda.",
+      "NO_CONVERSATIONS": "Nenhuma conversa aberta com você.",
+      "TASKS_CAPTION": "Sua agenda"
+    },
+    "FILTERS": {
+      "TITLE": "Filtros avançados",
+      "TEAM": "Departamento",
+      "ALL_TEAMS": "Todos os departamentos",
+      "INBOX": "Canal",
+      "LABELS": "Etiquetas",
+      "UNATTENDED": "Somente conversas não respondidas",
+      "UNREAD": "Somente conversas com mensagem não lida",
+      "CLEAR": "Limpar",
+      "APPLY": "Aplicar"
+    },
+    "CONVERSATION_CARD": {
+      "OUTSIDE_WINDOW": "Fora da janela de tempo"
+    },
+    "NEW_CONVERSATION": {
+      "TITLE": "Novo atendimento",
+      "RECIPIENT": "Para quem",
+      "BY_NUMBER": "Número",
+      "BY_CONTACT": "Contato existente",
+      "COUNTRY_CODE": "Código do país",
+      "PHONE_PLACEHOLDER": "DDD + número",
+      "NAME_PLACEHOLDER": "Nome (opcional)",
+      "SEARCH_PLACEHOLDER": "Buscar por nome, e-mail ou telefone",
+      "CHANGE": "Trocar",
+      "INBOX": "Canal",
+      "TEMPLATE": "Modelo de mensagem",
+      "TEMPLATE_HINT": "No WhatsApp Oficial, a primeira mensagem precisa ser um modelo aprovado pela Meta.",
+      "NO_TEMPLATES": "Este canal ainda não tem modelos aprovados.",
+      "RECIPIENT_FIRST": "Informe o número ou escolha o contato antes do modelo.",
+      "MESSAGE": "Mensagem",
+      "MESSAGE_PLACEHOLDER": "Escreva a primeira mensagem (opcional)",
+      "CANCEL": "Cancelar",
+      "CONFIRM": "Iniciar atendimento",
+      "SUCCESS": "Atendimento iniciado"
+    },
+    "PIPELINE": {
+      "TAB": "Pipeline",
+      "TITLE": "Pipeline",
+      "SUMMARY": {
+        "one": "%{count} oportunidade aberta",
+        "other": "%{count} oportunidades abertas"
+      },
+      "NEW_DEAL": "Nova",
+      "NEW_DEAL_TITLE": "Nova oportunidade",
+      "SEARCH_PLACEHOLDER": "Buscar por nome, contato ou #número",
+      "FILTERS": "Filtros",
+      "STATUS": "Status",
+      "STATUS_ALL": "Todas",
+      "STATUS_OPEN": "Aberta",
+      "STATUS_WON": "Ganha",
+      "STATUS_LOST": "Perdida",
+      "ASSIGNEE": "Responsável",
+      "ANYONE": "Qualquer um",
+      "STAGE": "Etapa",
+      "ALL_STAGES": "Todas as etapas",
+      "PERIOD": "Período",
+      "DATE_CREATED_AT": "Criação",
+      "DATE_CLOSED_AT": "Fechamento",
+      "DATE_EXPECTED_CLOSE_DATE": "Previsão",
+      "FROM": "De",
+      "TO": "Até",
+      "CLEAR_DATE": "Limpar",
+      "PICK_DATE": "Escolher data",
+      "EMPTY_STAGE": "Nenhuma oportunidade nesta etapa.",
+      "UNAVAILABLE": "O pipeline não está disponível nesta conta. Fale com o administrador para ativar o CRM.",
+      "CONTACT": "Contato",
+      "COMPANY": "Empresa",
+      "EXPECTED_CLOSE": "Previsão de fechamento",
+      "NEXT_ACTIVITY": "Próxima tarefa",
+      "SEE_DETAILS": "Ver detalhes",
+      "VALUE": "Valor",
+      "CREATED_AT": "Criada em",
+      "NOTES": "Descrição",
+      "NOTES_PLACEHOLDER": "Detalhes da oportunidade (opcional)",
+      "PRODUCTS": "Produtos",
+      "OPEN_CONVERSATION": "Abrir atendimento #%{id} · %{inbox}",
+      "MOVE_STAGE": "Mover para a etapa",
+      "MOVE_TO": "Mover para %{stage}",
+      "MOVED": "Oportunidade movida",
+      "WIN_REASON": "Motivo do ganho",
+      "LOSS_REASON": "Motivo da perda (obrigatório)",
+      "REASONS": {
+        "NOT_INFORMED": "Não informar",
+        "BEST_PRICE": "Melhor preço",
+        "DELIVERY_TIME": "Prazo de entrega",
+        "RELATIONSHIP": "Relacionamento",
+        "REFERRAL": "Indicação",
+        "PRODUCT_FEATURES": "Recursos do produto",
+        "OTHER": "Outro",
+        "PRICE": "Preço",
+        "NO_INTEREST": "Sem interesse",
+        "COMPETITOR": "Escolheu concorrente",
+        "NO_RESPONSE": "Sem resposta",
+        "OUT_OF_PROFILE": "Fora do perfil"
+      },
+      "DEAL_NAME": "Nome",
+      "DEAL_NAME_PLACEHOLDER": "Ex.: Plano anual",
+      "PIPELINE": "Pipeline",
+      "ADD_PRODUCT": "+ Adicionar produto",
+      "NO_PRODUCTS": "Nenhum produto cadastrado no CRM.",
+      "REMOVE": "Remover",
+      "QUANTITY": "Qtd.",
+      "UNIT_PRICE": "Valor unitário (R$)",
+      "SAVE_DEAL": "Criar oportunidade",
+      "CREATED": "Oportunidade criada"
+    },
+    "TASKS": {
+      "TITLE": "Tarefas",
+      "NEW": "Nova tarefa",
+      "NEW_TITLE": "Nova tarefa",
+      "EDIT": "Editar tarefa",
+      "REMINDER_TOAST": "Lembrete: %{title}",
+      "ALL_DAY": "Dia inteiro",
+      "MARK_DONE": "Marcar como concluída",
+      "OVERDUE": "Atrasada",
+      "TODAY": "Hoje",
+      "TOMORROW": "Amanhã",
+      "EMPTY": "Nenhuma tarefa por aqui.",
+      "EMPTY_DAY": "Nenhuma tarefa neste dia.",
+      "VIEW_LIST": "Lista",
+      "VIEW_KANBAN": "Kanban",
+      "VIEW_CALENDAR": "Calendário",
+      "FILTER_OPEN": "Abertas",
+      "FILTER_DONE": "Concluídas",
+      "FILTER_ALL": "Todas",
+      "ANY_PRIORITY": "Qualquer prioridade",
+      "UNAVAILABLE": "As tarefas ainda não estão disponíveis nesta conta.",
+      "TYPE": "Tipo",
+      "TASK_TITLE": "Título",
+      "TITLE_PLACEHOLDER": "Ex.: Ligar para o cliente",
+      "WHEN": "Quando",
+      "DURATION": "Duração",
+      "PRIORITY": "Prioridade",
+      "REMINDER": "Lembrete",
+      "RECURRENCE": "Repetir",
+      "STATUS": "Status",
+      "DESCRIPTION_PLACEHOLDER": "Detalhes da tarefa (opcional)",
+      "CREATE": "Criar tarefa",
+      "SAVE": "Salvar",
+      "CREATED": "Tarefa criada",
+      "SAVED": "Tarefa salva",
+      "DELETE": "Excluir",
+      "DELETE_TITLE": "Excluir esta tarefa?",
+      "MINUTES": {
+        "one": "%{count} min",
+        "other": "%{count} min"
+      },
+      "HOURS": {
+        "one": "%{count} h",
+        "other": "%{count} h"
+      },
+      "REMINDER_NONE": "Sem lembrete",
+      "REMINDER_MINUTES": {
+        "one": "%{count} min antes",
+        "other": "%{count} min antes"
+      },
+      "REMINDER_HOURS": {
+        "one": "%{count} hora antes",
+        "other": "%{count} horas antes"
+      },
+      "REMINDER_DAYS": {
+        "one": "%{count} dia antes",
+        "other": "%{count} dias antes"
+      },
+      "TYPES": {
+        "CALL": "Ligação",
+        "MEETING": "Reunião",
+        "FOLLOW_UP": "Follow-up",
+        "EMAIL": "E-mail",
+        "VISIT": "Visita",
+        "OTHER": "Outro"
+      },
+      "PRIORITIES": {
+        "LOW": "Baixa",
+        "MEDIUM": "Média",
+        "HIGH": "Alta",
+        "URGENT": "Urgente"
+      },
+      "STATUSES": {
+        "PENDING": "Pendente",
+        "IN_PROGRESS": "Em andamento",
+        "DONE": "Concluída"
+      },
+      "RECURRENCES": {
+        "NEVER": "Não repetir",
+        "DAILY": "Todo dia",
+        "WEEKLY": "Toda semana",
+        "MONTHLY": "Todo mês"
+      }
+    },
+    "INTERNAL_CHAT": {
+      "CONVERSATIONS_TAB": "Atendimentos",
+      "TAB": "Chat interno",
+      "YOU": "Você",
+      "NO_MESSAGES": "Nenhuma mensagem ainda",
+      "GROUP_BADGE": "Grupo",
+      "NEW": "Nova conversa interna",
+      "FILTER_ALL": "Todas",
+      "FILTER_UNREAD": "Não lidas",
+      "FILTER_GROUPS": "Grupos",
+      "UNAVAILABLE": "O chat interno ainda não está disponível nesta conta.",
+      "EMPTY": "Nenhuma conversa interna ainda. Toque em + para começar.",
+      "BACK": "Voltar",
+      "START": "Comece a conversa.",
+      "PLACEHOLDER": "Escreva uma mensagem",
+      "SEND": "Enviar",
+      "DIRECT": "Conversa direta",
+      "GROUP": "Grupo",
+      "GROUP_NAME": "Nome do grupo",
+      "SEARCH_USERS": "Buscar pessoas da equipe",
+      "CREATE_GROUP": {
+        "one": "Criar grupo com %{count} pessoa",
+        "other": "Criar grupo com %{count} pessoas"
+      },
+      "NO_USERS": "Nenhuma outra pessoa da equipe encontrada."
+    }
+  },
+  "FOOTER": {
+    "HOME": "Início"
   }
 }

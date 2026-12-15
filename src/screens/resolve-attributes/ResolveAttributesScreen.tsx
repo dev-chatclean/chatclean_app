@@ -155,17 +155,10 @@ const ResolveAttributesScreen = () => {
       }
       return;
     }
-    try {
-      await dispatch(
-        conversationActions.toggleConversationStatus({
-          conversationId,
-          payload: { status: 'resolved', snoozed_until: null },
-        }),
-      ).unwrap();
-      showToast({ message: i18n.t('CONVERSATION.STATUS_CHANGE') });
-    } catch {
-      showToast({ message: i18n.t('CONVERSATION.REQUIRED_ATTRIBUTES.RESOLVE_ERROR') });
-    }
+    // ChatClean (CCV2-115): the closing reason form takes this form's place and closes the conversation.
+    navigation.dispatch(
+      StackActions.replace('CloseConversation', { conversationIds: [conversationId] }),
+    );
   };
 
   const handleSubmit = async () => {
@@ -194,7 +187,7 @@ const ResolveAttributesScreen = () => {
 
     isSubmitted.current = true;
     await resolve();
-    close();
+    if (macroId) close();
   };
 
   const fieldProps = (attribute: CustomAttribute) => {

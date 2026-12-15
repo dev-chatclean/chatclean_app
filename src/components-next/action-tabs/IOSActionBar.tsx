@@ -36,7 +36,7 @@ export const IOSActionBar = ({ barLeft, bottom }: { barLeft: number; bottom: num
   const selectedIds = useAppSelector(selectSelectedIds);
   const hasSelection = selectedIds.length > 0;
 
-  const { getBulkStatusIds } = useRequiredAttributes();
+  const { getBulkStatusIds, openCloseForm } = useRequiredAttributes();
 
   const bulk = (payload: Record<string, unknown>, ids: number[]) => {
     haptic?.();
@@ -50,7 +50,12 @@ export const IOSActionBar = ({ barLeft, bottom }: { barLeft: number; bottom: num
   const setStatus = (status: ConversationStatus) => {
     const ids = getBulkStatusIds(status, selectedIds);
     if (ids.length === 0) return;
-    bulk({ fields: { status } }, ids);
+    if (status === 'resolved') {
+      haptic?.();
+      openCloseForm(ids);
+    } else {
+      bulk({ fields: { status } }, ids);
+    }
     dispatch(setCurrentState('none'));
   };
 

@@ -53,7 +53,7 @@ export const ChatHeaderContainer = (props: ChatScreenHeaderProps) => {
   const hasActiveCall = useAppSelector(selectHasActiveCall);
   const hasIncomingCall = useAppSelector(selectHasIncomingCall);
   const [isStartingCall, setIsStartingCall] = useState(false);
-  const { hasMissingAttributes, openResolveForm } = useRequiredAttributes();
+  const { hasMissingAttributes, openResolveForm, openCloseForm } = useRequiredAttributes();
   const voiceCallProvider = getVoiceCallProvider(inbox);
 
   const appliedSla = conversation?.appliedSla;
@@ -152,8 +152,12 @@ export const ChatHeaderContainer = (props: ChatScreenHeaderProps) => {
       conversationStatus === CONVERSATION_STATUS.OPEN
         ? CONVERSATION_STATUS.RESOLVED
         : CONVERSATION_STATUS.OPEN;
-    if (updatedStatus === CONVERSATION_STATUS.RESOLVED && hasMissingAttributes(conversation)) {
-      openResolveForm({ conversationId });
+    if (updatedStatus === CONVERSATION_STATUS.RESOLVED) {
+      if (hasMissingAttributes(conversation)) {
+        openResolveForm({ conversationId });
+      } else {
+        openCloseForm([conversationId]);
+      }
       return;
     }
     await dispatch(
@@ -196,6 +200,12 @@ export const ChatHeaderContainer = (props: ChatScreenHeaderProps) => {
             onSelect: handleNavigation,
           }
         : undefined,
+      // ChatClean (CCV2-116): transfer with team, agent and an internal note, like the web.
+      {
+        title: i18n.t('CHATCLEAN.TRANSFER.ACTION'),
+        onSelect: () =>
+          navigation.dispatch(StackActions.push('TransferConversation', { conversationId })),
+      },
       ...dashboardRoutes,
     ].filter((item): item is DashboardList => item !== undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -233,6 +243,9 @@ export const ChatHeaderContainer = (props: ChatScreenHeaderProps) => {
       onBackPress={isInDetailPane && splitView ? splitView.closeConversation : handleBackPress}
       onContactDetailsPress={handleNavigationToContactDetails}
       onToggleChatStatus={toggleChatStatus}
+      onTransferPress={() =>
+        navigation.dispatch(StackActions.push('TransferConversation', { conversationId }))
+      }
       onOpenActions={
         isInDetailPane && splitView
           ? splitView.openActions

@@ -5,6 +5,7 @@ import { StackActions, useNavigation } from '@react-navigation/native';
 import Animated, { SharedValue } from 'react-native-reanimated';
 
 import { useRefsContext } from '@/context';
+import { ContainerWidthContext, useContainerWidth } from '@/context/ContainerWidthContext';
 import { useAppDispatch, useAppSelector } from '@/hooks';
 import { Conversation } from '@/types';
 import {
@@ -68,13 +69,20 @@ const StatusComponent = React.memo(() => {
   );
 });
 
+// Horizontal margin of the card (mx-3 on both sides).
+const CARD_INSET = 24;
+
 export const ConversationItemContainer = memo((props: ConversationItemContainerProps) => {
   const { conversationItem, index, openedRowIndex, nextConversationId } = props;
+  const tailwind = useTailwind();
+  const listWidth = useContainerWidth();
   const {
     meta: {
       sender: { name: senderName, thumbnail: senderThumbnail, id: contactId },
       assignee,
+      team,
     },
+    canReply,
     id,
     priority,
     unreadCount,
@@ -162,6 +170,8 @@ export const ConversationItemContainer = memo((props: ConversationItemContainerP
     lastMessage,
     inboxId,
     assignee: assignee || null,
+    teamName: team?.name ?? null,
+    canReply,
     slaPolicyId,
     appliedSla: appliedSla || null,
     appliedSlaConversationDetails: {
@@ -175,28 +185,33 @@ export const ConversationItemContainer = memo((props: ConversationItemContainerP
     typingText: typingText as string | undefined,
   };
 
+  // ChatClean (CCV2-117): each conversation is a rounded card; the swipe actions stay inside it.
   return (
-    <Swipeable
-      spacing={27}
-      leftElement={unreadCount > 0 ? <ReadComponent /> : <UnreadComponent />}
-      rightElement={<StatusComponent />}
-      handleLeftElementPress={markMessageReadOrUnread}
-      handleOnLeftOverswiped={markMessageReadOrUnread}
-      handleRightElementPress={onStatusAction}
-      handleOnRightOverswiped={onStatusAction}
-      handleLongPress={onLongPressAction}
-      handlePress={onPressAction}
-      triggerOverswipeOnFlick
-      {...{ index, openedRowIndex }}>
-      <SelectedRowBackground
-        selected={currentState !== 'Select' && splitView?.selectedConversationId === id}
-        beforeSelected={
-          currentState !== 'Select' &&
-          !!nextConversationId &&
-          splitView?.selectedConversationId === nextConversationId
-        }>
-        <ConversationItem {...viewProps} />
-      </SelectedRowBackground>
-    </Swipeable>
+    <Animated.View style={tailwind.style('mx-3 my-1 rounded-2xl overflow-hidden')}>
+      <ContainerWidthContext.Provider value={listWidth - CARD_INSET}>
+        <Swipeable
+          spacing={27}
+          leftElement={unreadCount > 0 ? <ReadComponent /> : <UnreadComponent />}
+          rightElement={<StatusComponent />}
+          handleLeftElementPress={markMessageReadOrUnread}
+          handleOnLeftOverswiped={markMessageReadOrUnread}
+          handleRightElementPress={onStatusAction}
+          handleOnRightOverswiped={onStatusAction}
+          handleLongPress={onLongPressAction}
+          handlePress={onPressAction}
+          triggerOverswipeOnFlick
+          {...{ index, openedRowIndex }}>
+          <SelectedRowBackground
+            selected={currentState !== 'Select' && splitView?.selectedConversationId === id}
+            beforeSelected={
+              currentState !== 'Select' &&
+              !!nextConversationId &&
+              splitView?.selectedConversationId === nextConversationId
+            }>
+            <ConversationItem {...viewProps} />
+          </SelectedRowBackground>
+        </Swipeable>
+      </ContainerWidthContext.Provider>
+    </Animated.View>
   );
 });

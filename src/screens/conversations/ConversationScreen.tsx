@@ -16,6 +16,7 @@ import { FlashList } from '@shopify/flash-list';
 import {
   ConversationItemContainer,
   ConversationHeader,
+  QuickFilters,
   StatusFilters,
   SortByFilters,
   InboxFilters,
@@ -56,6 +57,7 @@ import { clearAssignableAgents } from '@/store/assignable-agent/assignableAgentS
 import i18n from '@/i18n';
 import ActionBottomSheet from '@/navigation/tabs/ActionBottomSheet';
 import { getCurrentRouteName } from '@/utils/navigationUtils';
+import { splitLabelFilter } from '@/utils/conversationUtils';
 import { IOS_DESIGN, useTabBarHeight, useIsSplitLayout, useSideTabBarLayout } from '@/utils';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -206,6 +208,9 @@ const ConversationList = ({
         page: page,
         sortBy: filters.sort_by,
         inboxId: parseInt(filters.inbox_id),
+        teamId: parseInt(filters.team_id),
+        labels: splitLabelFilter(filters.labels),
+        unattended: filters.unattended === 'true',
       } as ConversationPayload;
 
       dispatch(conversationActions.fetchConversations(conversationFilters));
@@ -319,6 +324,8 @@ const ConversationList = ({
 
 const ConversationScreen = () => {
   const tailwind = useTailwind();
+  // ChatClean (CCV2-117): a soft green ground so the conversation cards stand out.
+  const LIST_BACKGROUND = tailwind.isDark ? 'bg-gray-50' : 'bg-[#F2F6F2]';
   const isSplit = useIsSplitLayout();
   const [headerHeight, setHeaderHeight] = useState(0);
   const sideTabBar = useSideTabBarLayout();
@@ -366,7 +373,7 @@ const ConversationScreen = () => {
               ? ['top', 'left']
               : ['top', 'left', 'right']
         }
-        style={tailwind.style('flex-1 bg-white')}>
+        style={tailwind.style('flex-1', LIST_BACKGROUND)}>
         <StatusBar
           translucent
           backgroundColor={tailwind.color('bg-white')}
@@ -391,11 +398,13 @@ const ConversationScreen = () => {
                 onHeightChange={setHeaderHeight}
                 insetSides={!isSplit}>
                 <ConversationHeader />
+                <QuickFilters />
               </ScrollEdgeHeader>
             </>
           ) : (
             <>
               <ConversationHeader />
+              <QuickFilters />
               <Animated.View
                 style={tailwind.style('flex-1')}
                 layout={LinearTransition.springify().damping(22).stiffness(180)}>

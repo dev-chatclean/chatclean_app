@@ -18,6 +18,23 @@ import EmailMessageScreen from '@/screens/email-message/EmailMessageScreen';
 import SearchScreen from '@/screens/search/SearchScreen';
 import ResolveAttributesScreen from '@/screens/resolve-attributes/ResolveAttributesScreen';
 import type { ResolveAttributesParams } from '@/screens/resolve-attributes/useRequiredAttributes';
+import ConversationFiltersScreen from '@/screens/conversation-filters/ConversationFiltersScreen';
+import NewConversationScreen from '@/screens/new-conversation/NewConversationScreen';
+import DealDetailScreen, { type DealDetailParams } from '@/screens/pipeline/DealDetailScreen';
+import DealFormScreen, { type DealFormParams } from '@/screens/pipeline/DealFormScreen';
+import TasksScreen from '@/screens/tasks/TasksScreen';
+import TaskFormScreen, { type TaskFormParams } from '@/screens/tasks/TaskFormScreen';
+import InternalChatListScreen from '@/screens/internal-chat/InternalChatListScreen';
+import InternalChatRoomScreen, {
+  type InternalChatRoomParams,
+} from '@/screens/internal-chat/InternalChatRoomScreen';
+import NewInternalChatScreen from '@/screens/internal-chat/NewInternalChatScreen';
+import TransferConversationScreen, {
+  type TransferConversationParams,
+} from '@/screens/transfer-conversation/TransferConversationScreen';
+import CloseConversationScreen, {
+  type CloseConversationParams,
+} from '@/screens/close-conversation/CloseConversationScreen';
 
 import { SideColumnDivider } from './SideColumnDivider';
 import { LayoutChangeCover } from './LayoutChangeCover';
@@ -26,7 +43,9 @@ import { InAppCallScreen } from '@/screens/call';
 import { Tabs } from './Tabs';
 
 export type TabParamList = {
+  Home: undefined;
   Conversations: undefined;
+  Pipeline: undefined;
   Inbox: undefined;
   Settings: undefined;
   Login: undefined;
@@ -59,6 +78,17 @@ export type TabBarExcludedScreenParamList = {
   ConversationDetails: undefined;
   ConversationAction: undefined;
   ResolveAttributes: ResolveAttributesParams;
+  TransferConversation: TransferConversationParams;
+  ConversationFilters: undefined;
+  NewConversation: undefined;
+  DealDetail: DealDetailParams;
+  DealForm: DealFormParams;
+  Tasks: undefined;
+  TaskForm: TaskFormParams;
+  InternalChats: undefined;
+  InternalChatRoom: InternalChatRoomParams;
+  NewInternalChat: undefined;
+  CloseConversation: CloseConversationParams;
 };
 const Stack = createNativeStackNavigator<TabBarExcludedScreenParamList>();
 
@@ -116,6 +146,61 @@ export const AppTabs = () => {
             options={{ presentation: 'modal' }}
             name="ResolveAttributes"
             component={ResolveAttributesScreen}
+          />
+          <Stack.Screen
+            options={{ presentation: 'modal' }}
+            name="TransferConversation"
+            component={TransferConversationScreen}
+          />
+          <Stack.Screen
+            options={{ presentation: 'modal' }}
+            name="ConversationFilters"
+            component={ConversationFiltersScreen}
+          />
+          <Stack.Screen
+            options={{ presentation: 'modal' }}
+            name="NewConversation"
+            component={NewConversationScreen}
+          />
+          <Stack.Screen
+            options={{ presentation: 'modal' }}
+            name="DealDetail"
+            component={DealDetailScreen}
+          />
+          <Stack.Screen
+            options={{ presentation: 'modal' }}
+            name="DealForm"
+            component={DealFormScreen}
+          />
+          <Stack.Screen
+            options={{ animation: 'slide_from_right' }}
+            name="Tasks"
+            component={TasksScreen}
+          />
+          <Stack.Screen
+            options={{ presentation: 'modal' }}
+            name="TaskForm"
+            component={TaskFormScreen}
+          />
+          <Stack.Screen
+            options={{ animation: 'slide_from_right' }}
+            name="InternalChats"
+            component={InternalChatListScreen}
+          />
+          <Stack.Screen
+            options={{ animation: 'slide_from_right' }}
+            name="InternalChatRoom"
+            component={InternalChatRoomScreen}
+          />
+          <Stack.Screen
+            options={{ presentation: 'modal' }}
+            name="NewInternalChat"
+            component={NewInternalChatScreen}
+          />
+          <Stack.Screen
+            options={{ presentation: 'modal' }}
+            name="CloseConversation"
+            component={CloseConversationScreen}
           />
           <Stack.Screen
             options={{ headerShown: false, animation: 'slide_from_right' }}

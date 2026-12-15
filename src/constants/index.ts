@@ -11,6 +11,9 @@ export const SCREENS = {
 };
 
 export const TAB_BAR_HEIGHT = 83;
+// ChatClean (CCV2-117): floating capsule tab bar on phones.
+export const BRAND_TAB_BAR_HEIGHT = 64;
+export const BRAND_TAB_BAR_GAP = 12;
 export const SIDE_TAB_BAR_WIDTH = 40;
 // Measured inset of side status items.
 export const SIDE_STATUS_COLUMN_SHIFT = 5;

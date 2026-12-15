@@ -20,7 +20,7 @@ import { useSideTabBarLayout } from '@/utils';
 import { SideToolbarProvider } from '@/context';
 import { CONVERSATION_PERMISSIONS } from 'constants/permissions';
 
-import { ConversationStack, SettingsStack, InboxStack } from '../stack';
+import { ConversationStack, SettingsStack, InboxStack, HomeStack, PipelineStack } from '../stack';
 
 import { selectInstallationUrl } from '@/store/settings/settingsSelectors';
 import { settingsActions } from '@/store/settings/settingsActions';
@@ -156,7 +156,7 @@ export const Tabs = () => {
     <SideToolbarProvider>
       <Tab.Navigator
         tabBar={CustomTabBar}
-        initialRouteName="Inbox"
+        initialRouteName={hasConversationPermission ? 'Home' : 'Settings'}
         sceneContainerStyle={
           sideTabBar
             ? {
@@ -167,7 +167,7 @@ export const Tabs = () => {
             : undefined
         }>
         {hasConversationPermission && (
-          <Tab.Screen name="Inbox" component={InboxStack} options={{ headerShown: false }} />
+          <Tab.Screen name="Home" component={HomeStack} options={{ headerShown: false }} />
         )}
         {hasConversationPermission && (
           <Tab.Screen
@@ -175,6 +175,12 @@ export const Tabs = () => {
             options={{ headerShown: false }}
             component={ConversationStack}
           />
+        )}
+        {hasConversationPermission && (
+          <Tab.Screen name="Pipeline" component={PipelineStack} options={{ headerShown: false }} />
+        )}
+        {hasConversationPermission && (
+          <Tab.Screen name="Inbox" component={InboxStack} options={{ headerShown: false }} />
         )}
         <Tab.Screen name="Settings" options={{ headerShown: false }} component={SettingsStack} />
       </Tab.Navigator>

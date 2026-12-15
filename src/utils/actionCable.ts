@@ -61,6 +61,9 @@ import { systemCall, systemEndReason } from '@/services/voice/systemCall';
 
 import { callActions } from '@/store/call/callActions';
 import { clearActiveCall, clearLocalCall } from '@/store/call/callSlice';
+import { INTERNAL_CHAT_MESSAGE, TASK_REMINDER, emitChatcleanEvent } from './chatcleanEvents';
+import { showToast } from './toastUtils';
+import i18n from '@/i18n';
 
 interface ActionCableConfig {
   pubSubToken: string;
@@ -96,6 +99,12 @@ class ActionCableConnector extends BaseActionCableConnector {
       'voice_call.outbound_connected': this.onVoiceCallOutboundConnected,
       'voice_call.outbound_accepted': this.onVoiceCallOutboundAccepted,
       'voice_call.ended': this.onVoiceCallEnded,
+      // ChatClean (CCV2-121, CCV2-122): internal chat messages and task reminders.
+      [INTERNAL_CHAT_MESSAGE]: (data: unknown) => emitChatcleanEvent(INTERNAL_CHAT_MESSAGE, data),
+      [TASK_REMINDER]: (data: { title: string }) => {
+        showToast({ message: i18n.t('CHATCLEAN.TASKS.REMINDER_TOAST', { title: data.title }) });
+        emitChatcleanEvent(TASK_REMINDER, data);
+      },
 
       // TODO: Handle all these events later
       // 'conversation.contact_changed': this.onConversationContactChange,

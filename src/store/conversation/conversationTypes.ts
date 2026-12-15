@@ -40,6 +40,9 @@ export interface ConversationPayload {
   assigneeType: AssigneeTypes;
   sortBy: SortTypes;
   inboxId?: number;
+  teamId?: number;
+  labels?: string[];
+  unattended?: boolean;
 }
 
 export interface ToggleConversationStatusPayload {
@@ -47,6 +50,9 @@ export interface ToggleConversationStatusPayload {
   payload: {
     status: ConversationStatus;
     snoozed_until: number | null;
+    // ChatClean (CCV2-115): a person closing a conversation must give a reason.
+    closing_reason_id?: number;
+    sale_value?: string | null;
   };
 }
 
@@ -179,6 +185,8 @@ export interface BulkActionPayload {
   ids: number[];
   fields?: BulkActionFields;
   labels?: BulkActionLabels;
+  closing_reason_id?: number;
+  sale_value?: string | null;
 }
 
 export interface BulkActionFields {

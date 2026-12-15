@@ -17,6 +17,277 @@
         }
       }
     },
-    "SELECT_ACTION": "Select action"
+    "SELECT_ACTION": "Select action",
+    "TRANSFER": {
+      "ACTION": "Transfer",
+      "TITLE": "Transfer conversation",
+      "TEAM": "Team",
+      "AGENT": "Agent",
+      "NOTE": "Note (internal)",
+      "NOTE_PLACEHOLDER": "Optional: tell the next person what is going on",
+      "NONE": "None",
+      "CONFIRM": "Transfer",
+      "SUCCESS": "Conversation transferred",
+      "FAILED": "Could not transfer the conversation"
+    },
+    "CLOSING": {
+      "TITLE": "Close conversation",
+      "DESCRIPTION": "Choose why this conversation is being closed.",
+      "BULK_DESCRIPTION": "Choose why these %{count} conversations are being closed. The reason applies to all of them.",
+      "SALE_VALUE_LABEL": "Sale value (R$)",
+      "SALE_VALUE_PLACEHOLDER": "Ex.: 1500.00",
+      "CONFIRM": "Close",
+      "NO_REASONS": "There is no active closing reason, so conversations cannot be closed. Ask an administrator to add one in Settings → Closing reasons.",
+      "LOAD_ERROR": "Could not load the closing reasons. Try again.",
+      "ERROR": "Could not close the conversation. Try again."
+    },
+    "LOGIN": {
+      "SERVER": "Server"
+    },
+    "HOME": {
+      "GOOD_MORNING": "Good morning",
+      "GOOD_AFTERNOON": "Good afternoon",
+      "GOOD_EVENING": "Good evening",
+      "MINE": "My conversations",
+      "UNASSIGNED": "Unassigned",
+      "ALL": "All conversations",
+      "OPEN_COUNT": {
+        "one": "%{count} open",
+        "other": "%{count} open"
+      },
+      "WAITING_COUNT": {
+        "one": "%{count} waiting",
+        "other": "%{count} waiting"
+      },
+      "UNREAD_COUNT": {
+        "one": "%{count} unread",
+        "other": "%{count} unread"
+      },
+      "RECENT_DEALS": "Recent deals",
+      "RECENT_CONVERSATIONS": "Recent conversations",
+      "SEE_ALL": "See all",
+      "NO_DEALS": "No deals in the pipeline yet.",
+      "NO_CONVERSATIONS": "No open conversations assigned to you.",
+      "TASKS_CAPTION": "Your schedule"
+    },
+    "FILTERS": {
+      "TITLE": "Advanced filters",
+      "TEAM": "Department",
+      "ALL_TEAMS": "All departments",
+      "INBOX": "Channel",
+      "LABELS": "Labels",
+      "UNATTENDED": "Only unanswered conversations",
+      "UNREAD": "Only conversations with unread messages",
+      "CLEAR": "Clear",
+      "APPLY": "Apply"
+    },
+    "CONVERSATION_CARD": {
+      "OUTSIDE_WINDOW": "Outside the reply window"
+    },
+    "NEW_CONVERSATION": {
+      "TITLE": "New conversation",
+      "RECIPIENT": "Recipient",
+      "BY_NUMBER": "Number",
+      "BY_CONTACT": "Existing contact",
+      "COUNTRY_CODE": "Country code",
+      "PHONE_PLACEHOLDER": "Area code + number",
+      "NAME_PLACEHOLDER": "Name (optional)",
+      "SEARCH_PLACEHOLDER": "Search by name, email or phone",
+      "CHANGE": "Change",
+      "INBOX": "Channel",
+      "TEMPLATE": "Message template",
+      "TEMPLATE_HINT": "On the official WhatsApp, the first message must be a template approved by Meta.",
+      "NO_TEMPLATES": "This channel has no approved templates yet.",
+      "RECIPIENT_FIRST": "Enter the number or pick the contact before the template.",
+      "MESSAGE": "Message",
+      "MESSAGE_PLACEHOLDER": "Write the first message (optional)",
+      "CANCEL": "Cancel",
+      "CONFIRM": "Start conversation",
+      "SUCCESS": "Conversation started"
+    },
+    "PIPELINE": {
+      "TAB": "Pipeline",
+      "TITLE": "Pipeline",
+      "SUMMARY": {
+        "one": "%{count} open opportunity",
+        "other": "%{count} open opportunities"
+      },
+      "NEW_DEAL": "New",
+      "NEW_DEAL_TITLE": "New opportunity",
+      "SEARCH_PLACEHOLDER": "Search by name, contact or #number",
+      "FILTERS": "Filters",
+      "STATUS": "Status",
+      "STATUS_ALL": "All",
+      "STATUS_OPEN": "Open",
+      "STATUS_WON": "Won",
+      "STATUS_LOST": "Lost",
+      "ASSIGNEE": "Owner",
+      "ANYONE": "Anyone",
+      "STAGE": "Stage",
+      "ALL_STAGES": "All stages",
+      "PERIOD": "Period",
+      "DATE_CREATED_AT": "Created",
+      "DATE_CLOSED_AT": "Closed",
+      "DATE_EXPECTED_CLOSE_DATE": "Expected close",
+      "FROM": "From",
+      "TO": "To",
+      "CLEAR_DATE": "Clear",
+      "PICK_DATE": "Pick a date",
+      "EMPTY_STAGE": "No opportunities in this stage.",
+      "UNAVAILABLE": "The pipeline is not available in this account. Ask an administrator to enable the CRM.",
+      "CONTACT": "Contact",
+      "COMPANY": "Company",
+      "EXPECTED_CLOSE": "Expected close",
+      "NEXT_ACTIVITY": "Next task",
+      "SEE_DETAILS": "See details",
+      "VALUE": "Value",
+      "CREATED_AT": "Created on",
+      "NOTES": "Description",
+      "NOTES_PLACEHOLDER": "Opportunity details (optional)",
+      "PRODUCTS": "Products",
+      "OPEN_CONVERSATION": "Open conversation #%{id} · %{inbox}",
+      "MOVE_STAGE": "Move to stage",
+      "MOVE_TO": "Move to %{stage}",
+      "MOVED": "Opportunity moved",
+      "WIN_REASON": "Win reason",
+      "LOSS_REASON": "Loss reason (required)",
+      "REASONS": {
+        "NOT_INFORMED": "Not informed",
+        "BEST_PRICE": "Best price",
+        "DELIVERY_TIME": "Delivery time",
+        "RELATIONSHIP": "Relationship",
+        "REFERRAL": "Referral",
+        "PRODUCT_FEATURES": "Product features",
+        "OTHER": "Other",
+        "PRICE": "Price",
+        "NO_INTEREST": "No interest",
+        "COMPETITOR": "Chose a competitor",
+        "NO_RESPONSE": "No response",
+        "OUT_OF_PROFILE": "Out of profile"
+      },
+      "DEAL_NAME": "Name",
+      "DEAL_NAME_PLACEHOLDER": "E.g. Annual plan",
+      "PIPELINE": "Pipeline",
+      "ADD_PRODUCT": "+ Add product",
+      "NO_PRODUCTS": "No products in the CRM yet.",
+      "REMOVE": "Remove",
+      "QUANTITY": "Qty",
+      "UNIT_PRICE": "Unit price",
+      "SAVE_DEAL": "Create opportunity",
+      "CREATED": "Opportunity created"
+    },
+    "TASKS": {
+      "TITLE": "Tasks",
+      "NEW": "New task",
+      "NEW_TITLE": "New task",
+      "EDIT": "Edit task",
+      "REMINDER_TOAST": "Reminder: %{title}",
+      "ALL_DAY": "All day",
+      "MARK_DONE": "Mark as done",
+      "OVERDUE": "Overdue",
+      "TODAY": "Today",
+      "TOMORROW": "Tomorrow",
+      "EMPTY": "No tasks here.",
+      "EMPTY_DAY": "No tasks on this day.",
+      "VIEW_LIST": "List",
+      "VIEW_KANBAN": "Kanban",
+      "VIEW_CALENDAR": "Calendar",
+      "FILTER_OPEN": "Open",
+      "FILTER_DONE": "Done",
+      "FILTER_ALL": "All",
+      "ANY_PRIORITY": "Any priority",
+      "UNAVAILABLE": "Tasks are not available on this account yet.",
+      "TYPE": "Type",
+      "TASK_TITLE": "Title",
+      "TITLE_PLACEHOLDER": "E.g. Call the customer",
+      "WHEN": "When",
+      "DURATION": "Duration",
+      "PRIORITY": "Priority",
+      "REMINDER": "Reminder",
+      "RECURRENCE": "Repeat",
+      "STATUS": "Status",
+      "DESCRIPTION_PLACEHOLDER": "Task details (optional)",
+      "CREATE": "Create task",
+      "SAVE": "Save",
+      "CREATED": "Task created",
+      "SAVED": "Task saved",
+      "DELETE": "Delete",
+      "DELETE_TITLE": "Delete this task?",
+      "MINUTES": {
+        "one": "%{count} min",
+        "other": "%{count} min"
+      },
+      "HOURS": {
+        "one": "%{count} h",
+        "other": "%{count} h"
+      },
+      "REMINDER_NONE": "No reminder",
+      "REMINDER_MINUTES": {
+        "one": "%{count} min before",
+        "other": "%{count} min before"
+      },
+      "REMINDER_HOURS": {
+        "one": "%{count} hour before",
+        "other": "%{count} hours before"
+      },
+      "REMINDER_DAYS": {
+        "one": "%{count} day before",
+        "other": "%{count} days before"
+      },
+      "TYPES": {
+        "CALL": "Call",
+        "MEETING": "Meeting",
+        "FOLLOW_UP": "Follow-up",
+        "EMAIL": "Email",
+        "VISIT": "Visit",
+        "OTHER": "Other"
+      },
+      "PRIORITIES": {
+        "LOW": "Low",
+        "MEDIUM": "Medium",
+        "HIGH": "High",
+        "URGENT": "Urgent"
+      },
+      "STATUSES": {
+        "PENDING": "Pending",
+        "IN_PROGRESS": "In progress",
+        "DONE": "Done"
+      },
+      "RECURRENCES": {
+        "NEVER": "Never",
+        "DAILY": "Every day",
+        "WEEKLY": "Every week",
+        "MONTHLY": "Every month"
+      }
+    },
+    "INTERNAL_CHAT": {
+      "CONVERSATIONS_TAB": "Conversations",
+      "TAB": "Internal chat",
+      "YOU": "You",
+      "NO_MESSAGES": "No messages yet",
+      "GROUP_BADGE": "Group",
+      "NEW": "New internal chat",
+      "FILTER_ALL": "All",
+      "FILTER_UNREAD": "Unread",
+      "FILTER_GROUPS": "Groups",
+      "UNAVAILABLE": "Internal chat is not available on this account yet.",
+      "EMPTY": "No internal chats yet. Tap + to start one.",
+      "BACK": "Back",
+      "START": "Start the conversation.",
+      "PLACEHOLDER": "Write a message",
+      "SEND": "Send",
+      "DIRECT": "Direct chat",
+      "GROUP": "Group",
+      "GROUP_NAME": "Group name",
+      "SEARCH_USERS": "Search teammates",
+      "CREATE_GROUP": {
+        "one": "Create group with %{count} person",
+        "other": "Create group with %{count} people"
+      },
+      "NO_USERS": "No other teammates found."
+    }
+  },
+  "FOOTER": {
+    "HOME": "Home"
   }
 }

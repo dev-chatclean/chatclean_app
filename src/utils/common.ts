@@ -5,7 +5,8 @@ import {
   SIDE_STATUS_COLUMN_SHIFT,
   SIDE_TAB_BAR_GAP,
   SIDE_TAB_BAR_WIDTH,
-  TAB_BAR_HEIGHT,
+  BRAND_TAB_BAR_GAP,
+  BRAND_TAB_BAR_HEIGHT,
 } from '@/constants';
 
 export type SideTabBarLayout = {
@@ -61,5 +62,6 @@ export const useTabBarHeight = () => {
   const { bottom } = useSafeAreaInsets();
   const sideTabBar = useSideTabBarLayout();
   if (sideTabBar) return bottom;
-  return Platform.OS === 'ios' ? TAB_BAR_HEIGHT : TAB_BAR_HEIGHT - 21 + bottom;
+  // Room for the floating capsule plus its gap above the home indicator (see BrandTabBar).
+  return BRAND_TAB_BAR_HEIGHT + Math.max(bottom - 14, BRAND_TAB_BAR_GAP) + 8;
 };

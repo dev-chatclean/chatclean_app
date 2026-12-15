@@ -39,6 +39,9 @@ describe('ConversationService', () => {
     expect(apiService.get).toHaveBeenCalledWith('conversations', {
       params: {
         inbox_id: null,
+        team_id: null,
+        labels: null,
+        conversation_type: null,
         assignee_type: 'all',
         status: 'open',
         page: 1,
@@ -77,12 +80,14 @@ describe('ConversationService', () => {
 
     const result = await ConversationService.toggleConversationStatus({
       conversationId: 1,
-      payload: { status: 'resolved', snoozed_until: null },
+      payload: { status: 'resolved', snoozed_until: null, closing_reason_id: 3, sale_value: null },
     });
-    expect(apiService.post).toHaveBeenCalledWith('conversations/1/toggle_status', {
-      status: 'resolved',
-      snoozed_until: null,
-    });
+    // ChatClean (CCV2-115): the closing form shows the server's 422 message itself.
+    expect(apiService.post).toHaveBeenCalledWith(
+      'conversations/1/toggle_status',
+      { status: 'resolved', snoozed_until: null, closing_reason_id: 3, sale_value: null },
+      { quietStatuses: [422] },
+    );
 
     expect(result).toEqual({
       conversationId: 1,

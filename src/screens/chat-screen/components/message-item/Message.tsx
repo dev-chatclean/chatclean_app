@@ -117,7 +117,8 @@ const variantTextMap = {
 const variantBaseMap = {
   [MESSAGE_VARIANTS.AGENT]: 'bg-gray-100',
   [MESSAGE_VARIANTS.PRIVATE]: 'bg-amber-100',
-  [MESSAGE_VARIANTS.USER]: 'bg-blue-700',
+  // ChatClean (CCV2-117): brand green, dark enough for white text (5.3:1).
+  [MESSAGE_VARIANTS.USER]: 'bg-[#237A3E]',
   [MESSAGE_VARIANTS.BOT]: 'bg-blue-100',
   [MESSAGE_VARIANTS.TEMPLATE]: 'bg-blue-100',
   [MESSAGE_VARIANTS.ERROR]: 'bg-ruby-700',
