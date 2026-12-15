@@ -7,7 +7,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   return {
     name: 'ChatClean',
     slug: process.env.EXPO_PUBLIC_APP_SLUG || 'chatclean-app',
-    version: '1.0.1',
+    version: '1.0.2',
     // ChatClean (CCV2-73): EAS Update only reaches builds of the same app version. A change in
     // native code needs a new version in the stores; a JavaScript fix goes out as an update.
     runtimeVersion: { policy: 'appVersion' },
