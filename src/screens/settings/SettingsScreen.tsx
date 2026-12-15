@@ -26,6 +26,7 @@ import { RecentSearches } from '@/screens/search/utils/recentSearches';
 import i18n from 'i18n';
 import { HELP_URL } from '@/constants/url';
 import { openURL } from '@/utils/urlUtils';
+import { runningUpdateId } from '@/utils/updateUtils';
 
 import {
   BottomSheetHeader,
@@ -99,6 +100,7 @@ const appVersion = Application.nativeApplicationVersion;
 
 const buildNumber = Application.nativeBuildVersion;
 const appVersionDetails = buildNumber ? `${appVersion} (${buildNumber})` : appVersion;
+const updateId = runningUpdateId();
 
 type SettingsPane = 'availability' | 'notifications' | 'language' | 'account' | 'appearance';
 
@@ -441,7 +443,9 @@ const SettingsScreen = () => {
           style={tailwind.style('p-4 items-center')}
           onLongPress={() => debugActionsSheetRef.current?.present()}>
           <Text style={tailwind.style('text-sm text-gray-700 ')}>
-            {`${appName} ${appVersionDetails}`}
+            {updateId
+              ? `${appName} ${appVersionDetails} · ${i18n.t('CHATCLEAN.SETTINGS.RUNNING_UPDATE', { id: updateId })}`
+              : `${appName} ${appVersionDetails}`}
           </Text>
         </Pressable>
       </Animated.ScrollView>
