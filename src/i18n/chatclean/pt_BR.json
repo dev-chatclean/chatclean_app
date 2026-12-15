@@ -637,6 +637,11 @@
         "other": "Criar grupo com %{count} pessoas"
       },
       "NO_USERS": "Nenhuma outra pessoa da equipe encontrada."
+    },
+    "APP_UPDATE": {
+      "TITLE": "Atualize o ChatClean",
+      "MESSAGE": "Esta versão do app não funciona mais. Instale a versão %{version} ou mais nova na loja para continuar atendendo.",
+      "BUTTON": "Atualizar agora"
     }
   },
   "FOOTER": {

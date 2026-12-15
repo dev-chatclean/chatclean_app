@@ -145,6 +145,55 @@ npx eas-cli@latest build -p ios --profile development-simulator
 
 As chaves (Apple, Google, Sentry, Firebase) ficam nos secrets do EAS e do GitHub, nunca no repositório.
 
+O envio para o Google Play usa a chave da conta de serviço `eas-submit-play` em `.secrets/play-service-account.json`, uma pasta que está no `.gitignore`. Quem tem a chave publica no teste interno com:
+
+```sh
+npx eas-cli@latest build -p android --profile production --auto-submit
+```
+
+## Atualizações: EAS Update ou versão nova na loja
+
+O `runtimeVersion` segue a versão do app (`version` em `app.config.ts`). Um update só chega aos aparelhos com a mesma versão instalada.
+
+| A mudança... | Como sai |
+| --- | --- |
+| mexe só em JavaScript, TypeScript, textos ou imagens do `src/` | EAS Update, sem passar pela loja |
+| adiciona ou atualiza pacote com código nativo, muda plugin, permissão, ícone, splash, `app.config.ts` ou o SDK do Expo | versão nova: suba `version` em `app.config.ts`, gere o build e mande para a loja |
+
+```sh
+# correção só de JavaScript para quem já tem a versão atual da loja
+npx eas-cli@latest update --channel production --message "fix: CCV2-NN descrição curta"
+```
+
+Os canais são os perfis do `eas.json`: `development`, `preview` e `production`. O app baixa o update ao abrir e aplica na próxima abertura.
+
+### Versão mínima obrigatória
+
+O servidor diz qual é a versão mais antiga do app que ainda pode ser usada. Isso fica no Super Admin → Settings → General, nos campos `MOBILE_APP_MIN_ANDROID_VERSION` e `MOBILE_APP_MIN_IOS_VERSION`, e chega ao app pelo `GET /api` (`mobile_app.min_version`). Um app mais antigo que isso mostra uma tela que não fecha, com o botão para a loja.
+
+- Preencha só depois que a versão nova estiver publicada na loja. Antes disso, ninguém consegue atualizar.
+- Use a versão do app ChatClean (1.0.2, 1.1.0...). O app oficial do Chatwoot tem versão 4.x, então esses campos não o afetam enquanto ficarem abaixo de 4.
+- Campo vazio libera todas as versões.
+
+## Rotina de atualização com o app oficial do Chatwoot
+
+A cada release do [chatwoot-mobile-app](https://github.com/chatwoot/chatwoot-mobile-app/releases):
+
+1. `git fetch upstream --tags` e uma branch a partir da `develop`: `chore/CCV2-NN-upstream-vX.Y.Z`.
+2. `git merge vX.Y.Z`. Nos conflitos, a ChatClean vence em marca (`app.config.ts`, `assets/`, cores do tema), vocabulário (`src/i18n/chatclean/`) e push (`with-android-notification-channel.js`, Firebase). O resto vem do upstream.
+3. Confira o que o Chatwoot mudou em `app.config.ts`, `package.json` e `patches/`. Se houver código nativo novo, a entrega é uma versão nova na loja, não um update.
+4. Rode `pnpm install`, `pnpm lint`, `npx tsc --noEmit` e `pnpm test`. O teste de vocabulário aponta textos novos sem tradução. Abra o app no emulador e no simulador e confira login, lista de conversas, envio de mensagem e push.
+5. Abra o PR para `develop` com prints, como em qualquer mudança de tela.
+6. Atualize a tabela de compatibilidade abaixo.
+
+### Compatibilidade com o servidor
+
+| App ChatClean | Base do app oficial | Servidor testado | Observação |
+| --- | --- | --- | --- |
+| 1.0.x | 4.11.7 | ChatClean 4.20.3 (`chat.chatclean.com.br`) | tarefas e chat interno precisam do servidor de 15/12/2026 em diante |
+
+O app avisa o administrador quando o servidor está abaixo de `EXPO_PUBLIC_MINIMUM_CHATWOOT_VERSION` (hoje 4.1.0, em `eas.json`).
+
 ## Como contribuir
 
 - **Branches:** saem de `develop` e levam a chave do Jira, por exemplo `feature/CCV2-70-push`.

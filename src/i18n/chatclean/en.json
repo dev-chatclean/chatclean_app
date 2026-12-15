@@ -285,6 +285,11 @@
         "other": "Create group with %{count} people"
       },
       "NO_USERS": "No other teammates found."
+    },
+    "APP_UPDATE": {
+      "TITLE": "Update ChatClean",
+      "MESSAGE": "This version of the app no longer works. Install version %{version} or newer from the store to keep working.",
+      "BUTTON": "Update now"
     }
   },
   "FOOTER": {

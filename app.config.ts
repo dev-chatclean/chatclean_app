@@ -1,10 +1,17 @@
 import { ConfigContext, ExpoConfig } from 'expo/config';
 
+// ChatClean (CCV2-73): one EAS project for every build, so updates and builds share the same id.
+const EAS_PROJECT_ID = process.env.EXPO_PUBLIC_PROJECT_ID || '50ff3743-3796-4263-93a0-cb67d648b68b';
+
 export default ({ config }: ConfigContext): ExpoConfig => {
   return {
     name: 'ChatClean',
     slug: process.env.EXPO_PUBLIC_APP_SLUG || 'chatclean-app',
     version: '1.0.1',
+    // ChatClean (CCV2-73): EAS Update only reaches builds of the same app version. A change in
+    // native code needs a new version in the stores; a JavaScript fix goes out as an update.
+    runtimeVersion: { policy: 'appVersion' },
+    updates: { url: `https://u.expo.dev/${EAS_PROJECT_ID}` },
     orientation: 'portrait',
     icon: './assets/icon.png',
     userInterfaceStyle: 'automatic',
@@ -76,7 +83,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     },
     extra: {
       eas: {
-        projectId: process.env.EXPO_PUBLIC_PROJECT_ID || '50ff3743-3796-4263-93a0-cb67d648b68b',
+        projectId: EAS_PROJECT_ID,
         storybookEnabled: process.env.EXPO_STORYBOOK_ENABLED,
       },
     },

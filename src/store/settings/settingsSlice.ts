@@ -3,6 +3,7 @@ import { settingsActions } from './settingsActions';
 import * as RootNavigation from '@/utils/navigationUtils';
 import { NotificationSettings } from './settingsTypes';
 import { Theme } from '@/types/common/Theme';
+import type { AppMinVersion } from './settingsService';
 
 interface SettingsState {
   baseUrl: string;
@@ -17,6 +18,7 @@ interface SettingsState {
   webSocketUrl: string;
   theme: Theme;
   version: string;
+  appMinVersion: AppMinVersion;
   pushToken: string;
 }
 const initialState: SettingsState = {
@@ -40,6 +42,7 @@ const initialState: SettingsState = {
   webSocketUrl: 'wss://chat.chatclean.com.br/cable',
   theme: 'system',
   version: '',
+  appMinVersion: { ios: null, android: null },
   pushToken: '',
 };
 export const settingsSlice = createSlice({
@@ -89,8 +92,12 @@ export const settingsSlice = createSlice({
         state.uiFlags.isUpdating = false;
       })
       .addCase(settingsActions.getChatwootVersion.fulfilled, (state, action) => {
-        const { version } = action.payload;
+        const { version, mobile_app: mobileApp } = action.payload;
         state.version = version;
+        state.appMinVersion = {
+          ios: mobileApp?.min_version?.ios ?? null,
+          android: mobileApp?.min_version?.android ?? null,
+        };
       })
       .addCase(settingsActions.saveDeviceDetails.fulfilled, (state, action) => {
         if (action?.payload?.fcmToken) {

@@ -58,3 +58,15 @@ export const supportsVoipPush = (installedVersion: string): boolean => {
   const installed = semver.coerce(installedVersion);
   return !installed || semver.gte(installed, VOIP_PUSH_MIN_VERSION);
 };
+
+// ChatClean (CCV2-73): true when this app is older than the minimum version set in Super Admin.
+// An empty or invalid minimum never blocks the app.
+export const isAppUpdateRequired = (
+  appVersion: string,
+  minimumVersion: string | null | undefined,
+): boolean => {
+  const minimum = minimumVersion ? semver.coerce(minimumVersion) : null;
+  const installed = semver.coerce(appVersion);
+  if (!minimum || !installed) return false;
+  return semver.lt(installed, minimum);
+};

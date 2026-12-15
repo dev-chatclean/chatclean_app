@@ -8,6 +8,17 @@ import type {
   RemoveDevicePayload,
 } from './settingsTypes';
 
+// ChatClean (CCV2-73): the server sends the oldest app version it accepts, set in Super Admin.
+export interface ServerInfo {
+  version: string;
+  mobile_app?: { min_version?: AppMinVersion };
+}
+
+export interface AppMinVersion {
+  ios: string | null;
+  android: string | null;
+}
+
 export class SettingsService {
   static async verifyInstallationUrl(url: string): Promise<boolean> {
     try {
@@ -30,7 +41,7 @@ export class SettingsService {
     return response.data;
   }
 
-  static async getChatwootVersion(installationUrl: string): Promise<{ version: string }> {
+  static async getChatwootVersion(installationUrl: string): Promise<ServerInfo> {
     const response = await axios.get(`${installationUrl}api`);
     return response.data;
   }
