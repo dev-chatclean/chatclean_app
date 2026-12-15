@@ -51,3 +51,6 @@ modules/chatwoot-calls/android/build/
 # ChatClean: placeholder Firebase files for local builds (fake keys, safe to commit)
 !firebase-placeholders/google-services.json
 !firebase-placeholders/GoogleService-Info.plist
+
+# ChatClean: chave da conta de serviço do Google Play (eas submit). Nunca commitar.
+.secrets/
