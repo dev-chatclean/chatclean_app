@@ -12,7 +12,7 @@ import {
   getUniqueId,
 } from 'react-native-device-info';
 
-import { SettingsService } from './settingsService';
+import { SettingsService, type ServerInfo } from './settingsService';
 import type {
   NotificationSettings,
   NotificationSettingsPayload,
@@ -83,7 +83,7 @@ export const settingsActions = {
     NotificationSettingsPayload
   >('settings/updateNotificationSettings', SettingsService.updateNotificationSettings),
 
-  getChatwootVersion: createSettingsThunk<{ version: string }, { installationUrl: string }>(
+  getChatwootVersion: createSettingsThunk<ServerInfo, { installationUrl: string }>(
     'settings/getChatwootVersion',
     ({ installationUrl }) => SettingsService.getChatwootVersion(installationUrl),
   ),

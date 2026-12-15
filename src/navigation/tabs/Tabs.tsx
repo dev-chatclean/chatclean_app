@@ -39,6 +39,7 @@ import { clearSelection } from '@/store/conversation/conversationSelectedSlice';
 import { runCallReadiness } from '@/screens/call/utils/callReadiness';
 import { RESULTS, checkNotifications, requestNotifications } from 'react-native-permissions';
 import { CustomTabBar } from './CustomTabBar';
+import { AppUpdateRequired } from '@/screens/app-update/AppUpdateRequired';
 
 const Tab = createBottomTabNavigator();
 
@@ -184,6 +185,7 @@ export const Tabs = () => {
         )}
         <Tab.Screen name="Settings" options={{ headerShown: false }} component={SettingsStack} />
       </Tab.Navigator>
+      <AppUpdateRequired />
     </SideToolbarProvider>
   );
 };

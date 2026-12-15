@@ -42,3 +42,9 @@ export const selectIsChatwootCloud = createSelector(selectSettings, settings =>
 export const selectChatwootVersion = createSelector(selectSettings, settings => settings.version);
 
 export const selectPushToken = createSelector(selectSettings, settings => settings.pushToken);
+
+// ChatClean (CCV2-73): older settings saved on the device have no appMinVersion yet.
+export const selectAppMinVersion = createSelector(
+  selectSettings,
+  settings => settings.appMinVersion ?? { ios: null, android: null },
+);
