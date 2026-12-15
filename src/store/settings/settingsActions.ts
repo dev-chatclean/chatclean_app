@@ -2,6 +2,7 @@ import { createAsyncThunk } from '@reduxjs/toolkit';
 import * as Sentry from '@sentry/react-native';
 
 import { getMessaging, getToken } from '@react-native-firebase/messaging';
+import * as Application from 'expo-application';
 import {
   getSystemName,
   getManufacturer,
@@ -118,6 +119,8 @@ export const settingsActions = {
             buildNumber,
             push_token: fcmToken,
             device_id: deviceId,
+            // ChatClean (CCV2-70): tells the server this token belongs to our Firebase project.
+            app_id: Application.applicationId ?? '',
           },
         };
         await SettingsService.saveDeviceDetails(pushData);
