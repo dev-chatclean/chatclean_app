@@ -1,5 +1,10 @@
 import { transformNotification } from '../camelCaseKeys';
-import { findConversationLinkFromPush, findNotificationFromFCM } from '../pushUtils';
+import {
+  findChatCleanLinkFromFCM,
+  findConversationLinkFromPush,
+  findNotificationFromFCM,
+  parseChatCleanPath,
+} from '../pushUtils';
 
 describe('findNotificationFromFCM', () => {
   it('should return notification from FCM HTTP v1 message', () => {
@@ -171,5 +176,74 @@ describe('findConversationLinkFromPush', () => {
       currentAccountId: 1,
     });
     expect(result).toBe(undefined);
+  });
+});
+
+describe('findChatCleanLinkFromFCM', () => {
+  const installationUrl = 'https://chat.example.com';
+  const messageWith = (chatclean: object) => ({
+    data: { payload: JSON.stringify({ data: { chatclean } }) },
+  });
+
+  it('links a task reminder to the tasks screen', () => {
+    const message = messageWith({ type: 'task_reminder', account_id: 3, task_id: 9 });
+    expect(findChatCleanLinkFromFCM({ message, installationUrl })).toBe(
+      'https://chat.example.com/chatclean/accounts/3/tasks',
+    );
+  });
+
+  it('links an internal chat message to its chat room', () => {
+    const message = messageWith({
+      type: 'internal_chat_message',
+      account_id: 3,
+      internal_chat_id: 12,
+      chat_title: 'Equipe & suporte',
+      group: true,
+    });
+    expect(findChatCleanLinkFromFCM({ message, installationUrl })).toBe(
+      'https://chat.example.com/chatclean/accounts/3/internal_chats/12?title=Equipe%20%26%20suporte&group=1',
+    );
+  });
+
+  it.each([
+    ['a conversation notification', { data: { payload: '{"data": {"notification": {"id": 1}}}' } }],
+    ['an unknown type', messageWith({ type: 'other', account_id: 3 })],
+    ['no payload', {}],
+  ])('returns nothing for %s', (_case, message) => {
+    expect(findChatCleanLinkFromFCM({ message, installationUrl })).toBeUndefined();
+  });
+});
+
+describe('parseChatCleanPath', () => {
+  it('reads the tasks path', () => {
+    expect(parseChatCleanPath('chatclean/accounts/3/tasks')).toEqual({
+      accountId: 3,
+      route: { name: 'Tasks' },
+    });
+  });
+
+  it('reads the internal chat path with its title and group flag', () => {
+    expect(
+      parseChatCleanPath(
+        '/chatclean/accounts/3/internal_chats/12?title=Equipe%20%26%20suporte&group=1',
+      ),
+    ).toEqual({
+      accountId: 3,
+      route: {
+        name: 'InternalChatRoom',
+        params: { chatId: 12, title: 'Equipe & suporte', isGroup: true },
+      },
+    });
+  });
+
+  it('opens a direct chat without a title', () => {
+    expect(parseChatCleanPath('chatclean/accounts/3/internal_chats/12?group=0')).toEqual({
+      accountId: 3,
+      route: { name: 'InternalChatRoom', params: { chatId: 12, title: null, isGroup: false } },
+    });
+  });
+
+  it('ignores other paths', () => {
+    expect(parseChatCleanPath('app/accounts/1/conversations/2')).toBeNull();
   });
 });

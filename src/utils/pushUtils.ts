@@ -79,3 +79,75 @@ export const findNotificationFromFCM = ({ message }: { message: FCMMessage }) =>
   // FCM legacy. It will be deprecated soon
   return parseJSON(message?.data?.notification);
 };
+
+// ChatClean (CCV2-70): task reminders and internal chat messages carry data.chatclean instead of a
+// notification. The tap becomes a chatclean/... link that getStateFromPath turns into the screen.
+interface ChatCleanPush {
+  type?: string;
+  account_id?: number;
+  internal_chat_id?: number;
+  chat_title?: string;
+  group?: boolean;
+}
+
+export const findChatCleanLinkFromFCM = ({
+  message,
+  installationUrl,
+}: {
+  message: FCMMessage;
+  installationUrl: string;
+}) => {
+  const push: ChatCleanPush | null = parseJSON(message?.data?.payload)?.data?.chatclean ?? null;
+  if (!push?.account_id) {
+    return;
+  }
+  const accountLink = `${installationUrl}/chatclean/accounts/${push.account_id}`;
+  if (push.type === 'task_reminder') {
+    return `${accountLink}/tasks`;
+  }
+  if (push.type === 'internal_chat_message' && push.internal_chat_id) {
+    const title = push.chat_title ? `title=${encodeURIComponent(push.chat_title)}&` : '';
+    return `${accountLink}/internal_chats/${push.internal_chat_id}?${title}group=${push.group ? 1 : 0}`;
+  }
+  return;
+};
+
+export type ChatCleanLinkRoute =
+  | { name: 'Tasks' }
+  | {
+      name: 'InternalChatRoom';
+      params: { chatId: number; title: string | null; isGroup: boolean };
+    };
+
+const CHATCLEAN_PATH =
+  /^\/?chatclean\/accounts\/(\d+)\/(?:tasks|internal_chats\/(\d+))(?:\?(.*))?$/;
+
+export const parseChatCleanPath = (
+  path: string,
+): { accountId: number; route: ChatCleanLinkRoute } | null => {
+  const match = CHATCLEAN_PATH.exec(path);
+  if (!match) {
+    return null;
+  }
+  const [, accountId, chatId, queryString = ''] = match;
+  if (!chatId) {
+    return { accountId: Number(accountId), route: { name: 'Tasks' } };
+  }
+  const query = new Map(
+    queryString.split('&').map(pair => {
+      const [key, value = ''] = pair.split('=');
+      return [key, decodeURIComponent(value)] as const;
+    }),
+  );
+  return {
+    accountId: Number(accountId),
+    route: {
+      name: 'InternalChatRoom',
+      params: {
+        chatId: Number(chatId),
+        title: query.get('title') || null,
+        isGroup: query.get('group') === '1',
+      },
+    },
+  };
+};

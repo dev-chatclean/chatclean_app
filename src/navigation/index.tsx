@@ -18,7 +18,12 @@ import { OngoingCallBar } from '@/screens/call';
 import { isCallPush } from '@/utils/callNotifications';
 import i18n from 'i18n';
 import { navigationRef } from '@/utils/navigationUtils';
-import { findConversationLinkFromPush, findNotificationFromFCM } from '@/utils/pushUtils';
+import {
+  findChatCleanLinkFromFCM,
+  findConversationLinkFromPush,
+  findNotificationFromFCM,
+  parseChatCleanPath,
+} from '@/utils/pushUtils';
 import { extractConversationIdFromUrl } from '@/utils/conversationUtils';
 import { useAppSelector } from '@/hooks';
 import { selectInstallationUrl, selectLocale } from '@/store/settings/settingsSelectors';
@@ -75,6 +80,14 @@ export const AppNavigationContainer = () => {
         SsoUtils.handleSsoCallback(ssoParams, dispatch);
         // Return undefined to prevent navigation change for SSO callback
         return undefined;
+      }
+
+      // ChatClean (CCV2-70): task reminder and internal chat pushes.
+      const chatCleanLink = parseChatCleanPath(path);
+      if (chatCleanLink) {
+        const targetAccountId = resolveAccountSwitch(chatCleanLink.accountId);
+        if (targetAccountId && !switchAccount(dispatch, targetAccountId)) return undefined;
+        return { routes: [chatCleanLink.route] };
       }
 
       let primaryActorId = null;
@@ -145,6 +158,10 @@ export const AppNavigationContainer = () => {
             return conversationLink;
           }
         }
+        const chatCleanLink = findChatCleanLinkFromFCM({ message, installationUrl });
+        if (chatCleanLink) {
+          return chatCleanLink;
+        }
       }
       return undefined;
     },
@@ -179,6 +196,10 @@ export const AppNavigationContainer = () => {
             if (conversationLink) {
               listener(conversationLink);
             }
+          }
+          const chatCleanLink = findChatCleanLinkFromFCM({ message, installationUrl });
+          if (chatCleanLink) {
+            listener(chatCleanLink);
           }
         }
       });
