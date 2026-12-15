@@ -33,6 +33,7 @@
   "submit": {
     "production": {
       "android": {
+        "serviceAccountKeyPath": "./.secrets/play-service-account.json",
         "track": "internal" // (enum: production, beta, alpha, internal)
       }
     }
