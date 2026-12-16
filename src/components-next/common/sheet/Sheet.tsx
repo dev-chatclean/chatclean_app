@@ -1,6 +1,13 @@
 import { useTailwind } from '@/theme/useTailwind';
 import React, { forwardRef, useImperativeHandle, useRef } from 'react';
-import { StyleSheet, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  Platform,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import { TrueSheet, type SheetDetent } from '@lodev09/react-native-true-sheet';
 
 import { tailwind } from '@/theme';
@@ -105,7 +112,7 @@ export const Sheet = forwardRef<SheetRef, SheetProps>((props, ref) => {
   const maxContentHeight =
     maxHeight === undefined ? undefined : maxHeight <= 1 ? maxHeight * windowHeight : maxHeight;
 
-  return (
+  const sheet = (
     <TrueSheet
       ref={innerRef}
       name={name}
@@ -125,6 +132,18 @@ export const Sheet = forwardRef<SheetRef, SheetProps>((props, ref) => {
       {children}
     </TrueSheet>
   );
+
+  // ChatClean (CCV2-127): on Android the sheet's hidden host view is as big as the screen and
+  // ignores pointerEvents, and React Native looks for touch targets outside a parent's bounds. A
+  // sheet rendered after a control (like the ones in the chat header) took every tap meant for
+  // the composer buttons. This wrapper keeps the host out of touch lookup; the open sheet
+  // receives its touches through its own root view.
+  if (Platform.OS !== 'android') return sheet;
+  return (
+    <View pointerEvents="none" collapsable={false} style={styles.androidHost}>
+      {sheet}
+    </View>
+  );
 });
 
 Sheet.displayName = 'Sheet';
@@ -133,5 +152,9 @@ Sheet.displayName = 'Sheet';
 const styles = StyleSheet.create({
   content: {
     paddingTop: 20,
+  },
+  androidHost: {
+    ...StyleSheet.absoluteFill,
+    zIndex: -9999,
   },
 });
