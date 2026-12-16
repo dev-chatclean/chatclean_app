@@ -26,7 +26,6 @@ const TABS: Record<string, { label: string; icon: BrandIconName; activeIcon: Bra
   Conversations: { label: 'CHATCLEAN.TABS.CONVERSATIONS', icon: 'chat', activeIcon: 'chatFilled' },
   Pipeline: { label: 'CHATCLEAN.TABS.PIPELINE', icon: 'pipeline', activeIcon: 'pipelineFilled' },
   Settings: { label: 'CHATCLEAN.TABS.SETTINGS', icon: 'settings', activeIcon: 'settingsFilled' },
-  Profile: { label: 'CHATCLEAN.TABS.PROFILE', icon: 'person', activeIcon: 'person' },
 };
 
 const PILL_WIDTH = 56;

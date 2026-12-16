@@ -49,6 +49,7 @@ import { brandType, useBrandColors } from '@/theme/brand';
 import { PaneHeader } from '@/navigation/split/PaneHeader';
 import { PageHeader } from '@/navigation/split/PageHeader';
 import { SwipeBackPage } from '@/navigation/split/SwipeBackPage';
+import { useProfileSection } from '@/screens/profile/useProfileSection';
 
 const appName = Application.applicationName;
 const appVersion = Application.nativeApplicationVersion;
@@ -57,7 +58,8 @@ const buildNumber = Application.nativeBuildVersion;
 const appVersionDetails = buildNumber ? `${appVersion} (${buildNumber})` : appVersion;
 const updateId = runningUpdateId();
 
-// ChatClean (CCV2-117): availability, account switch and sign out moved to the Profile tab.
+// ChatClean (CCV2-125): one Settings tab with the profile on top (card, availability, account
+// and sign out), then the app preferences, notifications and support.
 type SettingsPane = 'notifications' | 'language' | 'appearance';
 
 const SettingsScreen = () => {
@@ -83,6 +85,7 @@ const SettingsScreen = () => {
   };
   const dispatch = useAppDispatch();
   const tabBarHeight = useTabBarHeight();
+  const profile = useProfileSection();
 
   const [showWidget, toggleWidget] = useState(false);
   const user = useSelector(selectUser);
@@ -161,6 +164,8 @@ const SettingsScreen = () => {
           paddingBottom: tabBarHeight + 32,
           gap: 24,
         }}>
+        {profile.card}
+        {profile.section}
         <SettingsSection title={i18n.t('SETTINGS.PREFERENCES')}>
           <SettingsRow
             icon="silence"
@@ -206,6 +211,7 @@ const SettingsScreen = () => {
             />
           ) : null}
         </SettingsSection>
+        {profile.signOutButton}
         <Pressable
           style={{ alignItems: 'center', paddingVertical: 4 }}
           onLongPress={() => debugActionsSheetRef.current?.present()}>
@@ -216,6 +222,7 @@ const SettingsScreen = () => {
           </Text>
         </Pressable>
       </ScrollView>
+      {profile.sheets}
       <Sheet ref={appearanceSheetRef} autoSize>
         <BottomSheetHeader headerText={i18n.t('SETTINGS.APPEARANCE')} />
         <AppearancePicker />

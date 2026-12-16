@@ -1,8 +1,8 @@
 import React, { forwardRef } from 'react';
-import { Pressable, PressableProps, View } from 'react-native';
+import { Platform, Pressable, PressableProps, View } from 'react-native';
 import Animated, { ZoomIn, ZoomOut, useReducedMotion } from 'react-native-reanimated';
 
-import { BrandIcon, PressableScale, type BrandIconName } from '@/components-next/brand';
+import { BrandIcon, type BrandIconName } from '@/components-next/brand';
 import { useBrandColors } from '@/theme/brand';
 import i18n from '@/i18n';
 
@@ -11,6 +11,17 @@ const ROUND_BUTTON = 48;
 const PILL_MIN_HEIGHT = 50;
 // Amber frame and tint of the pill while writing an internal note.
 const NOTE_BORDER = 'rgba(217, 119, 6, 0.6)';
+// ChatClean (CCV2-125): soft shadow on iOS only. On Android the composer sends and attaches with
+// plain views, as the earlier composer did, so nothing native sits over the touch targets.
+const SOFT_SHADOW = Platform.select({
+  ios: {
+    shadowColor: '#000000',
+    shadowOpacity: 0.1,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 3 },
+  },
+  default: {},
+});
 
 type ComposerIconButtonProps = PressableProps & {
   icon: BrandIconName;
@@ -87,11 +98,7 @@ export const BrandComposer = ({
           borderWidth: 1,
           borderColor: isPrivate ? NOTE_BORDER : colors.outlineStrong,
           backgroundColor: isPrivate ? colors.noteBubble : colors.incomingBubble,
-          shadowColor: '#000000',
-          shadowOpacity: 0.1,
-          shadowRadius: 6,
-          shadowOffset: { width: 0, height: 3 },
-          elevation: 2,
+          ...SOFT_SHADOW,
         }}>
         {leading}
         {input}
@@ -106,30 +113,27 @@ export const BrandComposer = ({
           />
         ) : null}
       </View>
-      <PressableScale
+      <Pressable
         accessibilityRole="button"
         accessibilityLabel={i18n.t(showSend ? 'CHATCLEAN.CHAT.SEND' : 'CHATCLEAN.CHAT.RECORD')}
         disabled={showSend && !canSend}
+        hitSlop={4}
         onPress={showSend ? onSend : onMic}
-        style={{
+        style={({ pressed }) => ({
           width: ROUND_BUTTON,
           height: ROUND_BUTTON,
           marginBottom: 1,
           borderRadius: ROUND_BUTTON / 2,
           alignItems: 'center',
           justifyContent: 'center',
-          opacity: showSend && !canSend ? 0.5 : 1,
+          opacity: showSend && !canSend ? 0.5 : pressed ? 0.8 : 1,
           backgroundColor: isPrivate ? colors.busy : colors.primary,
-          shadowColor: '#000000',
-          shadowOpacity: 0.1,
-          shadowRadius: 6,
-          shadowOffset: { width: 0, height: 3 },
-          elevation: 2,
-        }}>
+          ...SOFT_SHADOW,
+        })}>
         <Animated.View key={showSend ? 'send' : 'mic'} entering={swap} exiting={swapOut}>
           <BrandIcon name={showSend ? 'send' : 'micFilled'} size={22} color={colors.onPrimary} />
         </Animated.View>
-      </PressableScale>
+      </Pressable>
     </View>
   );
 };

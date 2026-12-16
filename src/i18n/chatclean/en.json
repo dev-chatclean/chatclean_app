@@ -119,6 +119,15 @@
       "NO_CONTACTS": "No contact with this name or phone number.",
       "TEMPLATE_READY": "All set: tap the template to send it as the first message."
     },
+    "CONTACTS": {
+      "TITLE": "Contacts",
+      "BACK": "Back",
+      "COUNT": {
+        "one": "%{count} contact",
+        "other": "%{count} contacts"
+      },
+      "EMPTY": "No contacts yet."
+    },
     "PIPELINE": {
       "TAB": "Pipeline",
       "TITLE": "Pipeline",
@@ -344,7 +353,6 @@
       "EMPTY_MENTIONS": "No mentions yet."
     },
     "PROFILE": {
-      "TITLE": "Profile",
       "SECTION": "Availability and account",
       "STATUS": "Status",
       "SWITCH_ACCOUNT": "Switch account",
@@ -357,8 +365,7 @@
       "HOME": "Home",
       "CONVERSATIONS": "Chats",
       "PIPELINE": "Pipeline",
-      "SETTINGS": "Settings",
-      "PROFILE": "Profile"
+      "SETTINGS": "Settings"
     }
   },
   "FOOTER": {

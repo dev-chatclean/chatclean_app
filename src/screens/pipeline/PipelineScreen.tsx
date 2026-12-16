@@ -611,7 +611,7 @@ export const PipelineScreen = () => {
             <View>
               <BrandIconButton
                 icon="filter"
-                size={40}
+                size={24}
                 label={i18n.t('CHATCLEAN.PIPELINE.FILTERS')}
                 filled={activeFilters > 0}
                 color={activeFilters > 0 ? colors.primary : colors.onSurfaceVariant}
