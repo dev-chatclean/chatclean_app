@@ -524,6 +524,8 @@
       "MOVE_STAGE": "Mover para a etapa",
       "MOVE_TO": "Mover para %{stage}",
       "MOVED": "Oportunidade movida",
+      "MOVE_WITHOUT_REASON": "Mover sem motivo",
+      "MOVE_LOSS_REASON": "Motivo da perda",
       "WIN_REASON": "Motivo do ganho",
       "LOSS_REASON": "Motivo da perda (obrigatório)",
       "REASONS": {

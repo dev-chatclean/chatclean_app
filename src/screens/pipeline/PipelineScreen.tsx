@@ -1,18 +1,28 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
-  FlatList,
   Modal,
   Pressable,
   RefreshControl,
   ScrollView,
+  StyleSheet,
   Text,
   View,
   useWindowDimensions,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
 } from 'react-native';
-import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
+import {
+  FlatList,
+  ScrollView as GestureScrollView,
+  type FlatList as FlatListType,
+} from 'react-native-gesture-handler';
+import Animated, {
+  FadeIn,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+} from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StackActions, useFocusEffect, useNavigation } from '@react-navigation/native';
 
@@ -20,14 +30,17 @@ import { BrandChip, BrandIcon, BrandIconButton, PressableScale } from '@/compone
 import { useAppDispatch } from '@/hooks';
 import { conversationActions } from '@/store/conversation/conversationActions';
 import { brandType, useBrandColors } from '@/theme/brand';
-import { useTabBarHeight } from '@/utils';
+import { useHaptic, useTabBarHeight } from '@/utils';
+import { showToast } from '@/utils/toastUtils';
 import i18n from '@/i18n';
 
 import { Chip, SectionLabel } from './components/Chip';
 import { DateField } from './components/DateField';
 import { DealCard } from './components/DealCard';
+import { DraggableDeal, type DragPoint, type DragStart } from './components/DraggableDeal';
+import { MoveReasonSheet } from './components/MoveReasonSheet';
 import { PillButton, SearchPill, SheetFooter, SheetHeader } from './components/SheetParts';
-import { fetchDeals, fetchPipelines } from './pipelineService';
+import { fetchDeals, fetchPipelines, serverMessage, updateDeal } from './pipelineService';
 import type {
   BoardFilters,
   DateField as DateFieldName,
@@ -41,6 +54,7 @@ import {
   applyBoardFilters,
   countActiveFilters,
   formatCurrency,
+  isClosingStage,
 } from './pipelineUtils';
 
 // ChatClean (CCV2-120): the CRM board on the phone — one column per stage, swiped sideways,
@@ -55,6 +69,18 @@ const COLUMN_GAP = 12;
 const SIDE_PADDING = 16;
 const STATUSES = ['all', 'open', 'won', 'lost'] as const;
 const DATE_FIELDS: DateFieldName[] = ['created_at', 'closed_at', 'expected_close_date'];
+// ChatClean (CCV2-126): holding a dragged card this close to a side of the board turns the
+// board to the next column, one column per EDGE_STEP_MS.
+const EDGE_ZONE = 40;
+const EDGE_STEP_MS = 650;
+const EDGE_TICK_MS = 100;
+const LIFTED_SCALE = 1.03;
+const LIFTED_TILT = '-2deg';
+const DRAGGED_OPACITY = 0.35;
+
+type Box = { x: number; y: number; width: number; height: number };
+type Drag = { deal: Deal; width: number; grabX: number; grabY: number };
+type PendingMove = { deal: Deal; stage: Stage };
 
 type LoadState = 'loading' | 'ready' | 'unavailable';
 
@@ -310,7 +336,23 @@ export const PipelineScreen = () => {
   const [showPicker, setShowPicker] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const boardRef = useRef<FlatList<Stage>>(null);
+  const boardRef = useRef<FlatListType<Stage>>(null);
+  const boardBoxRef = useRef<View>(null);
+  const layerRef = useRef<View>(null);
+  const boardBox = useRef<Box>({ x: 0, y: 0, width: 0, height: 0 });
+  const layerOrigin = useRef({ x: 0, y: 0 });
+  const scrollX = useRef(0);
+  const pointer = useRef<DragPoint | null>(null);
+  const lastEdgeStep = useRef(0);
+  const [drag, setDrag] = useState<Drag | null>(null);
+  const dragRef = useRef<Drag | null>(null);
+  const [hoverIndex, setHoverIndex] = useState<number | null>(null);
+  const hoverRef = useRef<number | null>(null);
+  const [pendingMove, setPendingMove] = useState<PendingMove | null>(null);
+  const liftedX = useSharedValue(0);
+  const liftedY = useSharedValue(0);
+  const liftHaptic = useHaptic('medium');
+  const hoverHaptic = useHaptic('selection');
   const chipsRef = useRef<ScrollView>(null);
   const chipOffsets = useRef<number[]>([]);
 
@@ -413,6 +455,7 @@ export const PipelineScreen = () => {
   };
 
   const onBoardScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    scrollX.current = event.nativeEvent.contentOffset.x;
     const index = Math.min(
       Math.max(Math.round(event.nativeEvent.contentOffset.x / columnStep), 0),
       columns.length - 1,
@@ -429,8 +472,126 @@ export const PipelineScreen = () => {
     boardRef.current?.scrollToOffset({ offset: index * columnStep, animated: !reduceMotion });
   };
 
-  const renderColumn = ({ item: stage }: { item: Stage }) => {
+  const moveDeal = async (deal: Deal, stage: Stage, reason: string | null) => {
+    setDeals(current =>
+      current.map(item => (item.id === deal.id ? { ...item, stage_id: stage.id } : item)),
+    );
+    try {
+      await updateDeal(deal.id, {
+        stage_id: stage.id,
+        ...(reason ? { close_reason: reason } : {}),
+      });
+      showToast({ message: i18n.t('CHATCLEAN.PIPELINE.MOVED') });
+    } catch (error) {
+      showToast({ message: serverMessage(error) ?? i18n.t('ERRORS.COMMON_ERROR') });
+    }
+    // The server also changes the status of a deal moved to or from a closing stage.
+    load(selectedRef.current);
+  };
+
+  const columnAt = (absoluteX: number) => {
+    const x = scrollX.current + absoluteX - boardBox.current.x - SIDE_PADDING + COLUMN_GAP / 2;
+    return Math.min(Math.max(Math.floor(x / columnStep), 0), columns.length - 1);
+  };
+
+  const updateHover = (absoluteX: number) => {
+    const index = columnAt(absoluteX);
+    if (index === hoverRef.current) return;
+    hoverRef.current = index;
+    setHoverIndex(index);
+    if (columns[index]?.id !== dragRef.current?.deal.stage_id) hoverHaptic?.();
+  };
+
+  const placeLifted = (point: DragPoint) => {
+    const current = dragRef.current;
+    if (!current) return;
+    liftedX.value = point.absoluteX - current.grabX - layerOrigin.current.x;
+    liftedY.value = point.absoluteY - current.grabY - layerOrigin.current.y;
+  };
+
+  // The gesture of each card keeps the same callbacks for the whole drag (a new gesture would
+  // cancel it), so they read the latest board through this ref.
+  const dragHandlers = useRef({
+    start: (_start: DragStart) => {},
+    move: (_point: DragPoint) => {},
+    drop: () => {},
+  });
+  dragHandlers.current = {
+    start: start => {
+      const next = { deal: start.deal, width: start.width, grabX: start.grabX, grabY: start.grabY };
+      dragRef.current = next;
+      pointer.current = start;
+      lastEdgeStep.current = Date.now();
+      layerRef.current?.measureInWindow((x, y) => {
+        layerOrigin.current = { x, y };
+        placeLifted(start);
+      });
+      boardBoxRef.current?.measureInWindow((x, y, width, height) => {
+        boardBox.current = { x, y, width, height };
+        updateHover(start.absoluteX);
+      });
+      setDrag(next);
+      liftHaptic?.();
+    },
+    move: point => {
+      pointer.current = point;
+      placeLifted(point);
+      updateHover(point.absoluteX);
+    },
+    drop: () => {
+      const current = dragRef.current;
+      const stage = hoverRef.current === null ? undefined : columns[hoverRef.current];
+      if (!current || !stage || stage.id === current.deal.stage_id) return;
+      if (isClosingStage(stage)) setPendingMove({ deal: current.deal, stage });
+      else moveDeal(current.deal, stage, null);
+    },
+  };
+  const onDragStart = useCallback((start: DragStart) => dragHandlers.current.start(start), []);
+  const onDragMove = useCallback((point: DragPoint) => dragHandlers.current.move(point), []);
+  const onDrop = useCallback(() => dragHandlers.current.drop(), []);
+
+  const onDragEnd = useCallback(() => {
+    if (!dragRef.current) return;
+    dragRef.current = null;
+    hoverRef.current = null;
+    pointer.current = null;
+    setDrag(null);
+    setHoverIndex(null);
+  }, []);
+
+  // While a card is held near a side of the board, the board turns to the next column.
+  useEffect(() => {
+    if (!drag) return undefined;
+    const timer = setInterval(() => {
+      const point = pointer.current;
+      if (!point || Date.now() - lastEdgeStep.current < EDGE_STEP_MS) return;
+      const { x, width: boxWidth } = boardBox.current;
+      const step =
+        point.absoluteX < x + EDGE_ZONE ? -1 : point.absoluteX > x + boxWidth - EDGE_ZONE ? 1 : 0;
+      const current = Math.round(scrollX.current / columnStep);
+      const next = current + step;
+      if (step === 0 || next < 0 || next >= columns.length) return;
+      lastEdgeStep.current = Date.now();
+      scrollX.current = next * columnStep;
+      goToColumn(next);
+      updateHover(point.absoluteX);
+    }, EDGE_TICK_MS);
+    return () => clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [drag, columns, columnStep]);
+
+  const liftedStyle = useAnimatedStyle(() => ({
+    transform: [
+      { translateX: liftedX.value },
+      { translateY: liftedY.value },
+      { rotate: LIFTED_TILT },
+      { scale: LIFTED_SCALE },
+    ],
+  }));
+
+  const renderColumn = ({ item: stage, index }: { item: Stage; index: number }) => {
     const stageDeals = dealsByStage.get(stage.id) ?? [];
+    const isDropTarget = !!drag && hoverIndex === index && stage.id !== drag.deal.stage_id;
     const total = stageDeals.reduce((sum, deal) => sum + deal.value, 0);
     return (
       <View
@@ -438,9 +599,9 @@ export const PipelineScreen = () => {
           width: columnWidth,
           flex: 1,
           borderRadius: 16,
-          borderWidth: 1,
-          borderColor: colors.outline,
-          backgroundColor: colors.surfaceLow,
+          borderWidth: isDropTarget ? 2 : 1,
+          borderColor: isDropTarget ? colors.primary : colors.outline,
+          backgroundColor: isDropTarget ? colors.primaryContainer : colors.surfaceLow,
           overflow: 'hidden',
         }}>
         <View
@@ -487,7 +648,8 @@ export const PipelineScreen = () => {
             </Text>
           </View>
         </View>
-        <ScrollView
+        <GestureScrollView
+          scrollEnabled={!drag}
           contentContainerStyle={{ padding: 12, gap: 12 }}
           refreshControl={
             <RefreshControl
@@ -512,17 +674,27 @@ export const PipelineScreen = () => {
             </Text>
           ) : (
             stageDeals.map(deal => (
-              <Animated.View key={deal.id} entering={FadeIn.duration(200)}>
-                <DealCard
+              <Animated.View
+                key={deal.id}
+                entering={FadeIn.duration(200)}
+                style={{ opacity: drag?.deal.id === deal.id ? DRAGGED_OPACITY : 1 }}>
+                <DraggableDeal
                   deal={deal}
-                  showValue={showValue}
-                  onPress={() => openDeal(deal)}
-                  onOpenChat={openChat}
-                />
+                  onDragStart={onDragStart}
+                  onDragMove={onDragMove}
+                  onDrop={onDrop}
+                  onDragEnd={onDragEnd}>
+                  <DealCard
+                    deal={deal}
+                    showValue={showValue}
+                    onPress={() => openDeal(deal)}
+                    onOpenChat={openChat}
+                  />
+                </DraggableDeal>
               </Animated.View>
             ))
           )}
-        </ScrollView>
+        </GestureScrollView>
       </View>
     );
   };
@@ -696,25 +868,57 @@ export const PipelineScreen = () => {
       ) : null}
 
       {ready ? (
-        <FlatList
-          ref={boardRef}
-          horizontal
-          data={columns}
-          keyExtractor={stage => String(stage.id)}
-          renderItem={renderColumn}
-          showsHorizontalScrollIndicator={false}
-          snapToInterval={columnStep}
-          decelerationRate="fast"
-          onScroll={onBoardScroll}
-          scrollEventThrottle={16}
-          contentContainerStyle={{
-            gap: COLUMN_GAP,
-            paddingHorizontal: SIDE_PADDING,
-            paddingBottom: tabBarHeight + 12,
-          }}
-          style={{ flex: 1 }}
-        />
+        <View ref={boardBoxRef} collapsable={false} style={{ flex: 1 }}>
+          <FlatList
+            ref={boardRef}
+            horizontal
+            scrollEnabled={!drag}
+            extraData={[drag, hoverIndex, dealsByStage, isRefreshing]}
+            data={columns}
+            keyExtractor={stage => String(stage.id)}
+            renderItem={renderColumn}
+            showsHorizontalScrollIndicator={false}
+            snapToInterval={columnStep}
+            decelerationRate="fast"
+            onScroll={onBoardScroll}
+            scrollEventThrottle={16}
+            contentContainerStyle={{
+              gap: COLUMN_GAP,
+              paddingHorizontal: SIDE_PADDING,
+              paddingBottom: tabBarHeight + 12,
+            }}
+            style={{ flex: 1 }}
+          />
+        </View>
       ) : null}
+
+      <View ref={layerRef} collapsable={false} pointerEvents="none" style={StyleSheet.absoluteFill}>
+        {drag ? (
+          <Animated.View
+            style={[
+              {
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                width: drag.width,
+                borderRadius: 16,
+                shadowColor: '#000000',
+                shadowOpacity: 0.2,
+                shadowRadius: 12,
+                shadowOffset: { width: 0, height: 8 },
+                elevation: 8,
+              },
+              liftedStyle,
+            ]}>
+            <DealCard
+              deal={drag.deal}
+              showValue={showValue}
+              onPress={() => {}}
+              onOpenChat={() => {}}
+            />
+          </Animated.View>
+        ) : null}
+      </View>
 
       <FiltersSheet
         visible={showFilters}
@@ -725,6 +929,14 @@ export const PipelineScreen = () => {
         onApply={next => {
           setFilters(next);
           setShowFilters(false);
+        }}
+      />
+      <MoveReasonSheet
+        stage={pendingMove?.stage ?? null}
+        onClose={() => setPendingMove(null)}
+        onConfirm={reason => {
+          if (pendingMove) moveDeal(pendingMove.deal, pendingMove.stage, reason);
+          setPendingMove(null);
         }}
       />
       <PipelinePicker
