@@ -9,6 +9,7 @@ import i18n from '@/i18n';
 // opportunity, filters and new conversation): header, form fields, search pill and buttons.
 
 const ICON_SIZE = 40;
+const GLYPH_SIZE = 24;
 
 export const SheetHeader = ({
   icon,
@@ -52,7 +53,7 @@ export const SheetHeader = ({
         }}>
         <BrandIcon
           name={icon}
-          size={ICON_SIZE}
+          size={twoTone ? ICON_SIZE : GLYPH_SIZE}
           color={colors.primary}
           background={colors.primaryContainer}
         />
@@ -78,7 +79,7 @@ export const SheetHeader = ({
       {closeDisabled ? null : (
         <BrandIconButton
           icon="close"
-          size={ICON_SIZE}
+          size={GLYPH_SIZE}
           label={i18n.t('CONVERSATION.COMPOSE.CLOSE')}
           onPress={onClose}
         />

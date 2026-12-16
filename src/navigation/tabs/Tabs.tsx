@@ -20,7 +20,7 @@ import { useSideTabBarLayout } from '@/utils';
 import { SideToolbarProvider } from '@/context';
 import { CONVERSATION_PERMISSIONS } from 'constants/permissions';
 
-import { ConversationStack, SettingsStack, ProfileStack, HomeStack, PipelineStack } from '../stack';
+import { ConversationStack, SettingsStack, HomeStack, PipelineStack } from '../stack';
 
 import { selectInstallationUrl } from '@/store/settings/settingsSelectors';
 import { settingsActions } from '@/store/settings/settingsActions';
@@ -181,7 +181,6 @@ export const Tabs = () => {
           <Tab.Screen name="Pipeline" component={PipelineStack} options={{ headerShown: false }} />
         )}
         <Tab.Screen name="Settings" options={{ headerShown: false }} component={SettingsStack} />
-        <Tab.Screen name="Profile" options={{ headerShown: false }} component={ProfileStack} />
       </Tab.Navigator>
       <AppUpdateRequired />
     </SideToolbarProvider>

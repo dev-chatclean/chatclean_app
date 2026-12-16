@@ -1,7 +1,6 @@
 import React, { useCallback, useState } from 'react';
-import { Alert, Pressable, ScrollView, StatusBar, Text, View } from 'react-native';
+import { Alert, Pressable, Text, View } from 'react-native';
 import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { StackActions, useNavigation } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Image } from 'expo-image';
@@ -10,20 +9,18 @@ import i18n from '@/i18n';
 import { useAppDispatch, useAppSelector } from '@/hooks';
 import { useRefsContext } from '@/context';
 import { BottomSheetHeader, AvailabilityStatusList, SwitchAccount } from '@/components-next';
-import { BrandIcon, type BrandIconName } from '@/components-next/brand';
+import { BrandIcon } from '@/components-next/brand';
 import { Sheet } from '@/components-next/common/sheet/Sheet';
 import { PhoneOutlineIcon } from '@/svg-icons';
 import { brandType, useBrandColors, type BrandColors } from '@/theme/brand';
-import { useTailwind } from '@/theme/useTailwind';
 import type { Account, AvailabilityStatus } from '@/types';
-import { useHaptic, useTabBarHeight } from '@/utils';
+import { useHaptic } from '@/utils';
 import { switchAccount } from '@/utils/accountUtils';
 import { showToast } from '@/utils/toastUtils';
 import AnalyticsHelper from '@/utils/analyticsUtils';
 import { PROFILE_EVENTS } from '@/constants/analyticsEvents';
 import { RecentSearches } from '@/screens/search/utils/recentSearches';
-import { SettingsHeader } from '@/screens/settings/SettingsHeader';
-import { BrandSwitch } from '@/screens/settings/components/BrandSwitch';
+import { SettingsRow, SettingsSection } from '@/screens/settings/components/SettingsGroup';
 import { WorkPausedNote } from '@/screens/settings/components/WorkPausedNote';
 import { useWorkPreferences } from '@/screens/settings/hooks/useWorkPreferences';
 import {
@@ -43,7 +40,6 @@ import { isVoiceCallEnabled } from '@/utils/inboxUtils';
 
 const AVATAR_SIZE = 64;
 const STATUS_DOT = 14;
-const ROW_ICON = 22;
 
 const statusColor = (status: AvailabilityStatus, colors: BrandColors) => {
   if (status === 'online') return colors.primary;
@@ -102,80 +98,13 @@ const ProfileAvatar = ({ name, url, status }: ProfileAvatarProps) => {
   );
 };
 
-type ProfileRowProps = {
-  icon: BrandIconName | React.ReactElement;
-  title: string;
-  subtitle?: string;
-  subtitleColor?: string;
-  onPress?: () => void;
-  inactive?: boolean;
-  toggle?: { value: boolean; locked?: boolean };
-};
-
-// Plain list row of the Figma profile: 22pt icon, title, subtitle and a chevron or switch.
-const ProfileRow = ({
-  icon,
-  title,
-  subtitle,
-  subtitleColor,
-  onPress,
-  inactive,
-  toggle,
-}: ProfileRowProps) => {
+// ChatClean (CCV2-125): the profile now lives at the top of the Settings tab. This hook gives
+// that screen the profile card, the availability and account rows, the sign out button and
+// the sheets they open.
+export const useProfileSection = () => {
   const colors = useBrandColors();
-  const isDisabled = !onPress || inactive || toggle?.locked;
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={isDisabled}
-      accessibilityRole={toggle ? undefined : 'button'}
-      accessibilityState={{ disabled: isDisabled }}
-      style={({ pressed }) => ({
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 16,
-        paddingVertical: 14,
-        paddingHorizontal: 16,
-        opacity: inactive ? 0.4 : 1,
-        backgroundColor: pressed ? colors.pressed : 'transparent',
-      })}>
-      {typeof icon === 'string' ? (
-        <BrandIcon name={icon} size={ROW_ICON} color={colors.onSurfaceVariant} />
-      ) : (
-        <View style={{ width: ROW_ICON, height: ROW_ICON }}>{icon}</View>
-      )}
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <Text numberOfLines={1} style={[brandType.body16, { color: colors.onSurface }]}>
-          {title}
-        </Text>
-        {subtitle ? (
-          <Text
-            numberOfLines={1}
-            style={[brandType.body12, { color: subtitleColor ?? colors.onSurfaceVariant }]}>
-            {subtitle}
-          </Text>
-        ) : null}
-      </View>
-      {toggle ? (
-        <BrandSwitch
-          value={toggle.value}
-          disabled={inactive || toggle.locked}
-          onValueChange={() => onPress?.()}
-          accessibilityLabel={title}
-        />
-      ) : onPress ? (
-        <BrandIcon name="chevronRight" size={20} color={colors.onSurfaceVariant} />
-      ) : null}
-    </Pressable>
-  );
-};
-
-const ProfileScreen = () => {
-  const colors = useBrandColors();
-  const tailwind = useTailwind();
   const dispatch = useAppDispatch();
   const navigation = useNavigation();
-  const tabBarHeight = useTabBarHeight();
   const hapticSelection = useHaptic();
   const reduceMotion = useReducedMotion();
   const { userAvailabilityStatusSheetRef, switchAccountSheetRef } = useRefsContext();
@@ -252,126 +181,101 @@ const ProfileScreen = () => {
 
   const entering = (delay: number) =>
     reduceMotion ? undefined : FadeInDown.duration(320).delay(delay);
-  const divider = { borderTopWidth: 1, borderTopColor: colors.outlineSoft };
 
-  return (
-    <SafeAreaView
-      edges={['top', 'left', 'right']}
-      style={{ flex: 1, backgroundColor: colors.background }}>
-      <StatusBar
-        translucent
-        backgroundColor="transparent"
-        barStyle={tailwind.isDark ? 'light-content' : 'dark-content'}
-      />
-      <SettingsHeader title={i18n.t('CHATCLEAN.PROFILE.TITLE')} />
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: tabBarHeight + 24 }}>
-        <Animated.View
-          entering={entering(0)}
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 16,
-            paddingVertical: 20,
-            paddingHorizontal: 16,
-            borderBottomWidth: 1,
-            borderBottomColor: colors.outline,
-          }}>
-          <ProfileAvatar name={name} url={avatarUrl} status={availabilityStatus} />
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <Text
-              numberOfLines={1}
-              accessibilityRole="header"
-              style={[brandType.label18, { color: colors.onSurface }]}>
-              {name}
-            </Text>
-            <Text numberOfLines={1} style={[brandType.body14, { color: colors.onSurfaceVariant }]}>
-              {email}
-            </Text>
-          </View>
-        </Animated.View>
+  const card = (
+    <Animated.View
+      entering={entering(0)}
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 16,
+        padding: 16,
+        borderRadius: 16,
+        backgroundColor: colors.surfaceLow,
+      }}>
+      <ProfileAvatar name={name} url={avatarUrl} status={availabilityStatus} />
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text
+          numberOfLines={1}
+          accessibilityRole="header"
+          style={[brandType.label18, { color: colors.onSurface }]}>
+          {name}
+        </Text>
+        <Text numberOfLines={1} style={[brandType.body14, { color: colors.onSurfaceVariant }]}>
+          {email}
+        </Text>
+      </View>
+    </Animated.View>
+  );
 
-        <Animated.View entering={entering(60)} style={{ paddingTop: 16, paddingBottom: 32 }}>
-          <Text
-            accessibilityRole="header"
-            style={[
-              brandType.label12,
-              { color: colors.onSurfaceVariant, paddingHorizontal: 16, paddingBottom: 4 },
-            ]}>
-            {i18n.t('CHATCLEAN.PROFILE.SECTION')}
-          </Text>
-          <ProfileRow
-            icon="status"
-            title={i18n.t('CHATCLEAN.PROFILE.STATUS')}
-            subtitle={i18n.t(`AVAILABILITY.${availabilityStatus.toUpperCase()}`)}
-            subtitleColor={
-              availabilityStatus === 'offline' ? undefined : statusColor(availabilityStatus, colors)
-            }
-            onPress={openAvailability}
+  const section = (
+    <Animated.View entering={entering(60)} style={{ gap: 8 }}>
+      <SettingsSection title={i18n.t('CHATCLEAN.PROFILE.SECTION')}>
+        <SettingsRow
+          icon="status"
+          title={i18n.t('CHATCLEAN.PROFILE.STATUS')}
+          subtitle={i18n.t(`AVAILABILITY.${availabilityStatus.toUpperCase()}`)}
+          accentSubtitle={availabilityStatus === 'online'}
+          onPress={openAvailability}
+        />
+        {showWorkPreferences ? (
+          <SettingsRow
+            icon="chat"
+            title={i18n.t('SETTINGS.RECEIVE_CONVERSATIONS')}
+            inactive={!isOnline}
+            toggle={{
+              value: workPreferences.accepts_conversations,
+              locked: isWorkPreferenceLocked('accepts_conversations'),
+            }}
+            onPress={() => toggleWorkPreference('accepts_conversations')}
           />
-          {showWorkPreferences ? (
-            <>
-              <View style={divider}>
-                <ProfileRow
-                  icon="chat"
-                  title={i18n.t('SETTINGS.RECEIVE_CONVERSATIONS')}
-                  inactive={!isOnline}
-                  toggle={{
-                    value: workPreferences.accepts_conversations,
-                    locked: isWorkPreferenceLocked('accepts_conversations'),
-                  }}
-                  onPress={() => toggleWorkPreference('accepts_conversations')}
-                />
-              </View>
-              <View style={divider}>
-                <ProfileRow
-                  icon={<PhoneOutlineIcon stroke={colors.onSurfaceVariant} />}
-                  title={i18n.t('SETTINGS.RECEIVE_VOICE_CALLS')}
-                  inactive={!isOnline}
-                  toggle={{
-                    value: workPreferences.accepts_calls,
-                    locked: isWorkPreferenceLocked('accepts_calls'),
-                  }}
-                  onPress={() => toggleWorkPreference('accepts_calls')}
-                />
-              </View>
-              {!isOnline ? <WorkPausedNote /> : null}
-            </>
-          ) : null}
-          <View style={divider}>
-            <ProfileRow
-              icon="switchAccount"
-              title={i18n.t('CHATCLEAN.PROFILE.SWITCH_ACCOUNT')}
-              subtitle={activeAccountName}
-              onPress={
-                enableAccountSwitch ? () => switchAccountSheetRef.current?.present() : undefined
-              }
-            />
-          </View>
-        </Animated.View>
+        ) : null}
+        {showWorkPreferences ? (
+          <SettingsRow
+            icon={<PhoneOutlineIcon stroke={colors.primary} />}
+            title={i18n.t('SETTINGS.RECEIVE_VOICE_CALLS')}
+            inactive={!isOnline}
+            toggle={{
+              value: workPreferences.accepts_calls,
+              locked: isWorkPreferenceLocked('accepts_calls'),
+            }}
+            onPress={() => toggleWorkPreference('accepts_calls')}
+          />
+        ) : null}
+        <SettingsRow
+          icon="switchAccount"
+          title={i18n.t('CHATCLEAN.PROFILE.SWITCH_ACCOUNT')}
+          subtitle={activeAccountName}
+          onPress={enableAccountSwitch ? () => switchAccountSheetRef.current?.present() : undefined}
+        />
+      </SettingsSection>
+      {showWorkPreferences && !isOnline ? <WorkPausedNote /> : null}
+    </Animated.View>
+  );
 
-        <Animated.View entering={entering(120)} style={{ paddingHorizontal: 16 }}>
-          <Pressable
-            accessibilityRole="button"
-            onPress={confirmSignOut}
-            style={({ pressed }) => ({
-              height: 42,
-              borderRadius: 999,
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 8,
-              backgroundColor: colors.errorContainer,
-              opacity: pressed ? 0.8 : 1,
-            })}>
-            <BrandIcon name="logout" size={18} color={colors.onErrorContainer} />
-            <Text style={[brandType.label14, { color: colors.onErrorContainer }]}>
-              {i18n.t('CHATCLEAN.PROFILE.LOGOUT')}
-            </Text>
-          </Pressable>
-        </Animated.View>
-      </ScrollView>
+  const signOutButton = (
+    <Pressable
+      accessibilityRole="button"
+      onPress={confirmSignOut}
+      style={({ pressed }) => ({
+        height: 42,
+        borderRadius: 999,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 8,
+        backgroundColor: colors.errorContainer,
+        opacity: pressed ? 0.8 : 1,
+      })}>
+      <BrandIcon name="logout" size={18} color={colors.onErrorContainer} />
+      <Text style={[brandType.label14, { color: colors.onErrorContainer }]}>
+        {i18n.t('CHATCLEAN.PROFILE.LOGOUT')}
+      </Text>
+    </Pressable>
+  );
+
+  const sheets = (
+    <>
       <Sheet ref={userAvailabilityStatusSheetRef} height={190}>
         <BottomSheetHeader headerText={i18n.t('SETTINGS.SET_AVAILABILITY')} />
         <AvailabilityStatusList
@@ -387,8 +291,8 @@ const ProfileScreen = () => {
           accounts={accounts}
         />
       </Sheet>
-    </SafeAreaView>
+    </>
   );
-};
 
-export default ProfileScreen;
+  return { card, section, signOutButton, sheets };
+};

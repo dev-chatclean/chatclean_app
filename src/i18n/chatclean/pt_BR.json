@@ -471,6 +471,15 @@
       "NO_CONTACTS": "Nenhum contato com esse nome ou telefone.",
       "TEMPLATE_READY": "Tudo pronto: toque no modelo para enviá-lo como primeira mensagem."
     },
+    "CONTACTS": {
+      "TITLE": "Contatos",
+      "BACK": "Voltar",
+      "COUNT": {
+        "one": "%{count} contato",
+        "other": "%{count} contatos"
+      },
+      "EMPTY": "Nenhum contato cadastrado ainda."
+    },
     "PIPELINE": {
       "TAB": "Pipeline",
       "TITLE": "Pipeline",
@@ -696,7 +705,6 @@
       "EMPTY_MENTIONS": "Nenhuma menção por enquanto."
     },
     "PROFILE": {
-      "TITLE": "Perfil",
       "SECTION": "Disponibilidade e conta",
       "STATUS": "Status",
       "SWITCH_ACCOUNT": "Alterar conta",
@@ -709,8 +717,7 @@
       "HOME": "Início",
       "CONVERSATIONS": "Conversas",
       "PIPELINE": "Pipeline",
-      "SETTINGS": "Configurações",
-      "PROFILE": "Perfil"
+      "SETTINGS": "Configurações"
     }
   },
   "FOOTER": {

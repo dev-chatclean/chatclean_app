@@ -35,7 +35,7 @@ export const InboxHeader = ({ markAllAsRead, filter, onChangeFilter }: InboxHead
     <View>
       <BrandIconButton
         icon="sort"
-        size={40}
+        size={24}
         label={i18n.t('CONVERSATION.FILTERS.SORT_BY.TITLE')}
         onPress={IOS_DESIGN ? undefined : () => inboxFiltersSheetRef.current?.present()}
       />
@@ -88,7 +88,7 @@ export const InboxHeader = ({ markAllAsRead, filter, onChangeFilter }: InboxHead
         </Text>
         <BrandIconButton
           icon="markAllRead"
-          size={40}
+          size={24}
           label={i18n.t('NOTIFICATION.MARK_ALL')}
           onPress={markAllAsRead}
         />

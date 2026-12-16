@@ -23,6 +23,7 @@ import NewConversationScreen from '@/screens/new-conversation/NewConversationScr
 import DealDetailScreen, { type DealDetailParams } from '@/screens/pipeline/DealDetailScreen';
 import DealFormScreen, { type DealFormParams } from '@/screens/pipeline/DealFormScreen';
 import TasksScreen from '@/screens/tasks/TasksScreen';
+import { ContactsScreen } from '@/screens/contacts/ContactsScreen';
 import TaskFormScreen, { type TaskFormParams } from '@/screens/tasks/TaskFormScreen';
 import InternalChatListScreen from '@/screens/internal-chat/InternalChatListScreen';
 import InternalChatRoomScreen, {
@@ -48,7 +49,6 @@ export type TabParamList = {
   Conversations: undefined;
   Pipeline: undefined;
   Settings: undefined;
-  Profile: undefined;
   Login: undefined;
   ConfigInstallationURL: undefined;
   ForgotPassword: undefined;
@@ -84,6 +84,7 @@ export type TabBarExcludedScreenParamList = {
   DealDetail: DealDetailParams;
   DealForm: DealFormParams;
   Tasks: undefined;
+  Contacts: undefined;
   TaskForm: TaskFormParams;
   InternalChats: undefined;
   InternalChatRoom: InternalChatRoomParams;
@@ -177,6 +178,11 @@ export const AppTabs = () => {
             options={{ animation: 'slide_from_right' }}
             name="Tasks"
             component={TasksScreen}
+          />
+          <Stack.Screen
+            options={{ animation: 'slide_from_right' }}
+            name="Contacts"
+            component={ContactsScreen}
           />
           <Stack.Screen
             options={{ presentation: 'modal' }}

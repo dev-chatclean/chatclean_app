@@ -33,8 +33,6 @@ import {
 } from '@/utils';
 
 import { TabParamList } from './AppTabs';
-import { BrandIcon } from '@/components-next/brand';
-import { useBrandColors } from '@/theme/brand';
 import { useAppSelector } from '@/hooks';
 import { CapsuleFill } from './CapsuleFill';
 import { SideToolbarSlot } from './SideToolbarSlot';
@@ -46,18 +44,6 @@ type TabBarIconsProps = {
   focused: boolean;
   route: RouteProp<TabParamList, keyof TabParamList>;
   compact?: boolean | number;
-};
-
-// ChatClean (CCV2-117): the Profile tab of the Figma layout, drawn with its own icon.
-const ProfileTabIcon = ({ focused, compact }: { focused: boolean; compact?: boolean | number }) => {
-  const colors = useBrandColors();
-  return (
-    <BrandIcon
-      name="person"
-      size={compact ? 22 : 26}
-      color={focused ? colors.primary : colors.onSurfaceVariant}
-    />
-  );
 };
 
 const TabBarIcons = ({ focused, route, compact }: TabBarIconsProps) => {
@@ -76,8 +62,6 @@ const TabBarIcons = ({ focused, route, compact }: TabBarIconsProps) => {
       ) : (
         <ConversationIconOutline compact={compact} />
       );
-    case 'Profile':
-      return <ProfileTabIcon focused={focused} compact={compact} />;
     case 'Settings':
       return focused ? (
         <SettingsIconFilled compact={compact} />

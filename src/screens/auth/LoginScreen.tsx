@@ -358,7 +358,7 @@ const LoginScreen = () => {
                       {showPassword ? (
                         <EyeOpenIcon color={colors.onSurfaceVariant} />
                       ) : (
-                        <BrandIcon name="login" size={36} color={colors.onSurfaceVariant} />
+                        <BrandIcon name="login" size={24} color={colors.onSurfaceVariant} />
                       )}
                     </Pressable>
                   }

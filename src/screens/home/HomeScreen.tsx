@@ -208,7 +208,7 @@ export const HomeScreen = () => {
         contactCount === null
           ? i18n.t('CHATCLEAN.HOME.CONTACTS')
           : `${i18n.t('CHATCLEAN.HOME.CONTACTS')} ${contactCount}`,
-      onPress: () => push('NewConversation'),
+      onPress: () => push('Contacts'),
     },
     {
       icon: 'internalChat',
@@ -283,7 +283,7 @@ export const HomeScreen = () => {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={i18n.t('CHATCLEAN.HOME.PROFILE', { name })}
-              onPress={() => navigation.navigate('Profile')}
+              onPress={() => navigation.navigate('Settings')}
               style={{
                 width: 40,
                 height: 40,
