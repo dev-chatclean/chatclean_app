@@ -160,6 +160,7 @@ export const HomeScreen = () => {
     navigation.dispatch(StackActions.push('DealDetail', { dealId: deal.id }));
 
   const name = user?.available_name || user?.name || '';
+  const avatarUrl = user?.avatar_url || user?.thumbnail;
   const firstName = name.split(' ')[0];
   const statusColor =
     user?.availability_status === 'busy'
@@ -292,9 +293,10 @@ export const HomeScreen = () => {
                 justifyContent: 'center',
                 backgroundColor: colors.primaryContainer,
               }}>
-              {user?.thumbnail ? (
+              {/* Same picture as Configurações: the account avatar (thumbnail comes empty). */}
+              {avatarUrl ? (
                 <Image
-                  source={{ uri: user.thumbnail }}
+                  source={{ uri: avatarUrl }}
                   style={{ width: 40, height: 40, borderRadius: 20 }}
                 />
               ) : (
