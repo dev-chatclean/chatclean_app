@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -7,22 +7,26 @@ import {
   RefreshControl,
   ScrollView,
   Text,
-  TextInput,
   View,
   useWindowDimensions,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
 } from 'react-native';
+import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StackActions, useFocusEffect, useNavigation } from '@react-navigation/native';
 
-import { Icon } from '@/components-next';
-import { BRAND_TAB_BAR_HEIGHT } from '@/constants';
-import { AddIcon, FilterIcon } from '@/svg-icons';
-import { useTailwind } from '@/theme/useTailwind';
+import { BrandChip, BrandIcon, BrandIconButton, PressableScale } from '@/components-next/brand';
+import { useAppDispatch } from '@/hooks';
+import { conversationActions } from '@/store/conversation/conversationActions';
+import { brandType, useBrandColors } from '@/theme/brand';
+import { useTabBarHeight } from '@/utils';
 import i18n from '@/i18n';
 
 import { Chip, SectionLabel } from './components/Chip';
 import { DateField } from './components/DateField';
 import { DealCard } from './components/DealCard';
+import { PillButton, SearchPill, SheetFooter, SheetHeader } from './components/SheetParts';
 import { fetchDeals, fetchPipelines } from './pipelineService';
 import type {
   BoardFilters,
@@ -32,7 +36,6 @@ import type {
   Stage,
 } from './pipelineTypes';
 import {
-  BRAND_GREEN,
   DEFAULT_FILTERS,
   DEFAULT_STAGE_COLOR,
   applyBoardFilters,
@@ -42,9 +45,14 @@ import {
 
 // ChatClean (CCV2-120): the CRM board on the phone — one column per stage, swiped sideways,
 // with the same search and filters as the web board.
+// ChatClean (CCV2-117): Figma layout — the stage chips follow the board (swiping changes the
+// chip, tapping a chip scrolls to its column) and the pipeline is picked from the title tag.
 
-const COLUMN_RATIO = 0.84;
+// Figma column: 293.5pt of a 390pt screen.
+const COLUMN_RATIO = 0.753;
+const MAX_COLUMN_WIDTH = 360;
 const COLUMN_GAP = 12;
+const SIDE_PADDING = 16;
 const STATUSES = ['all', 'open', 'won', 'lost'] as const;
 const DATE_FIELDS: DateFieldName[] = ['created_at', 'closed_at', 'expected_close_date'];
 
@@ -65,7 +73,7 @@ const FiltersSheet = ({
   onClose: () => void;
   onApply: (filters: BoardFilters) => void;
 }) => {
-  const tailwind = useTailwind();
+  const colors = useBrandColors();
   const insets = useSafeAreaInsets();
   const [draft, setDraft] = useState(filters);
   const set = (changes: Partial<BoardFilters>) => setDraft(current => ({ ...current, ...changes }));
@@ -77,21 +85,19 @@ const FiltersSheet = ({
       presentationStyle="pageSheet"
       onShow={() => setDraft(filters)}
       onRequestClose={onClose}>
-      <View style={tailwind.style('flex-1 bg-gray-50')}>
-        <View style={tailwind.style('h-14 flex-row items-center px-4')}>
-          <Text style={tailwind.style('flex-1 text-lg font-inter-medium-24 text-gray-950')}>
-            {i18n.t('CHATCLEAN.PIPELINE.FILTERS')}
-          </Text>
-          <Pressable onPress={onClose} hitSlop={8}>
-            <Text style={tailwind.style('text-[15px] text-gray-700')}>
-              {i18n.t('CHATCLEAN.NEW_CONVERSATION.CANCEL')}
-            </Text>
-          </Pressable>
+      <View style={{ flex: 1, backgroundColor: colors.background }}>
+        <View style={{ paddingHorizontal: 20, paddingTop: 20 }}>
+          <SheetHeader
+            icon="filter"
+            twoTone={false}
+            title={i18n.t('CHATCLEAN.PIPELINE.FILTERS')}
+            onClose={onClose}
+          />
         </View>
-        <ScrollView contentContainerStyle={tailwind.style('px-4 pb-6 gap-6')}>
-          <View style={tailwind.style('gap-2.5')}>
+        <ScrollView contentContainerStyle={{ padding: 20, gap: 20 }}>
+          <View style={{ gap: 8 }}>
             <SectionLabel text={i18n.t('CHATCLEAN.PIPELINE.STATUS')} />
-            <View style={tailwind.style('flex-row flex-wrap gap-2')}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               {STATUSES.map(status => (
                 <Chip
                   key={status}
@@ -103,10 +109,11 @@ const FiltersSheet = ({
             </View>
           </View>
 
-          <View style={tailwind.style('gap-2.5')}>
+          <View style={{ gap: 8 }}>
             <SectionLabel text={i18n.t('CHATCLEAN.PIPELINE.ASSIGNEE')} />
-            <View style={tailwind.style('flex-row flex-wrap gap-2')}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               <Chip
+                tone="tonal"
                 label={i18n.t('CHATCLEAN.PIPELINE.ANYONE')}
                 selected={!draft.assigneeId}
                 onPress={() => set({ assigneeId: 0 })}
@@ -114,6 +121,7 @@ const FiltersSheet = ({
               {assignees.map(assignee => (
                 <Chip
                   key={assignee.id}
+                  tone="tonal"
                   label={assignee.name}
                   selected={draft.assigneeId === assignee.id}
                   onPress={() => set({ assigneeId: assignee.id })}
@@ -122,9 +130,9 @@ const FiltersSheet = ({
             </View>
           </View>
 
-          <View style={tailwind.style('gap-2.5')}>
+          <View style={{ gap: 8 }}>
             <SectionLabel text={i18n.t('CHATCLEAN.PIPELINE.STAGE')} />
-            <View style={tailwind.style('flex-row flex-wrap gap-2')}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               <Chip
                 label={i18n.t('CHATCLEAN.PIPELINE.ALL_STAGES')}
                 selected={!draft.stageId}
@@ -142,9 +150,9 @@ const FiltersSheet = ({
             </View>
           </View>
 
-          <View style={tailwind.style('gap-2.5')}>
+          <View style={{ gap: 8 }}>
             <SectionLabel text={i18n.t('CHATCLEAN.PIPELINE.PERIOD')} />
-            <View style={tailwind.style('flex-row flex-wrap gap-2')}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               {DATE_FIELDS.map(field => (
                 <Chip
                   key={field}
@@ -154,7 +162,7 @@ const FiltersSheet = ({
                 />
               ))}
             </View>
-            <View style={tailwind.style('flex-row gap-2')}>
+            <View style={{ flexDirection: 'row', gap: 12 }}>
               <DateField
                 label={i18n.t('CHATCLEAN.PIPELINE.FROM')}
                 value={draft.from}
@@ -168,30 +176,112 @@ const FiltersSheet = ({
             </View>
           </View>
         </ScrollView>
-        <View
-          style={tailwind.style(
-            'flex-row gap-3 px-4 pt-3 border-t border-t-blackA-A3 bg-white',
-            `pb-[${Math.max(insets.bottom, 12)}px]`,
-          )}>
-          <Pressable
+        <SheetFooter bottom={insets.bottom}>
+          <PillButton
+            tone="outline"
+            label={i18n.t('CHATCLEAN.FILTERS.CLEAR')}
             onPress={() => setDraft({ ...DEFAULT_FILTERS, search: draft.search })}
-            style={tailwind.style(
-              'flex-1 h-12 rounded-2xl items-center justify-center border border-gray-300 bg-white',
-            )}>
-            <Text style={tailwind.style('text-[15px] font-inter-580-24 text-gray-950')}>
-              {i18n.t('CHATCLEAN.FILTERS.CLEAR')}
-            </Text>
-          </Pressable>
-          <Pressable
-            onPress={() => onApply(draft)}
-            style={[
-              tailwind.style('flex-1 h-12 rounded-2xl items-center justify-center'),
-              { backgroundColor: BRAND_GREEN },
-            ]}>
-            <Text style={tailwind.style('text-[15px] font-inter-580-24 text-white')}>
-              {i18n.t('CHATCLEAN.FILTERS.APPLY')}
-            </Text>
-          </Pressable>
+          />
+          <PillButton label={i18n.t('CHATCLEAN.FILTERS.APPLY')} onPress={() => onApply(draft)} />
+        </SheetFooter>
+      </View>
+    </Modal>
+  );
+};
+
+// The pipeline tag next to the title opens this list when the account has more than one.
+const PipelinePicker = ({
+  visible,
+  pipelines,
+  selectedId,
+  onClose,
+  onSelect,
+}: {
+  visible: boolean;
+  pipelines: Pipeline[];
+  selectedId: number;
+  onClose: () => void;
+  onSelect: (id: number) => void;
+}) => {
+  const colors = useBrandColors();
+  const insets = useSafeAreaInsets();
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <View style={{ flex: 1, justifyContent: 'flex-end' }}>
+        <Pressable
+          onPress={onClose}
+          accessibilityRole="button"
+          accessibilityLabel={i18n.t('CONVERSATION.COMPOSE.CLOSE')}
+          style={{
+            position: 'absolute',
+            top: 0,
+            right: 0,
+            bottom: 0,
+            left: 0,
+            backgroundColor: colors.scrim,
+          }}
+        />
+        <View
+          style={{
+            marginHorizontal: 16,
+            marginBottom: Math.max(insets.bottom, 16),
+            padding: 20,
+            gap: 8,
+            borderRadius: 24,
+            borderWidth: 1,
+            borderColor: colors.outlineStrong,
+            backgroundColor: colors.background,
+          }}>
+          <SheetHeader
+            icon="pipeline"
+            twoTone={false}
+            title={i18n.t('CHATCLEAN.PIPELINE.PICK_PIPELINE')}
+            onClose={onClose}
+          />
+          {pipelines.map(item => {
+            const selected = item.id === selectedId;
+            return (
+              <Pressable
+                key={item.id}
+                onPress={() => onSelect(item.id)}
+                accessibilityRole="radio"
+                accessibilityState={{ selected }}
+                style={({ pressed }) => ({
+                  minHeight: 48,
+                  borderRadius: 12,
+                  paddingHorizontal: 12,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 12,
+                  backgroundColor: pressed ? colors.pressed : 'transparent',
+                })}>
+                <Text style={[brandType.body16, { flex: 1, color: colors.onSurface }]}>
+                  {item.name}
+                </Text>
+                <View
+                  style={{
+                    width: 20,
+                    height: 20,
+                    borderRadius: 10,
+                    borderWidth: 2,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    borderColor: selected ? colors.primary : colors.onSurfaceVariant,
+                  }}>
+                  {selected ? (
+                    <View
+                      style={{
+                        width: 10,
+                        height: 10,
+                        borderRadius: 5,
+                        backgroundColor: colors.primary,
+                      }}
+                    />
+                  ) : null}
+                </View>
+              </Pressable>
+            );
+          })}
         </View>
       </View>
     </Modal>
@@ -199,11 +289,14 @@ const FiltersSheet = ({
 };
 
 export const PipelineScreen = () => {
-  const tailwind = useTailwind();
+  const colors = useBrandColors();
+  const dispatch = useAppDispatch();
   const navigation = useNavigation();
-  const insets = useSafeAreaInsets();
+  const reduceMotion = useReducedMotion();
+  const tabBarHeight = useTabBarHeight();
   const { width } = useWindowDimensions();
-  const columnWidth = Math.round(width * COLUMN_RATIO);
+  const columnWidth = Math.min(Math.round(width * COLUMN_RATIO), MAX_COLUMN_WIDTH);
+  const columnStep = columnWidth + COLUMN_GAP;
 
   const [loadState, setLoadState] = useState<LoadState>('loading');
   const [pipelines, setPipelines] = useState<Pipeline[]>([]);
@@ -214,6 +307,12 @@ export const PipelineScreen = () => {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [filters, setFilters] = useState<BoardFilters>(DEFAULT_FILTERS);
   const [showFilters, setShowFilters] = useState(false);
+  const [showPicker, setShowPicker] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  const boardRef = useRef<FlatList<Stage>>(null);
+  const chipsRef = useRef<ScrollView>(null);
+  const chipOffsets = useRef<number[]>([]);
 
   const pipeline = pipelines.find(item => item.id === pipelineId);
   const showValue = pipeline?.pipeline_type !== 'management';
@@ -251,6 +350,7 @@ export const PipelineScreen = () => {
   };
 
   const selectPipeline = (id: number) => {
+    setShowPicker(false);
     if (id === pipelineId) return;
     selectedRef.current = id;
     setPipelineId(id);
@@ -264,63 +364,162 @@ export const PipelineScreen = () => {
     () => [...(pipeline?.stages ?? [])].sort((a, b) => a.position - b.position),
     [pipeline],
   );
-  const columns = filters.stageId ? stages.filter(stage => stage.id === filters.stageId) : stages;
+  const columns = useMemo(
+    () => (filters.stageId ? stages.filter(stage => stage.id === filters.stageId) : stages),
+    [stages, filters.stageId],
+  );
+  const dealsByStage = useMemo(() => {
+    const byStage = new Map<number, Deal[]>();
+    visibleDeals.forEach(deal => {
+      byStage.set(deal.stage_id, [...(byStage.get(deal.stage_id) ?? []), deal]);
+    });
+    return byStage;
+  }, [visibleDeals]);
   const assignees = useMemo(() => {
     const byId = new Map(deals.map(deal => [deal.assignee.id, deal.assignee.name]));
     return [...byId].map(([id, name]) => ({ id, name }));
   }, [deals]);
 
+  // Another pipeline or a stage filter starts the board at its first column again; the reload
+  // on focus keeps the same columns and therefore the column the agent was looking at.
+  const columnsKey = columns.map(stage => stage.id).join(',');
+  useEffect(() => {
+    setActiveIndex(0);
+    chipOffsets.current = [];
+    boardRef.current?.scrollToOffset({ offset: 0, animated: false });
+    chipsRef.current?.scrollTo({ x: 0, animated: false });
+  }, [columnsKey]);
+
   const openDeals = visibleDeals.filter(deal => deal.status === 'open');
   const openTotal = openDeals.reduce((sum, deal) => sum + deal.value, 0);
   const activeFilters = countActiveFilters(filters);
-  const bottomSpace = BRAND_TAB_BAR_HEIGHT + insets.bottom + 16;
 
   const openDeal = (deal: Deal) =>
     navigation.dispatch(StackActions.push('DealDetail', { dealId: deal.id }));
   const newDeal = () =>
     navigation.dispatch(StackActions.push('DealForm', { pipelineId: pipeline?.id ?? null }));
+  const openChat = (conversationId: number) => {
+    dispatch(conversationActions.fetchConversation(conversationId));
+    navigation.dispatch(
+      StackActions.push('ChatScreen', { conversationId, isConversationOpenedExternally: false }),
+    );
+  };
+
+  const focusChip = (index: number) => {
+    const x = chipOffsets.current[index];
+    if (x !== undefined) {
+      chipsRef.current?.scrollTo({ x: Math.max(0, x - SIDE_PADDING), animated: !reduceMotion });
+    }
+  };
+
+  const onBoardScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const index = Math.min(
+      Math.max(Math.round(event.nativeEvent.contentOffset.x / columnStep), 0),
+      columns.length - 1,
+    );
+    if (index !== activeIndex) {
+      setActiveIndex(index);
+      focusChip(index);
+    }
+  };
+
+  const goToColumn = (index: number) => {
+    setActiveIndex(index);
+    focusChip(index);
+    boardRef.current?.scrollToOffset({ offset: index * columnStep, animated: !reduceMotion });
+  };
 
   const renderColumn = ({ item: stage }: { item: Stage }) => {
-    const stageDeals = visibleDeals.filter(deal => deal.stage_id === stage.id);
+    const stageDeals = dealsByStage.get(stage.id) ?? [];
     const total = stageDeals.reduce((sum, deal) => sum + deal.value, 0);
     return (
-      <View style={[tailwind.style('rounded-3xl bg-gray-100'), { width: columnWidth }]}>
-        <View style={tailwind.style('px-4 pt-3.5 pb-3 gap-1')}>
-          <View style={tailwind.style('flex-row items-center gap-2')}>
-            <View
-              style={[
-                tailwind.style('h-3 w-3 rounded-full'),
-                { backgroundColor: stage.color || DEFAULT_STAGE_COLOR },
-              ]}
-            />
-            <Text
-              numberOfLines={1}
-              style={tailwind.style('flex-1 text-[16px] font-inter-580-24 text-gray-950')}>
-              {stage.name}
+      <View
+        style={{
+          width: columnWidth,
+          flex: 1,
+          borderRadius: 16,
+          borderWidth: 1,
+          borderColor: colors.outline,
+          backgroundColor: colors.surfaceLow,
+          overflow: 'hidden',
+        }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 8,
+            paddingHorizontal: 16,
+            paddingVertical: 12,
+            borderBottomWidth: 1,
+            borderBottomColor: colors.outline,
+          }}>
+          <View
+            style={{
+              width: 10,
+              height: 10,
+              borderRadius: 5,
+              backgroundColor: stage.color || DEFAULT_STAGE_COLOR,
+            }}
+          />
+          <Text
+            numberOfLines={1}
+            accessibilityRole="header"
+            style={[brandType.label16, { flex: 1, color: colors.onSurface }]}>
+            {stage.name}
+          </Text>
+          {showValue ? (
+            <Text style={[brandType.body12, { color: colors.onSurfaceVariant }]}>
+              {formatCurrency(total)}
             </Text>
-            <Text style={tailwind.style('text-[13px] font-inter-580-24 text-gray-700')}>
+          ) : null}
+          <View
+            style={{
+              minWidth: 20,
+              height: 20,
+              paddingHorizontal: 6,
+              borderRadius: 10,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: colors.surfaceHigh,
+            }}>
+            <Text style={[brandType.label11, { color: colors.onSurface }]}>
               {stageDeals.length}
             </Text>
           </View>
-          {showValue && (
-            <Text style={tailwind.style('text-[13px] text-gray-700')}>{formatCurrency(total)}</Text>
-          )}
         </View>
         <ScrollView
-          contentContainerStyle={[tailwind.style('px-2.5 gap-2.5'), { paddingBottom: bottomSpace }]}
-          refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={refresh} />}>
+          contentContainerStyle={{ padding: 12, gap: 12 }}
+          refreshControl={
+            <RefreshControl
+              refreshing={isRefreshing}
+              onRefresh={refresh}
+              tintColor={colors.primary}
+              colors={[colors.primary]}
+            />
+          }>
           {stageDeals.length === 0 ? (
-            <Text style={tailwind.style('px-2 py-6 text-center text-[13px] text-gray-700')}>
+            <Text
+              style={[
+                brandType.body12,
+                {
+                  color: colors.onSurfaceVariant,
+                  textAlign: 'center',
+                  paddingVertical: 24,
+                  paddingHorizontal: 8,
+                },
+              ]}>
               {i18n.t('CHATCLEAN.PIPELINE.EMPTY_STAGE')}
             </Text>
           ) : (
             stageDeals.map(deal => (
-              <DealCard
-                key={deal.id}
-                deal={deal}
-                showValue={showValue}
-                onPress={() => openDeal(deal)}
-              />
+              <Animated.View key={deal.id} entering={FadeIn.duration(200)}>
+                <DealCard
+                  deal={deal}
+                  showValue={showValue}
+                  onPress={() => openDeal(deal)}
+                  onOpenChat={openChat}
+                />
+              </Animated.View>
             ))
           )}
         </ScrollView>
@@ -328,106 +527,194 @@ export const PipelineScreen = () => {
     );
   };
 
+  const ready = loadState === 'ready';
+  const canPickPipeline = pipelines.length > 1;
+
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={tailwind.style('flex-1 bg-white')}>
-      <View style={tailwind.style('px-4 pt-2 pb-3 gap-3')}>
-        <View style={tailwind.style('flex-row items-center gap-3')}>
-          <View style={tailwind.style('flex-1')}>
-            <Text style={tailwind.style('text-[24px] font-inter-580-24 text-gray-950')}>
+    <SafeAreaView
+      edges={['top', 'left', 'right']}
+      style={{ flex: 1, backgroundColor: colors.background }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 12,
+          paddingHorizontal: SIDE_PADDING,
+          paddingVertical: 8,
+        }}>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Text
+              accessibilityRole="header"
+              style={[brandType.title24, { color: colors.onSurface }]}>
               {i18n.t('CHATCLEAN.PIPELINE.TITLE')}
             </Text>
-            {loadState === 'ready' && (
-              <Text style={tailwind.style('text-[13px] text-gray-700')}>
-                {i18n.t('CHATCLEAN.PIPELINE.SUMMARY', { count: openDeals.length })}
-                {showValue ? ` · ${formatCurrency(openTotal)}` : ''}
-              </Text>
-            )}
+            {ready && pipeline ? (
+              <Pressable
+                onPress={() => setShowPicker(true)}
+                disabled={!canPickPipeline}
+                accessibilityRole={canPickPipeline ? 'button' : 'text'}
+                accessibilityLabel={
+                  canPickPipeline
+                    ? i18n.t('CHATCLEAN.PIPELINE.PICK_PIPELINE_LABEL', { name: pipeline.name })
+                    : pipeline.name
+                }
+                hitSlop={8}
+                style={{
+                  flexShrink: 1,
+                  height: 18,
+                  paddingLeft: 10,
+                  paddingRight: canPickPipeline ? 4 : 10,
+                  borderRadius: 999,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  backgroundColor: colors.surfaceContainer,
+                }}>
+                <Text
+                  numberOfLines={1}
+                  style={[brandType.label11, { flexShrink: 1, color: colors.onSurfaceVariant }]}>
+                  {pipeline.name}
+                </Text>
+                {canPickPipeline ? (
+                  <BrandIcon name="chevronDown" size={16} color={colors.onSurfaceVariant} />
+                ) : null}
+              </Pressable>
+            ) : null}
           </View>
-          {loadState === 'ready' && (
-            <Pressable
+          {ready ? (
+            <Text style={[brandType.body12, { color: colors.onSurfaceVariant }]}>
+              {i18n.t('CHATCLEAN.PIPELINE.SUMMARY', { count: openDeals.length })}
+              {showValue ? ` · ${formatCurrency(openTotal)}` : ''}
+            </Text>
+          ) : null}
+        </View>
+        {ready ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+            <PressableScale
               onPress={newDeal}
               accessibilityRole="button"
-              accessibilityLabel={i18n.t('CHATCLEAN.PIPELINE.NEW_DEAL')}
-              style={[
-                tailwind.style('h-10 px-4 rounded-full flex-row items-center gap-1.5'),
-                { backgroundColor: BRAND_GREEN },
-              ]}>
-              <Icon icon={<AddIcon stroke="#FFFFFF" />} size={16} />
-              <Text style={tailwind.style('text-[14px] font-inter-580-24 text-white')}>
+              accessibilityLabel={i18n.t('CHATCLEAN.PIPELINE.NEW_DEAL_TITLE')}
+              style={{
+                height: 34,
+                paddingHorizontal: 16,
+                borderRadius: 999,
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 4,
+                backgroundColor: colors.primary,
+              }}>
+              <BrandIcon name="add" size={18} color={colors.onPrimary} />
+              <Text style={[brandType.label14, { color: colors.onPrimary }]}>
                 {i18n.t('CHATCLEAN.PIPELINE.NEW_DEAL')}
               </Text>
-            </Pressable>
-          )}
-        </View>
-
-        {loadState === 'ready' && pipelines.length > 1 && (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={tailwind.style('gap-2')}>
-            {pipelines.map(item => (
-              <Chip
-                key={item.id}
-                label={item.name}
-                selected={item.id === pipelineId}
-                onPress={() => selectPipeline(item.id)}
+            </PressableScale>
+            <View>
+              <BrandIconButton
+                icon="filter"
+                size={40}
+                label={i18n.t('CHATCLEAN.PIPELINE.FILTERS')}
+                filled={activeFilters > 0}
+                color={activeFilters > 0 ? colors.primary : colors.onSurfaceVariant}
+                onPress={() => setShowFilters(true)}
               />
-            ))}
-          </ScrollView>
-        )}
-
-        {loadState === 'ready' && (
-          <View style={tailwind.style('flex-row items-center gap-2')}>
-            <TextInput
-              value={filters.search}
-              onChangeText={search => setFilters(current => ({ ...current, search }))}
-              autoCorrect={false}
-              placeholder={i18n.t('CHATCLEAN.PIPELINE.SEARCH_PLACEHOLDER')}
-              placeholderTextColor={tailwind.color('text-gray-700')}
-              style={tailwind.style(
-                'flex-1 h-10 px-3.5 rounded-xl bg-gray-100 text-[15px] font-inter-420-20 text-gray-950',
-              )}
-            />
-            <Pressable
-              onPress={() => setShowFilters(true)}
-              accessibilityRole="button"
-              accessibilityLabel={i18n.t('CHATCLEAN.PIPELINE.FILTERS')}
-              style={tailwind.style(
-                'h-10 px-3 rounded-xl flex-row items-center gap-1 border',
-                activeFilters ? 'bg-blue-100 border-blue-700' : 'bg-white border-gray-300',
-              )}>
-              <Icon icon={<FilterIcon stroke={tailwind.color('text-gray-950')} />} size={16} />
-              {activeFilters > 0 && (
-                <Text style={tailwind.style('text-cxs font-inter-580-24 text-gray-950')}>
-                  {activeFilters}
-                </Text>
-              )}
-            </Pressable>
+              {activeFilters > 0 ? (
+                <View
+                  pointerEvents="none"
+                  style={{
+                    position: 'absolute',
+                    top: 0,
+                    right: 0,
+                    minWidth: 16,
+                    height: 16,
+                    paddingHorizontal: 4,
+                    borderRadius: 8,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundColor: colors.primary,
+                  }}>
+                  <Text style={[brandType.label11, { color: colors.onPrimary }]}>
+                    {activeFilters}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
           </View>
-        )}
+        ) : null}
       </View>
 
-      {loadState === 'loading' && <ActivityIndicator style={tailwind.style('mt-10')} />}
+      {ready ? (
+        <View style={{ paddingHorizontal: SIDE_PADDING }}>
+          <SearchPill
+            value={filters.search}
+            onChangeText={search => setFilters(current => ({ ...current, search }))}
+            placeholder={i18n.t('CHATCLEAN.PIPELINE.SEARCH_PLACEHOLDER')}
+          />
+        </View>
+      ) : null}
 
-      {loadState === 'unavailable' && (
-        <Text style={tailwind.style('px-8 mt-10 text-center text-[15px] text-gray-700')}>
+      {ready && columns.length > 0 ? (
+        <ScrollView
+          ref={chipsRef}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={{ flexGrow: 0 }}
+          contentContainerStyle={{ gap: 8, paddingHorizontal: SIDE_PADDING, paddingVertical: 8 }}>
+          {columns.map((stage, index) => (
+            <View
+              key={stage.id}
+              onLayout={event => {
+                chipOffsets.current[index] = event.nativeEvent.layout.x;
+              }}>
+              <BrandChip
+                label={`${stage.name} ${dealsByStage.get(stage.id)?.length ?? 0}`}
+                dotColor={stage.color || DEFAULT_STAGE_COLOR}
+                selected={index === activeIndex}
+                onPress={() => goToColumn(index)}
+              />
+            </View>
+          ))}
+        </ScrollView>
+      ) : null}
+
+      {loadState === 'loading' ? (
+        <ActivityIndicator color={colors.primary} style={{ marginTop: 40 }} />
+      ) : null}
+
+      {loadState === 'unavailable' ? (
+        <Text
+          style={[
+            brandType.body14,
+            {
+              color: colors.onSurfaceVariant,
+              textAlign: 'center',
+              paddingHorizontal: 32,
+              marginTop: 40,
+            },
+          ]}>
           {i18n.t('CHATCLEAN.PIPELINE.UNAVAILABLE')}
         </Text>
-      )}
+      ) : null}
 
-      {loadState === 'ready' && (
+      {ready ? (
         <FlatList
+          ref={boardRef}
           horizontal
           data={columns}
           keyExtractor={stage => String(stage.id)}
           renderItem={renderColumn}
           showsHorizontalScrollIndicator={false}
-          snapToInterval={columnWidth + COLUMN_GAP}
+          snapToInterval={columnStep}
           decelerationRate="fast"
-          contentContainerStyle={tailwind.style(`px-4 gap-[${COLUMN_GAP}px]`)}
-          style={tailwind.style('flex-1')}
+          onScroll={onBoardScroll}
+          scrollEventThrottle={16}
+          contentContainerStyle={{
+            gap: COLUMN_GAP,
+            paddingHorizontal: SIDE_PADDING,
+            paddingBottom: tabBarHeight + 12,
+          }}
+          style={{ flex: 1 }}
         />
-      )}
+      ) : null}
 
       <FiltersSheet
         visible={showFilters}
@@ -439,6 +726,13 @@ export const PipelineScreen = () => {
           setFilters(next);
           setShowFilters(false);
         }}
+      />
+      <PipelinePicker
+        visible={showPicker}
+        pipelines={pipelines}
+        selectedId={pipelineId}
+        onClose={() => setShowPicker(false)}
+        onSelect={selectPipeline}
       />
     </SafeAreaView>
   );

@@ -17,6 +17,14 @@ export const searchContacts = async (query: string) => {
   return data.payload;
 };
 
+// ChatClean (CCV2-117): contacts with the latest activity, listed before the agent types a search.
+export const fetchRecentContacts = async () => {
+  const { data } = await apiService.get<{ payload: ContactResult[] }>('contacts', {
+    params: { sort: '-last_activity_at', page: 1 },
+  });
+  return data.payload;
+};
+
 // A number typed by hand may already belong to a contact; reuse it instead of failing on the
 // server's unique phone number rule.
 export const findOrCreateContactByPhone = async (phoneNumber: string, name: string) => {

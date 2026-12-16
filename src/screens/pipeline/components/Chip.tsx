@@ -1,42 +1,60 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { useTailwind } from '@/theme/useTailwind';
+import { brandType, useBrandColors } from '@/theme/brand';
 
-import { BRAND_GREEN } from '../pipelineUtils';
-
+// ChatClean (CCV2-117): chips of the Figma modals. "solid" turns green when picked (stages,
+// filters); "tonal" turns light green (people), as in the new opportunity form.
 export const Chip = ({
   label,
   selected,
   onPress,
   dotColor,
+  tone = 'solid',
 }: {
   label: string;
   selected: boolean;
   onPress: () => void;
   dotColor?: string;
+  tone?: 'solid' | 'tonal';
 }) => {
-  const tailwind = useTailwind();
+  const colors = useBrandColors();
+  const solid = tone === 'solid';
+  const background = selected
+    ? solid
+      ? colors.primary
+      : colors.primaryContainer
+    : colors.surfaceContainer;
+  const ink = selected ? (solid ? colors.onPrimary : colors.primary) : colors.onSurfaceVariant;
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="radio"
       accessibilityState={{ selected }}
-      style={[
-        tailwind.style('h-9 px-3.5 rounded-full flex-row items-center gap-2 border'),
-        selected
-          ? { backgroundColor: BRAND_GREEN, borderColor: BRAND_GREEN }
-          : tailwind.style('bg-white border-gray-300'),
-      ]}>
+      hitSlop={4}
+      style={({ pressed }) => ({
+        height: 28,
+        paddingHorizontal: 14,
+        borderRadius: 999,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        backgroundColor: background,
+        opacity: pressed ? 0.8 : 1,
+      })}>
       {dotColor ? (
-        <View style={[tailwind.style('h-2.5 w-2.5 rounded-full'), { backgroundColor: dotColor }]} />
+        <View
+          style={{
+            width: 8,
+            height: 8,
+            borderRadius: 4,
+            backgroundColor: dotColor,
+            borderWidth: selected && solid ? 1 : 0,
+            borderColor: colors.onPrimary,
+          }}
+        />
       ) : null}
-      <Text
-        numberOfLines={1}
-        style={tailwind.style(
-          'text-[14px] font-inter-medium-24',
-          selected ? 'text-white' : 'text-gray-900',
-        )}>
+      <Text numberOfLines={1} style={[brandType.label12, { color: ink }]}>
         {label}
       </Text>
     </Pressable>
@@ -44,10 +62,6 @@ export const Chip = ({
 };
 
 export const SectionLabel = ({ text }: { text: string }) => {
-  const tailwind = useTailwind();
-  return (
-    <Text style={tailwind.style('text-[13px] font-inter-580-24 uppercase text-gray-700')}>
-      {text}
-    </Text>
-  );
+  const colors = useBrandColors();
+  return <Text style={[brandType.label12, { color: colors.onSurfaceVariant }]}>{text}</Text>;
 };

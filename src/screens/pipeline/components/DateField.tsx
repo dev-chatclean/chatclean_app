@@ -2,12 +2,16 @@ import React, { useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 
-import { useTailwind } from '@/theme/useTailwind';
+import { BrandIcon } from '@/components-next/brand';
+import { brandType, useBrandColors } from '@/theme/brand';
+import { useAppAppearance } from '@/theme/appearance';
 import i18n from '@/i18n';
 
 import { formatDate, parseDateValue, toDateValue } from '../pipelineUtils';
+import { useFieldStyles } from './SheetParts';
 
 // A date button: Android opens the system dialog, iOS shows the inline calendar below it.
+// ChatClean (CCV2-117): drawn as the Figma "Fechamento" field, with the calendar icon.
 export const DateField = ({
   label,
   value,
@@ -17,7 +21,9 @@ export const DateField = ({
   value: string | null;
   onChange: (value: string | null) => void;
 }) => {
-  const tailwind = useTailwind();
+  const colors = useBrandColors();
+  const fields = useFieldStyles();
+  const appearance = useAppAppearance();
   const [isOpen, setIsOpen] = useState(false);
   const date = parseDateValue(value);
 
@@ -36,29 +42,39 @@ export const DateField = ({
   };
 
   return (
-    <View style={tailwind.style('flex-1 gap-2')}>
+    <View style={{ flex: 1, gap: 8 }}>
       <Pressable
         onPress={open}
         accessibilityRole="button"
         accessibilityLabel={label}
-        style={tailwind.style(
-          'h-12 px-3.5 rounded-xl border border-gray-300 bg-white flex-row items-center justify-between',
-        )}>
+        style={[
+          fields.box,
+          {
+            height: 42,
+            paddingHorizontal: 12,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 8,
+          },
+        ]}>
         <Text
           numberOfLines={1}
-          style={tailwind.style(
-            'text-[15px] font-inter-420-20',
-            value ? 'text-gray-950' : 'text-gray-700',
-          )}>
+          style={[
+            brandType.body14,
+            { flexShrink: 1, color: value ? colors.onSurface : colors.onSurfaceVariant },
+          ]}>
           {value ? formatDate(value) : label}
         </Text>
         {value ? (
-          <Pressable onPress={() => onChange(null)} hitSlop={8}>
-            <Text style={tailwind.style('text-[13px] text-gray-700')}>
+          <Pressable onPress={() => onChange(null)} hitSlop={8} accessibilityRole="button">
+            <Text style={[brandType.label12, { color: colors.primary }]}>
               {i18n.t('CHATCLEAN.PIPELINE.CLEAR_DATE')}
             </Text>
           </Pressable>
-        ) : null}
+        ) : (
+          <BrandIcon name="calendar" size={18} color={colors.onSurfaceVariant} />
+        )}
       </Pressable>
       {isOpen && Platform.OS === 'ios' && (
         <DateTimePicker
@@ -66,7 +82,8 @@ export const DateField = ({
           mode="date"
           display="inline"
           locale="pt-BR"
-          themeVariant={tailwind.isDark ? 'dark' : 'light'}
+          accentColor={colors.primary}
+          themeVariant={appearance === 'dark' ? 'dark' : 'light'}
           onChange={(event, picked) => {
             if (event.type === 'set' && picked) {
               onChange(toDateValue(picked));
