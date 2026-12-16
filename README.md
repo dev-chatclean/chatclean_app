@@ -194,6 +194,27 @@ A cada release do [chatwoot-mobile-app](https://github.com/chatwoot/chatwoot-mob
 
 O app avisa o administrador quando o servidor está abaixo de `EXPO_PUBLIC_MINIMUM_CHATWOOT_VERSION` (hoje 4.1.0, em `eas.json`).
 
+## Servidor novo da ChatClean
+
+O app abre em `chat.chatclean.com.br`. Para usar outro servidor, o cliente toca em **Trocar servidor** na tela de login e digita o endereço dele. Essa opção fica no app para quando a ChatClean tiver outros servidores.
+
+Login, conversas, tarefas e chat interno funcionam assim que o endereço é trocado. Push e links que abrem o app dependem do checklist abaixo.
+
+### No servidor novo
+
+1. **Versão:** o servidor precisa rodar a `main` da ChatClean de 15/12/2026 em diante. Antes disso, tarefas, chat interno e o push pelo Firebase da ChatClean não existem.
+2. **Push:** em Super Admin → Settings → General, preencha `FIREBASE_PROJECT_ID` (`chatclean-1cb1f`) e `FIREBASE_CREDENTIALS` (o JSON da conta de serviço do Firebase). Só o app ChatClean usa esse Firebase. Os outros aparelhos continuam no repasse de push do Chatwoot.
+   - Sem esses campos, o app ChatClean não recebe notificação nesse servidor.
+   - Para conferir, abra o app, entre no servidor e veja se o registro do aparelho (`notification_subscriptions`) traz `app_id = br.com.chatclean.app`. Depois mande um push de teste.
+3. **Links do Android:** no `.env` do servidor, defina `ANDROID_BUNDLE_ID=br.com.chatclean.app` e `ANDROID_SHA256_CERT_FINGERPRINT`. A impressão digital é a da chave de assinatura da Play: copie de `https://chat.chatclean.com.br/.well-known/assetlinks.json` ou da Play Console → Integridade do app. Reinicie o servidor e abra `https://<servidor>/.well-known/assetlinks.json` para conferir.
+4. **Links do iPhone:** no mesmo `.env`, defina `IOS_APP_ID=<Team ID da Apple>.br.com.chatclean.app` e confira `https://<servidor>/.well-known/apple-app-site-association`. Isso só vale depois que a conta da Apple for aprovada.
+
+### No app
+
+5. **Domínio dos links:** acrescente o domínio novo em `app.config.ts`, em `ios.associatedDomains` e em `android.intentFilters`, e mande uma versão nova para as lojas. Como mexe em código nativo, não dá para mandar por EAS Update.
+   - Sem esse passo, o app funciona normalmente no servidor novo. Só os links de e-mail ou do navegador abrem no navegador em vez de abrir no app.
+6. Acrescente uma linha na tabela de compatibilidade acima com o servidor novo.
+
 ## Como contribuir
 
 - **Branches:** saem de `develop` e levam a chave do Jira, por exemplo `feature/CCV2-70-push`.
