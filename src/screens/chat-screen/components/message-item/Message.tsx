@@ -42,11 +42,10 @@ import { inboxSupportsReplyTo, isAWhatsAppChannel } from '@/utils';
 import { MenuOption, MessageMenu } from '../message-menu';
 import { View, Text } from 'react-native';
 import { useContainerWidth } from '@/context';
-import { Avatar } from '@/components-next';
+import { BrandIcon } from '@/components-next/brand';
+import { brandType, useBrandColors } from '@/theme/brand';
 import { useTargetMessageAnimation } from './useTargetMessageAnimation';
 import { useMessageEntrance } from './useMessageEntrance';
-import { BubbleTail } from './BubbleTail';
-import { CaptainAvatar } from './CaptainAvatar';
 import { usePaneRightInset } from '@/navigation/split/usePaneRightInset';
 import { useIsInDetailPane } from '@/navigation/split/SplitViewContext';
 
@@ -91,8 +90,6 @@ type MessageWrapperProps = {
   item: Message;
   orientation: string;
   shouldGroupWithPrevious: boolean;
-  shouldGroupWithNext: boolean;
-  shouldShowAvatar: boolean;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   avatarInfo: { name: string | null | undefined; src?: any; isBot?: boolean }; // Updated type
   getMenuOptions: (message: Message) => MenuOption[];
@@ -104,54 +101,17 @@ type MessageWrapperProps = {
   isOwnMessage?: boolean;
 };
 
-const variantTextMap = {
-  [MESSAGE_VARIANTS.PRIVATE]: 'text-amber-900',
-  [MESSAGE_VARIANTS.AGENT]: 'text-gray-700',
-  [MESSAGE_VARIANTS.USER]: 'text-white',
-  [MESSAGE_VARIANTS.BOT]: 'text-gray-700',
-  [MESSAGE_VARIANTS.TEMPLATE]: 'text-gray-700',
-  [MESSAGE_VARIANTS.ERROR]: 'text-white',
-  [MESSAGE_VARIANTS.EMAIL]: 'text-gray-700',
-};
-
-const variantBaseMap = {
-  [MESSAGE_VARIANTS.AGENT]: 'bg-gray-100',
-  [MESSAGE_VARIANTS.PRIVATE]: 'bg-amber-100',
-  // ChatClean (CCV2-117): brand green, dark enough for white text (5.3:1).
-  [MESSAGE_VARIANTS.USER]: 'bg-[#237A3E]',
-  [MESSAGE_VARIANTS.BOT]: 'bg-blue-100',
-  [MESSAGE_VARIANTS.TEMPLATE]: 'bg-blue-100',
-  [MESSAGE_VARIANTS.ERROR]: 'bg-ruby-700',
-  [MESSAGE_VARIANTS.EMAIL]: 'bg-gray-100',
-  [MESSAGE_VARIANTS.UNSUPPORTED]: 'bg-amber-100 border border-dashed border-amber-700',
-};
-
-const darkVariantBaseMap: Record<string, string> = {
-  ...variantBaseMap,
-  [MESSAGE_VARIANTS.USER]: 'bg-[#25292C]',
-  [MESSAGE_VARIANTS.AGENT]: 'bg-[#153E68]',
-  [MESSAGE_VARIANTS.BOT]: 'bg-[#153E68]',
-  [MESSAGE_VARIANTS.TEMPLATE]: 'bg-[#153E68]',
-  [MESSAGE_VARIANTS.PRIVATE]: 'bg-[#332B1C]',
-};
-
-const variantBorderMap = {
-  [MESSAGE_VARIANTS.AGENT]: 'border-gray-100',
-  [MESSAGE_VARIANTS.USER]: 'border-gray-100',
-  [MESSAGE_VARIANTS.BOT]: 'border-gray-100',
-  [MESSAGE_VARIANTS.TEMPLATE]: 'border-gray-100',
-  [MESSAGE_VARIANTS.ERROR]: 'border-gray-100',
-  [MESSAGE_VARIANTS.EMAIL]: 'border-gray-100',
-  [MESSAGE_VARIANTS.UNSUPPORTED]: 'border-gray-100',
-};
+// ChatClean (CCV2-117): Figma bubbles. Incoming on the neutral bubble with the sharp corner on
+// the top left, outgoing on the green bubble with it on the top right, notes on amber.
+const NOTE_BORDER = 'rgba(217, 119, 6, 0.35)';
+const BUBBLE_RADIUS = 16;
+const BUBBLE_CORNER = 4;
 
 const MessageWrapper = ({
   children,
   item,
   orientation,
   shouldGroupWithPrevious,
-  shouldGroupWithNext,
-  shouldShowAvatar,
   avatarInfo,
   getMenuOptions,
   variant,
@@ -162,6 +122,7 @@ const MessageWrapper = ({
   isOwnMessage = false,
 }: MessageWrapperProps) => {
   const tailwind = useTailwind();
+  const colors = useBrandColors();
   const paneRightInset = usePaneRightInset();
   const isInPane = useIsInDetailPane();
   const containerWidth = useContainerWidth();
@@ -180,8 +141,8 @@ const MessageWrapper = ({
   };
 
   const windowWidth = containerWidth - paneRightInset;
-  // 56 is the sum of the left and right padding (12 + 12) and avatar width (24) and gap between avatar and message (8)
-  const EMAIL_WIDTH = windowWidth - 56;
+  // 24 is the list padding (12 + 12).
+  const EMAIL_WIDTH = windowWidth - 24;
   const textMaxWidth = isInPane
     ? Math.max(TEXT_MAX_WIDTH, Math.round(windowWidth * 0.8))
     : TEXT_MAX_WIDTH;
@@ -189,150 +150,95 @@ const MessageWrapper = ({
   // Only the search-target row animates, so only it needs an Animated.View.
   const BubbleContainer = isTargetMessage ? Animated.View : View;
 
-  const hasAvatar = IOS_DESIGN
-    ? shouldShowAvatar && !item.sameSenderAsBelow
-    : !shouldGroupWithPrevious && shouldShowAvatar;
-  const isIndented = IOS_DESIGN
-    ? shouldShowAvatar && !!item.sameSenderAsBelow
-    : shouldGroupWithPrevious && orientation === ORIENTATION.LEFT;
   const isRight = orientation === ORIENTATION.RIGHT;
-  const bubbleClass = tailwind.isDark
-    ? variant === MESSAGE_VARIANTS.EMAIL
-      ? isRight
-        ? darkVariantBaseMap[MESSAGE_VARIANTS.AGENT]
-        : darkVariantBaseMap[MESSAGE_VARIANTS.USER]
-      : darkVariantBaseMap[variant]
-    : variantBaseMap[variant];
-  const showNameAbove =
-    IOS_DESIGN &&
-    !item.sameSenderAsAbove &&
-    !!avatarInfo.name &&
-    ((orientation === ORIENTATION.LEFT && shouldShowAvatar) ||
-      (orientation === ORIENTATION.RIGHT && !isOwnMessage));
-  const shouldShowSenderName = !IOS_DESIGN && hasAvatar && !!avatarInfo.name;
-  const shouldShowTail = hasAvatar && !isRight && variant !== MESSAGE_VARIANTS.UNSUPPORTED;
+  const isFirstOfRun = IOS_DESIGN ? !item.sameSenderAsAbove : !shouldGroupWithPrevious;
+  const isError = variant === MESSAGE_VARIANTS.ERROR;
+  const isNote = variant === MESSAGE_VARIANTS.PRIVATE;
+  const isUnsupported = variant === MESSAGE_VARIANTS.UNSUPPORTED;
+  const isOutgoingTone =
+    variant === MESSAGE_VARIANTS.AGENT ||
+    variant === MESSAGE_VARIANTS.BOT ||
+    variant === MESSAGE_VARIANTS.TEMPLATE ||
+    (variant === MESSAGE_VARIANTS.EMAIL && isRight);
+
+  const bubbleColors = isNote
+    ? { backgroundColor: colors.noteBubble, borderWidth: 1, borderColor: NOTE_BORDER }
+    : isError || isUnsupported
+      ? null
+      : isOutgoingTone
+        ? { backgroundColor: colors.outgoingBubble }
+        : { backgroundColor: colors.incomingBubble, borderWidth: 1, borderColor: colors.outline };
+  const metaColor = isError ? '#FFFFFF' : isNote ? colors.onNoteBubble : colors.onSurfaceVariant;
+
+  const showNameAbove = isFirstOfRun && !!avatarInfo.name && isRight && !isOwnMessage && !isNote;
 
   return (
     <Animated.View
       entering={entering}
-      style={tailwind.style(
-        flexOrientationClass(),
-        isIndented ? (isRight ? 'mr-8' : 'ml-8') : '',
-        IOS_DESIGN
-          ? item.sameSenderAsAbove
-            ? 'mt-[2px]'
-            : 'mt-2.5'
-          : [
-              'my-[1px]',
-              !shouldGroupWithPrevious && !shouldGroupWithNext ? 'mb-2' : 'mb-1',
-              item.private ? 'my-1' : '',
-            ].join(' '),
-      )}>
+      style={tailwind.style(flexOrientationClass(), isFirstOfRun ? 'mt-2.5' : 'mt-[2px]')}>
       {showNameAbove ? (
         <Text
           numberOfLines={1}
-          style={[
-            tailwind.style('mb-0.5 text-[12px] leading-[16px] font-inter-normal-20 text-gray-700'),
-            isRight ? { marginRight: hasAvatar ? 44 : 12 } : { marginLeft: hasAvatar ? 44 : 12 },
-          ]}>
+          style={[brandType.label11, { marginBottom: 2, marginRight: 4, color: metaColor }]}>
           {capitalizeWords(firstName(avatarInfo.name))}
         </Text>
       ) : null}
-      <View style={tailwind.style('flex flex-row')}>
-        {hasAvatar && !isRight ? (
-          <View style={tailwind.style('flex items-end justify-end mr-2')}>
-            {avatarInfo.isBot ? (
-              <CaptainAvatar />
-            ) : (
-              <Avatar size={'md'} src={avatarInfo.src} name={avatarInfo.name || ''} />
-            )}
-          </View>
-        ) : null}
-        <MessageMenu menuOptions={getMenuOptions(item)}>
-          <BubbleContainer style={[tailwind.style('relative'), isTargetMessage && zoomStyle]}>
-            <View
-              style={tailwind.style(
-                'relative pl-3 pr-2.5 py-2 rounded-2xl overflow-hidden',
+      <MessageMenu menuOptions={getMenuOptions(item)}>
+        <BubbleContainer style={[tailwind.style('relative'), isTargetMessage && zoomStyle]}>
+          <View
+            style={[
+              tailwind.style(
+                'relative px-3.5 py-2.5 overflow-hidden',
                 `${variant === MESSAGE_VARIANTS.EMAIL ? `max-w-[${EMAIL_WIDTH}px]` : `max-w-[${textMaxWidth}px]`}`,
-                bubbleClass,
-                variantBorderMap[variant],
-                shouldGroupWithNext && shouldGroupWithPrevious
-                  ? orientation === ORIENTATION.LEFT
-                    ? 'rounded-l-none'
-                    : 'rounded-r-none'
-                  : '',
-                shouldGroupWithNext && !shouldGroupWithPrevious
-                  ? orientation === ORIENTATION.LEFT
-                    ? 'rounded-tl-none'
-                    : 'rounded-tr-none'
-                  : '',
-                !shouldGroupWithNext && shouldGroupWithPrevious
-                  ? orientation === ORIENTATION.LEFT
-                    ? 'rounded-bl-none'
-                    : 'rounded-br-none'
-                  : '',
-                shouldShowTail ? 'rounded-bl-none' : '',
-              )}>
-              {children}
-              {/* Highlight overlay for target message */}
-              {isTargetMessage && (
-                <Animated.View
-                  style={[tailwind.style('absolute inset-0 bg-white rounded-2xl'), highlightStyle]}
-                  pointerEvents="none"
-                />
-              )}
-              {(IOS_DESIGN || !shouldGroupWithPrevious) && (
-                <View
-                  style={tailwind.style(
-                    'h-[27px] pt-[11px] pb-0.5 flex flex-row items-baseline',
-                    shouldShowSenderName ? 'justify-between' : 'justify-end',
-                  )}>
-                  {shouldShowSenderName ? (
-                    <Text
-                      numberOfLines={1}
-                      style={tailwind.style(
-                        'flex-shrink text-xs font-inter-420-20 tracking-[0.32px] pr-10 opacity-85',
-                        variantTextMap[variant],
-                      )}>
-                      {capitalizeWords(firstName(avatarInfo.name))}
-                    </Text>
-                  ) : null}
-                  <View style={tailwind.style('flex flex-row items-center')}>
-                    <Text
-                      style={tailwind.style(
-                        'text-xs font-inter-420-20 tracking-[0.32px] pr-1',
-                        variantTextMap[variant],
-                        orientation === ORIENTATION.LEFT ? 'opacity-85' : '',
-                      )}>
-                      {unixTimestampToReadableTime(item.createdAt)}
-                    </Text>
-                    <DeliveryStatus
-                      isPrivate={item.private}
-                      status={item.status}
-                      messageType={item.messageType}
-                      channel={channel}
-                      sourceId={item.sourceId}
-                      errorMessage={item.contentAttributes?.externalError || ''}
-                      deliveredColor="text-gray-700"
-                      sentColor="text-gray-700"
-                    />
-                  </View>
-                </View>
-              )}
-            </View>
-            {shouldShowTail ? <BubbleTail color={tailwind.color(bubbleClass) as string} /> : null}
-          </BubbleContainer>
-        </MessageMenu>
-        {hasAvatar && isRight ? (
-          <View style={tailwind.style('flex items-end justify-end ml-2')}>
-            {avatarInfo.isBot ? (
-              <CaptainAvatar />
-            ) : (
-              <Avatar size={'md'} src={avatarInfo.src} name={avatarInfo.name || ''} />
+                isError ? 'bg-ruby-700' : '',
+                isUnsupported ? 'bg-amber-100 border border-dashed border-amber-700' : '',
+              ),
+              bubbleColors,
+              {
+                borderRadius: BUBBLE_RADIUS,
+                borderTopLeftRadius: !isRight && isFirstOfRun ? BUBBLE_CORNER : BUBBLE_RADIUS,
+                borderTopRightRadius: isRight && isFirstOfRun ? BUBBLE_CORNER : BUBBLE_RADIUS,
+                shadowColor: '#000000',
+                shadowOpacity: 0.05,
+                shadowRadius: 2,
+                shadowOffset: { width: 0, height: 1 },
+              },
+            ]}>
+            {children}
+            {/* Highlight overlay for target message */}
+            {isTargetMessage && (
+              <Animated.View
+                style={[tailwind.style('absolute inset-0 bg-white rounded-2xl'), highlightStyle]}
+                pointerEvents="none"
+              />
             )}
+            <View
+              style={{
+                marginTop: 4,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'flex-end',
+                gap: 4,
+              }}>
+              {isNote ? <BrandIcon name="lock" size={12} color={metaColor} /> : null}
+              <Text style={[brandType.label11, { color: metaColor }]}>
+                {unixTimestampToReadableTime(item.createdAt)}
+              </Text>
+              <DeliveryStatus
+                isPrivate={item.private}
+                status={item.status}
+                messageType={item.messageType}
+                channel={channel}
+                sourceId={item.sourceId}
+                errorMessage={item.contentAttributes?.externalError || ''}
+                deliveredColor={`text-[${colors.onSurfaceVariant}]`}
+                sentColor={`text-[${colors.onSurfaceVariant}]`}
+                readColor={`text-[${colors.primary}]`}
+              />
+            </View>
           </View>
-        ) : null}
-      </View>
+        </BubbleContainer>
+      </MessageMenu>
       {item.status === MESSAGE_STATUS.FAILED ? (
         <MessageError
           message={item}
@@ -349,16 +255,8 @@ export const MessageComponent = (props: MessageComponentProps) => {
   const dispatch = useAppDispatch();
   const { conversationId } = useChatWindowContext();
   const { item, currentUserId, isEmailInbox, isTargetMessage = false } = props;
-  const {
-    messageType,
-    contentType,
-    status,
-    sender,
-    groupWithNext,
-    groupWithPrevious,
-    senderId,
-    senderType,
-  } = item;
+  const { messageType, contentType, status, sender, groupWithPrevious, senderId, senderType } =
+    item;
 
   const hapticSelection = useHaptic();
   const conversation = useAppSelector(state => selectConversationById(state, conversationId));
@@ -394,6 +292,11 @@ export const MessageComponent = (props: MessageComponentProps) => {
 
     return variants[messageType] || MESSAGE_VARIANTS.USER;
   };
+
+  // ChatClean (CCV2-117): incoming bubbles are no longer filled green, so their content takes
+  // the neutral (agent) ink; the wrapper still gets the real variant for the bubble colour.
+  const contentVariant = () =>
+    variant() === MESSAGE_VARIANTS.USER ? MESSAGE_VARIANTS.AGENT : variant();
 
   const handleCopyMessage = (content: string) => {
     hapticSelection?.();
@@ -498,12 +401,6 @@ export const MessageComponent = (props: MessageComponentProps) => {
     return menuOptions;
   };
 
-  const shouldShowAvatar = () => {
-    if (messageType === MESSAGE_TYPES.ACTIVITY) return false;
-    if (orientation() === ORIENTATION.RIGHT && !IOS_DESIGN) return false;
-    return true;
-  };
-
   const isMyMessage = () => {
     if (status === MESSAGE_STATUS.PROGRESS && messageType === MESSAGE_TYPES.OUTGOING) {
       return true;
@@ -522,24 +419,13 @@ export const MessageComponent = (props: MessageComponentProps) => {
     );
   };
 
+  // ChatClean (CCV2-117): as in the Figma, everything the team sends sits on the right.
   const orientation = () => {
-    if (IOS_DESIGN) {
-      if (messageType === MESSAGE_TYPES.ACTIVITY) return ORIENTATION.CENTER;
-      if (messageType === MESSAGE_TYPES.OUTGOING || messageType === MESSAGE_TYPES.TEMPLATE)
-        return ORIENTATION.RIGHT;
-      if (isMyMessage()) return ORIENTATION.RIGHT;
-      return ORIENTATION.LEFT;
-    }
-    if (isMyMessage()) {
-      return ORIENTATION.RIGHT;
-    }
     if (messageType === MESSAGE_TYPES.ACTIVITY) return ORIENTATION.CENTER;
+    if (messageType === MESSAGE_TYPES.OUTGOING || messageType === MESSAGE_TYPES.TEMPLATE)
+      return ORIENTATION.RIGHT;
+    if (isMyMessage()) return ORIENTATION.RIGHT;
     return ORIENTATION.LEFT;
-  };
-
-  const shouldGroupWithNext = () => {
-    if (status === MESSAGE_STATUS.FAILED) return false;
-    return groupWithNext ?? false;
   };
 
   const shouldGroupWithPrevious = () => {
@@ -599,7 +485,7 @@ export const MessageComponent = (props: MessageComponentProps) => {
     if (isUnsupported) {
       messageContent = <UnsupportedBubble />;
     } else if (contentType === CONTENT_TYPES.VOICE_CALL) {
-      messageContent = <CallBubble item={item} variant={variant()} />;
+      messageContent = <CallBubble item={item} variant={contentVariant()} />;
     } else if (contentType === CONTENT_TYPES.INCOMING_EMAIL) {
       messageContent = <EmailBubble item={item} variant={variant()} orientation={orientation()} />;
     } else if (isEmailInbox && !item.private) {
@@ -611,10 +497,10 @@ export const MessageComponent = (props: MessageComponentProps) => {
     // }
     else if (attachments?.length >= 1 || isReplyMessage) {
       messageContent = (
-        <ComposedBubble item={item} variant={variant()} orientation={orientation()} />
+        <ComposedBubble item={item} variant={contentVariant()} orientation={orientation()} />
       );
     } else if (item.content) {
-      messageContent = <TextBubble item={item} variant={variant()} />;
+      messageContent = <TextBubble item={item} variant={contentVariant()} />;
     } else {
       return <View />;
     }
@@ -624,8 +510,6 @@ export const MessageComponent = (props: MessageComponentProps) => {
         item={item}
         orientation={orientation()}
         shouldGroupWithPrevious={shouldGroupWithPrevious()}
-        shouldGroupWithNext={shouldGroupWithNext()}
-        shouldShowAvatar={shouldShowAvatar()}
         isOwnMessage={isMyMessage()}
         avatarInfo={avatarInfo()}
         getMenuOptions={getMenuOptions}

@@ -38,6 +38,16 @@ const LIGHT = {
   noteBubble: '#FFF1CC',
   onNoteBubble: '#3D2E00',
   chatBackground: '#EEF3EB',
+  // Deep green band behind the login logo; the same in both themes.
+  brandBand: '#13371F',
+  onBrandBand: '#FFFFFF',
+  // Green chat header with light ink (the Figma only drew the dark one).
+  chatHeader: '#006A36',
+  onChatHeader: '#FFFFFF',
+  onChatHeaderVariant: 'rgba(255, 255, 255, 0.8)',
+  chatHeaderAccent: '#C3EDC9',
+  chatHeaderAvatar: '#C3EDC9',
+  onChatHeaderAvatar: '#006A36',
 };
 
 export type BrandColors = typeof LIGHT;
@@ -76,6 +86,14 @@ const DARK: BrandColors = {
   noteBubble: '#3A3220',
   onNoteBubble: '#F5E3B5',
   chatBackground: '#0F1510',
+  brandBand: '#13371F',
+  onBrandBand: '#FFFFFF',
+  chatHeader: '#13371F',
+  onChatHeader: '#DFE4DC',
+  onChatHeaderVariant: '#BECABD',
+  chatHeaderAccent: '#75DB93',
+  chatHeaderAvatar: '#2D5136',
+  onChatHeaderAvatar: '#75DB93',
 };
 
 export const BRAND_COLORS = { light: LIGHT, dark: DARK };

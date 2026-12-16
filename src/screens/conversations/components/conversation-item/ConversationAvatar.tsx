@@ -1,40 +1,71 @@
-import { useTailwind } from '@/theme/useTailwind';
 import React, { memo } from 'react';
-import { ImageURISource } from 'react-native';
-import { LinearTransition } from 'react-native-reanimated';
+import { ImageURISource, Text, View } from 'react-native';
 import { isEqual } from 'lodash';
 
-import { Avatar, AvatarStatusType } from '@/components-next/common';
-import { AnimatedNativeView } from '@/components-next/native-components';
+import { Avatar, getInitials } from '@/components-next/common';
 import { AvailabilityStatus } from '@/types';
-import { useIOSListText } from '@/utils';
+import { brandType, useBrandColors } from '@/theme/brand';
 
 type ConversationAvatarProps = {
   src: ImageURISource;
   name: string;
-  status: AvailabilityStatus;
+  status?: AvailabilityStatus;
+  // Unread rows tint the initials green, as in the Figma list.
+  highlighted?: boolean;
 };
 
-const checkIfPropsAreSame = (prev: ConversationAvatarProps, next: ConversationAvatarProps) => {
-  const arePropsEqual = isEqual(prev, next);
-  return arePropsEqual;
-};
+const SIZE = 48;
+const DOT = 12;
 
+const checkIfPropsAreSame = (prev: ConversationAvatarProps, next: ConversationAvatarProps) =>
+  isEqual(prev, next);
+
+// ChatClean (CCV2-117): 48pt round avatar with initials on a soft tone and a green online dot.
 export const ConversationAvatar = memo((props: ConversationAvatarProps) => {
-  const tailwind = useTailwind();
-  const { src, name, status } = props;
-  const iosList = useIOSListText();
-  const size = iosList ? '2xl' : '4xl';
+  const { src, name, status, highlighted = false } = props;
+  const colors = useBrandColors();
+  const dotColor =
+    status === 'online' || status === 'typing'
+      ? colors.primary
+      : status === 'busy'
+        ? colors.busy
+        : null;
+
   return (
-    <AnimatedNativeView
-      style={tailwind.style('')}
-      layout={LinearTransition.springify().mass(1).damping(21).stiffness(115)}>
+    <View style={{ width: SIZE, height: SIZE }}>
       <Avatar
-        size={size}
-        initialsClassName={iosList ? 'text-[14px]' : undefined}
-        {...{ src, name, status: status as AvatarStatusType }}
+        size="3xl"
+        name={name}
+        src={src?.uri ? src : undefined}
+        style={{ backgroundColor: highlighted ? colors.primaryContainer : colors.surfaceHigh }}
+        fallback={
+          <Text
+            numberOfLines={1}
+            allowFontScaling={false}
+            style={[
+              brandType.label16,
+              { color: highlighted ? colors.primary : colors.onSurface, textAlign: 'center' },
+            ]}>
+            {getInitials(name) ?? ''}
+          </Text>
+        }
       />
-    </AnimatedNativeView>
+      {dotColor ? (
+        <View
+          style={{
+            position: 'absolute',
+            right: 0,
+            bottom: 0,
+            width: DOT,
+            height: DOT,
+            borderRadius: DOT / 2,
+            borderWidth: 2,
+            borderColor: colors.background,
+            backgroundColor: dotColor,
+          }}
+        />
+      ) : null}
+    </View>
   );
 }, checkIfPropsAreSame);
 

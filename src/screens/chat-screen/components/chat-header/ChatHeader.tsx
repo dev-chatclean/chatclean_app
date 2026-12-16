@@ -1,9 +1,11 @@
 import { useTailwind } from '@/theme/useTailwind';
 import React, { useMemo } from 'react';
-import { ImageSourcePropType, Keyboard, Pressable } from 'react-native';
+import { ImageSourcePropType, Keyboard, Pressable, StatusBar, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { Avatar, Icon } from '@/components-next';
+import { Avatar, Icon, getInitials } from '@/components-next';
+import { BrandIcon } from '@/components-next/brand';
+import { brandType, useBrandColors } from '@/theme/brand';
 import {
   ChevronLeft,
   CheckCircleIcon,
@@ -20,11 +22,10 @@ import { ChatDropdownMenu, DashboardList } from './DropdownMenu';
 import { SLAEvent } from '@/types/common';
 import { useRefsContext } from '@/context';
 import { SlaEvents } from './SlaEvents';
-import { IOS_DESIGN, useIOSListText, useSideTabBarLayout } from '@/utils';
+import { IOS_DESIGN, useSideTabBarLayout } from '@/utils';
 import { useIsInDetailPane, useSplitView } from '@/navigation/split/SplitViewContext';
 import { useSideToolbar } from '@/context';
 import { SideToolbarButton } from '@/components-next/side-toolbar';
-import { GlassCircleButton } from '@/components-next/side-toolbar/GlassCircleButton';
 import { usePaneRightInset } from '@/navigation/split/usePaneRightInset';
 import { useIsColumnOpen } from '@/navigation/split/columnOpenStore';
 import { FloatingSlaPill } from './FloatingSlaPill';
@@ -52,9 +53,43 @@ type ChatHeaderProps = {
   onToggleChatStatus: () => void;
   onTransferPress?: () => void;
   onOpenActions?: () => void;
+  isContactOnline?: boolean;
 };
 
 const TOOLBAR_STROKE = 1.5;
+const HEADER_BUTTON = 36;
+const HEADER_AVATAR = 36;
+
+// ChatClean (CCV2-117): round 36pt button of the green chat header.
+const HeaderButton = ({
+  label,
+  onPress,
+  disabled,
+  children,
+}: {
+  label: string;
+  onPress?: () => void;
+  disabled?: boolean;
+  children: React.ReactNode;
+}) => (
+  <Pressable
+    accessibilityRole="button"
+    accessibilityLabel={label}
+    hitSlop={4}
+    disabled={disabled}
+    onPress={onPress}
+    style={({ pressed }) => ({
+      width: HEADER_BUTTON,
+      height: HEADER_BUTTON,
+      borderRadius: HEADER_BUTTON / 2,
+      alignItems: 'center',
+      justifyContent: 'center',
+      opacity: disabled ? 0.4 : 1,
+      backgroundColor: pressed ? 'rgba(255, 255, 255, 0.12)' : 'transparent',
+    })}>
+    {children}
+  </Pressable>
+);
 
 const SLA_SHEET_SIZE = IOS_DESIGN
   ? { autoSize: true, maxWidth: 440 }
@@ -83,9 +118,10 @@ export const ChatHeader = ({
   onToggleChatStatus,
   onTransferPress,
   onOpenActions,
+  isContactOnline = false,
 }: ChatHeaderProps) => {
   const tailwind = useTailwind();
-  const iosList = useIOSListText();
+  const colors = useBrandColors();
   const { slaEventsSheetRef } = useRefsContext();
 
   const isInPane = useIsInDetailPane();
@@ -300,266 +336,140 @@ export const ChatHeader = ({
     );
   }
 
-  if (IOS_DESIGN) {
-    const slaLabel = hasSla && slaType ? (slaTime ? `${slaType}: ${slaTime}` : slaType) : null;
-    return (
-      <Animated.View style={tailwind.style('z-10')}>
-        <Animated.View style={tailwind.style('flex-row items-center gap-2 px-4 pt-1 pb-3')}>
-          <GlassCircleButton
-            icon={
-              <ChevronLeft stroke={tailwind.color('text-gray-950')} strokeWidth={TOOLBAR_STROKE} />
-            }
-            onPress={isOnActionsPage ? () => chatPagerView.current?.setPage(0) : onBackPress}
-            accessibilityLabel={i18n.t(
-              isOnActionsPage ? 'CONVERSATION.HEADER.BACK_TO_MESSAGES' : 'CONVERSATION.HEADER.BACK',
-            )}
-          />
-          <Pressable
-            onPress={onContactDetailsPress}
-            accessibilityRole="button"
-            style={[tailwind.style('flex-1 flex-row items-center gap-2.5 ml-1')]}>
-            <Avatar size="xl" initialsClassName="text-[11px]" src={imageSrc} name={name} />
-            <Animated.View style={tailwind.style('flex-1')}>
-              <Animated.Text
-                numberOfLines={1}
-                style={tailwind.style(
-                  'text-[17px] leading-[22px] font-inter-semibold-20 text-gray-950',
-                )}>
-                {name}
-              </Animated.Text>
-              {inboxName ? (
-                <Animated.View style={tailwind.style('flex-row items-center gap-1')}>
-                  {channelIcon ? <Icon icon={channelIcon} size={13} /> : null}
-                  {inboxName ? (
-                    <Animated.Text
-                      numberOfLines={1}
-                      style={tailwind.style(
-                        'flex-shrink text-[13px] leading-[18px] font-inter-normal-20 text-gray-700',
-                      )}>
-                      {inboxName}
-                    </Animated.Text>
-                  ) : null}
-                </Animated.View>
-              ) : null}
-            </Animated.View>
-          </Pressable>
-          {isOnActionsPage ? null : (
-            <>
-              {showCallButton ? (
-                <GlassCircleButton
-                  icon={
-                    <PhoneOutlineIcon
-                      stroke={tailwind.color('text-gray-950')}
-                      strokeWidth={TOOLBAR_STROKE}
-                    />
-                  }
-                  iconSize={22}
-                  onPress={onCallPress}
-                  disabled={isCallDisabled}
-                  accessibilityLabel={i18n.t('CONTACT_DETAILS.CALL')}
-                />
-              ) : null}
-              <GlassCircleButton
-                icon={
-                  isOpen ? (
-                    <CheckCircleIcon
-                      stroke={tailwind.color('text-gray-950')}
-                      strokeWidth={TOOLBAR_STROKE}
-                    />
-                  ) : (
-                    <ReopenCircleIcon
-                      stroke={tailwind.color('text-gray-950')}
-                      strokeWidth={TOOLBAR_STROKE}
-                    />
-                  )
-                }
-                iconSize={22}
-                onPress={onToggleChatStatus}
-                accessibilityLabel={statusLabel}
-              />
-              {paneMenuList.length === 0 && onOpenActions ? (
-                <GlassCircleButton
-                  icon={
-                    <InfoCircleIcon
-                      stroke={tailwind.color('text-gray-950')}
-                      strokeWidth={TOOLBAR_STROKE}
-                    />
-                  }
-                  iconSize={22}
-                  onPress={onOpenActions}
-                  accessibilityLabel={i18n.t('CONVERSATION_ACTION.TITLE')}
-                />
-              ) : null}
-              {paneMenuList.length > 0 ? (
-                <ChatDropdownMenu dropdownMenuList={dashboardsList} plainTrigger>
-                  <GlassCircleButton
-                    icon={<Overflow stroke={tailwind.color('text-gray-950')} strokeWidth={1.3} />}
-                    iconSize={22}
-                    accessibilityLabel={i18n.t('CONVERSATION.HEADER.MORE')}
-                  />
-                </ChatDropdownMenu>
-              ) : null}
-            </>
-          )}
-        </Animated.View>
-        {slaLabel && !isOnActionsPage ? (
-          <FloatingSlaPill
-            label={slaLabel}
-            isMissed={!!isSlaMissed}
-            onPress={toggleSlaEventsSheet}
-          />
-        ) : null}
-        <Sheet ref={slaEventsSheetRef} {...SLA_SHEET_SIZE}>
-          <SlaEvents slaEvents={slaEvents} statusText={statusText ?? ''} isMissed={isSlaMissed} />
-        </Sheet>
-      </Animated.View>
-    );
-  }
-
+  // ChatClean (CCV2-117): green Figma header on phones: back, avatar with name and channel,
+  // then transfer, resolve and more.
+  const slaLabel = hasSla && slaType ? (slaTime ? `${slaType}: ${slaTime}` : slaType) : null;
+  const subtitle = [inboxName, isContactOnline ? i18n.t('CHATCLEAN.CHAT.ONLINE') : null]
+    .filter(Boolean)
+    .join(' · ');
+  const ink = colors.onChatHeader;
   return (
-    <Animated.View
-      style={[
-        tailwind.style('bg-white rounded-b-3xl'),
-        {
-          shadowColor: '#10231A',
-          shadowOffset: { width: 0, height: 4 },
-          shadowRadius: 12,
-          shadowOpacity: 0.06,
-          elevation: 3,
-          zIndex: 1,
-        },
-      ]}>
-      <Animated.View style={tailwind.style('flex flex-row items-center gap-3 px-4 pt-2 pb-[13px]')}>
-        {actionsInToolbar ? null : (
-          <Pressable
-            hitSlop={8}
-            style={tailwind.style('h-6 w-6 justify-center items-start')}
-            onPress={onBackPress}>
-            <Icon icon={<ChevronLeft />} size={24} />
-          </Pressable>
-        )}
+    <Animated.View style={{ zIndex: 10, backgroundColor: colors.chatHeader }}>
+      <StatusBar barStyle="light-content" backgroundColor={colors.chatHeader} />
+      <Animated.View
+        style={{
+          minHeight: 52,
+          paddingVertical: 6,
+          paddingHorizontal: 8,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 2,
+          borderBottomWidth: 1,
+          borderBottomColor: colors.outline,
+        }}>
+        <HeaderButton
+          label={i18n.t(
+            isOnActionsPage ? 'CONVERSATION.HEADER.BACK_TO_MESSAGES' : 'CONVERSATION.HEADER.BACK',
+          )}
+          onPress={isOnActionsPage ? () => chatPagerView.current?.setPage(0) : onBackPress}>
+          <BrandIcon name="arrowBack" size={24} color={ink} />
+        </HeaderButton>
         <Pressable
           onPress={onContactDetailsPress}
-          style={tailwind.style('flex flex-row items-center gap-2 flex-1')}>
-          <Avatar
-            size={iosList ? 'xl' : 'md'}
-            initialsClassName={iosList ? 'text-[11px]' : undefined}
-            src={imageSrc}
-            name={name}
-          />
-          <Animated.Text
-            numberOfLines={1}
-            style={tailwind.style(
-              'flex-shrink text-[17px] font-inter-medium-24 tracking-[0.34px] text-gray-950',
-            )}>
-            {name}
-          </Animated.Text>
-        </Pressable>
-        {showCallButton && (
-          <Pressable
-            hitSlop={8}
-            disabled={isCallDisabled}
-            accessibilityRole="button"
-            onPress={onCallPress}
-            style={tailwind.style(
-              'h-8 w-8 items-center justify-center',
-              isCallDisabled ? 'opacity-40' : '',
-            )}>
-            <Icon
-              icon={
-                <PhoneOutlineIcon
-                  stroke={tailwind.color('text-gray-950')}
-                  strokeWidth={TOOLBAR_STROKE}
-                />
+          accessibilityRole="button"
+          style={({ pressed }) => ({
+            flex: 1,
+            minWidth: 0,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 8,
+            paddingVertical: 2,
+            paddingHorizontal: 4,
+            borderRadius: 16,
+            backgroundColor: pressed ? 'rgba(255, 255, 255, 0.08)' : 'transparent',
+          })}>
+          <View style={{ width: HEADER_AVATAR, height: HEADER_AVATAR }}>
+            <Avatar
+              size="xl"
+              src={imageSrc}
+              name={name}
+              style={{
+                width: HEADER_AVATAR,
+                height: HEADER_AVATAR,
+                borderRadius: HEADER_AVATAR / 2,
+                backgroundColor: colors.chatHeaderAvatar,
+              }}
+              fallback={
+                <Text
+                  numberOfLines={1}
+                  allowFontScaling={false}
+                  style={[brandType.label14, { color: colors.onChatHeaderAvatar }]}>
+                  {getInitials(name) ?? ''}
+                </Text>
               }
-              size={24}
             />
-          </Pressable>
-        )}
-        {!actionsInToolbar && dashboardsList.length > 0 && (
-          <Animated.View style={tailwind.style('h-8 w-8 items-center justify-center')}>
-            <ChatDropdownMenu dropdownMenuList={dashboardsList}>
-              <Icon icon={<Overflow strokeWidth={2} />} size={24} />
-            </ChatDropdownMenu>
-          </Animated.View>
+            {isContactOnline ? (
+              <View
+                style={{
+                  position: 'absolute',
+                  right: -1,
+                  bottom: -1,
+                  width: 10,
+                  height: 10,
+                  borderRadius: 5,
+                  borderWidth: 2,
+                  borderColor: colors.chatHeader,
+                  backgroundColor: colors.chatHeaderAccent,
+                }}
+              />
+            ) : null}
+          </View>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text numberOfLines={1} style={[brandType.label16, { color: ink }]}>
+              {name}
+            </Text>
+            {subtitle ? (
+              <Text
+                numberOfLines={1}
+                style={[brandType.label11, { color: colors.onChatHeaderVariant }]}>
+                {subtitle}
+              </Text>
+            ) : null}
+          </View>
+        </Pressable>
+        {isOnActionsPage ? null : (
+          <>
+            {showCallButton ? (
+              <HeaderButton
+                label={i18n.t('CONTACT_DETAILS.CALL')}
+                onPress={onCallPress}
+                disabled={isCallDisabled}>
+                <PhoneOutlineIcon stroke={ink} strokeWidth={TOOLBAR_STROKE} />
+              </HeaderButton>
+            ) : null}
+            {onTransferPress ? (
+              <HeaderButton label={i18n.t('CHATCLEAN.TRANSFER.ACTION')} onPress={onTransferPress}>
+                <BrandIcon name="transfer" size={24} color={ink} />
+              </HeaderButton>
+            ) : null}
+            <HeaderButton label={statusLabel} onPress={onToggleChatStatus}>
+              <BrandIcon
+                name={isOpen ? 'resolve' : 'sync'}
+                size={24}
+                color={colors.chatHeaderAccent}
+              />
+            </HeaderButton>
+            {dashboardsList.length > 0 ? (
+              <ChatDropdownMenu dropdownMenuList={dashboardsList} plainTrigger>
+                <View
+                  accessibilityRole="button"
+                  accessibilityLabel={i18n.t('CONVERSATION.HEADER.MORE')}
+                  style={{
+                    width: HEADER_BUTTON,
+                    height: HEADER_BUTTON,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}>
+                  <BrandIcon name="moreVert" size={24} color={ink} />
+                </View>
+              </ChatDropdownMenu>
+            ) : null}
+          </>
         )}
       </Animated.View>
-
-      {showDetailsRow && (
-        <Animated.View
-          style={tailwind.style(
-            'flex flex-row items-center justify-between gap-3 px-[15px] pb-[13px]',
-          )}>
-          {inboxName ? (
-            <Animated.View
-              style={tailwind.style(
-                'flex-shrink flex-row items-center gap-1.5 h-8 pl-2 pr-3 rounded-lg bg-white border border-gray-300',
-              )}>
-              {channelIcon ? <Icon icon={channelIcon} size={16} /> : null}
-              <Animated.Text
-                numberOfLines={1}
-                style={tailwind.style(
-                  'flex-shrink max-w-[160px] text-[15px] font-inter-normal-20 tracking-[0.3px] text-gray-950',
-                )}>
-                {inboxName}
-              </Animated.Text>
-            </Animated.View>
-          ) : (
-            <Animated.View />
-          )}
-
-          <Animated.View style={tailwind.style('flex flex-row items-center gap-[11px]')}>
-            {hasSla && (
-              <Pressable
-                hitSlop={4}
-                onPress={toggleSlaEventsSheet}
-                style={tailwind.style(
-                  'flex-row items-center gap-1.5 h-8 pl-[9px] pr-3 rounded-lg bg-gray-100',
-                )}>
-                <Icon icon={<SLAIcon color={isSlaMissed ? '#E13D45' : '#858585'} />} size={16} />
-                {slaType ? (
-                  <Animated.Text
-                    style={tailwind.style(
-                      'text-[15px] font-inter-medium-24 tracking-[0.225px]',
-                      isSlaMissed ? 'text-ruby-800' : 'text-gray-950',
-                    )}>
-                    {slaType}
-                  </Animated.Text>
-                ) : null}
-              </Pressable>
-            )}
-            {/* ChatClean (CCV2-117): Transfer and Close side by side, close as the main action. */}
-            {actionsInToolbar || !onTransferPress ? null : (
-              <Pressable
-                hitSlop={4}
-                accessibilityRole="button"
-                onPress={onTransferPress}
-                style={tailwind.style(
-                  'flex-row items-center h-9 px-3.5 rounded-xl bg-white border border-gray-300',
-                )}>
-                <Animated.Text
-                  style={tailwind.style('text-[14px] font-inter-580-24 text-gray-950')}>
-                  {i18n.t('CHATCLEAN.TRANSFER.ACTION')}
-                </Animated.Text>
-              </Pressable>
-            )}
-            {actionsInToolbar ? null : (
-              <Pressable
-                hitSlop={4}
-                accessibilityRole="button"
-                onPress={onToggleChatStatus}
-                style={[
-                  tailwind.style('flex-row items-center h-9 px-3.5 rounded-xl'),
-                  { backgroundColor: isOpen ? '#237A3E' : '#0E3B22' },
-                ]}>
-                <Animated.Text style={tailwind.style('text-[14px] font-inter-580-24 text-white')}>
-                  {statusLabel}
-                </Animated.Text>
-              </Pressable>
-            )}
-          </Animated.View>
-        </Animated.View>
-      )}
+      {slaLabel && !isOnActionsPage ? (
+        <FloatingSlaPill label={slaLabel} isMissed={!!isSlaMissed} onPress={toggleSlaEventsSheet} />
+      ) : null}
       <Sheet ref={slaEventsSheetRef} {...SLA_SHEET_SIZE}>
         <SlaEvents slaEvents={slaEvents} statusText={statusText ?? ''} isMissed={isSlaMissed} />
       </Sheet>

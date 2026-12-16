@@ -17,6 +17,8 @@ import { selectAttachments } from '@/store/conversation/sendMessageSlice';
 import { Animated } from 'react-native';
 import { getGroupedMessages, isAnEmailChannel } from '@/utils';
 import { MessagesList } from './MessagesList';
+import { ChatBackdrop } from './ChatBackdrop';
+import { useBrandColors } from '@/theme/brand';
 import { useScrollToMessage } from './useScrollToMessage';
 import { useTailwind } from '@/theme/useTailwind';
 import { conversationParticipantActions } from '@/store/conversation-participant/conversationParticipantActions';
@@ -87,6 +89,7 @@ const PlatformSpecificKeyboardWrapperComponent =
 
 export const MessagesListContainer = () => {
   const tailwind = useTailwind();
+  const colors = useBrandColors();
   const paneRightInset = usePaneRightInset();
   const [appState, setAppState] = useState(AppState.currentState);
   const { conversationId, messageId, scrollToMessageId, setScrollToMessageId } =
@@ -326,16 +329,21 @@ export const MessagesListContainer = () => {
   // target lands on a recoverable empty state instead of a permanent spinner.
   if (messageId && isSearchLoading) {
     return (
-      <View style={tailwind.style('flex-1 bg-white justify-center items-center')}>
-        <ActivityIndicator />
+      <View
+        style={[
+          tailwind.style('flex-1 justify-center items-center'),
+          { backgroundColor: colors.chatBackground },
+        ]}>
+        <ActivityIndicator color={colors.primary} />
       </View>
     );
   }
 
   return (
     <PlatformSpecificKeyboardWrapperComponent
-      style={tailwind.style('flex-1 bg-white')}
+      style={tailwind.style('flex-1')}
       interpolator="linear">
+      <ChatBackdrop />
       <View
         style={[
           tailwind.style('flex-1'),
@@ -359,8 +367,11 @@ export const MessagesListContainer = () => {
       {!isListVisible && messageId && (
         <View
           pointerEvents="none"
-          style={tailwind.style('flex-1 bg-white justify-center items-center absolute inset-0')}>
-          <ActivityIndicator />
+          style={[
+            tailwind.style('flex-1 justify-center items-center absolute inset-0'),
+            { backgroundColor: colors.chatBackground },
+          ]}>
+          <ActivityIndicator color={colors.primary} />
         </View>
       )}
     </PlatformSpecificKeyboardWrapperComponent>

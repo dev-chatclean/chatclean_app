@@ -5,7 +5,6 @@ import { StackActions, useNavigation } from '@react-navigation/native';
 import Animated, { SharedValue } from 'react-native-reanimated';
 
 import { useRefsContext } from '@/context';
-import { ContainerWidthContext, useContainerWidth } from '@/context/ContainerWidthContext';
 import { useAppDispatch, useAppSelector } from '@/hooks';
 import { Conversation } from '@/types';
 import {
@@ -31,6 +30,7 @@ import { MarkAsRead } from '@/svg-icons';
 import i18n from '@/i18n';
 import { useSplitView } from '@/navigation/split/SplitViewContext';
 import { SelectedRowBackground } from '@/navigation/split/SelectedRowBackground';
+import { useBrandColors } from '@/theme/brand';
 
 type ConversationItemContainerProps = {
   conversationItem: Conversation;
@@ -69,13 +69,9 @@ const StatusComponent = React.memo(() => {
   );
 });
 
-// Horizontal margin of the card (mx-3 on both sides).
-const CARD_INSET = 24;
-
 export const ConversationItemContainer = memo((props: ConversationItemContainerProps) => {
   const { conversationItem, index, openedRowIndex, nextConversationId } = props;
-  const tailwind = useTailwind();
-  const listWidth = useContainerWidth();
+  const colors = useBrandColors();
   const {
     meta: {
       sender: { name: senderName, thumbnail: senderThumbnail, id: contactId },
@@ -183,35 +179,38 @@ export const ConversationItemContainer = memo((props: ConversationItemContainerP
     additionalAttributes,
     allLabels,
     typingText: typingText as string | undefined,
+    status,
   };
 
-  // ChatClean (CCV2-117): each conversation is a rounded card; the swipe actions stay inside it.
+  // ChatClean (CCV2-117): edge-to-edge rows split by a hairline, as in the Figma list.
   return (
-    <Animated.View style={tailwind.style('mx-3 my-1 rounded-2xl overflow-hidden')}>
-      <ContainerWidthContext.Provider value={listWidth - CARD_INSET}>
-        <Swipeable
-          spacing={27}
-          leftElement={unreadCount > 0 ? <ReadComponent /> : <UnreadComponent />}
-          rightElement={<StatusComponent />}
-          handleLeftElementPress={markMessageReadOrUnread}
-          handleOnLeftOverswiped={markMessageReadOrUnread}
-          handleRightElementPress={onStatusAction}
-          handleOnRightOverswiped={onStatusAction}
-          handleLongPress={onLongPressAction}
-          handlePress={onPressAction}
-          triggerOverswipeOnFlick
-          {...{ index, openedRowIndex }}>
-          <SelectedRowBackground
-            selected={currentState !== 'Select' && splitView?.selectedConversationId === id}
-            beforeSelected={
-              currentState !== 'Select' &&
-              !!nextConversationId &&
-              splitView?.selectedConversationId === nextConversationId
-            }>
-            <ConversationItem {...viewProps} />
-          </SelectedRowBackground>
-        </Swipeable>
-      </ContainerWidthContext.Provider>
+    <Animated.View
+      style={index > 0 ? { borderTopWidth: 1, borderTopColor: colors.outlineSoft } : undefined}>
+      <Swipeable
+        spacing={27}
+        leftElement={unreadCount > 0 ? <ReadComponent /> : <UnreadComponent />}
+        rightElement={<StatusComponent />}
+        rightElementBgColor={`bg-[${colors.bar}]`}
+        cellBackgroundColor={colors.background}
+        pressedBackgroundColor={colors.surfaceHigh}
+        handleLeftElementPress={markMessageReadOrUnread}
+        handleOnLeftOverswiped={markMessageReadOrUnread}
+        handleRightElementPress={onStatusAction}
+        handleOnRightOverswiped={onStatusAction}
+        handleLongPress={onLongPressAction}
+        handlePress={onPressAction}
+        triggerOverswipeOnFlick
+        {...{ index, openedRowIndex }}>
+        <SelectedRowBackground
+          selected={currentState !== 'Select' && splitView?.selectedConversationId === id}
+          beforeSelected={
+            currentState !== 'Select' &&
+            !!nextConversationId &&
+            splitView?.selectedConversationId === nextConversationId
+          }>
+          <ConversationItem {...viewProps} />
+        </SelectedRowBackground>
+      </Swipeable>
     </Animated.View>
   );
 });

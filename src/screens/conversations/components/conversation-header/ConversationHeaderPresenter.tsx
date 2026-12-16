@@ -1,25 +1,19 @@
 import { useTailwind } from '@/theme/useTailwind';
 import { useMemo } from 'react';
-import { Pressable, Text, ViewStyle } from 'react-native';
-import Animated, {
-  AnimatedStyle,
-  useAnimatedStyle,
-  useDerivedValue,
-  withDelay,
-  withTiming,
-} from 'react-native-reanimated';
-import { Icon } from '@/components-next/common';
+import { Pressable, Text, View } from 'react-native';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import {
   GlassCircleButton,
   GlassPillButton,
   LargeHeaderTitle,
   SideToolbarButton,
 } from '@/components-next/side-toolbar';
+import { BrandIconButton } from '@/components-next/brand';
 import { useSideToolbar } from '@/context';
-import { CheckedIcon, CloseIcon, FilterIcon, UncheckedIcon, SearchIcon } from '@/svg-icons';
+import { CloseIcon, FilterIcon, SearchIcon } from '@/svg-icons';
 import i18n from '@/i18n';
-import { IOS_DESIGN, useIsSplitLayout, useScaleAnimation } from '@/utils';
-import { useHeaderAnimation } from '@/hooks/useHeaderAnimation';
+import { useIsSplitLayout } from '@/utils';
+import { brandType, useBrandColors } from '@/theme/brand';
 import { ConversationFilterMenu } from '../conversation-filters/ConversationFilterMenu';
 import { SideLayoutListAction } from './SideLayoutListAction';
 
@@ -33,22 +27,11 @@ export type ConversationHeaderPresenterProps = {
   onRightIconPress: () => void;
   onClearFilter: () => void;
   selectedCount?: number;
-};
-
-type RightSectionProps = {
-  currentState: HeaderState;
-  filtersAppliedCount: number;
-  onRightIconPress: () => void;
-};
-
-type LeftSlotProps = {
-  currentState: HeaderState;
-  isSelectedAll: boolean;
-  filtersAppliedCount: number;
-  onLeftIconPress: () => void;
-  onClearFilter: () => void;
-  handlers: Record<string, unknown>;
-  animatedStyle: ViewStyle | AnimatedStyle<ViewStyle>;
+  // ChatClean (CCV2-117): actions of the phone header of the Figma.
+  advancedFiltersCount?: number;
+  onFilterPress?: () => void;
+  onSelectConversations?: () => void;
+  showListActions?: boolean;
 };
 
 const HeaderTitle = () => {
@@ -66,126 +49,127 @@ const HeaderTitle = () => {
   );
 };
 
-const CROSSFADE_MS = 180;
+type BrandHeaderProps = Pick<
+  ConversationHeaderPresenterProps,
+  | 'currentState'
+  | 'isSelectedAll'
+  | 'selectedCount'
+  | 'onLeftIconPress'
+  | 'onRightIconPress'
+  | 'advancedFiltersCount'
+  | 'onFilterPress'
+  | 'onSelectConversations'
+  | 'showListActions'
+>;
 
-const LeftSlot = ({
+// ChatClean (CCV2-117): Figma header: "Conversas" in Alata with filter and more buttons; while
+// picking conversations it turns into close, counter and select all.
+const BrandHeader = ({
   currentState,
   isSelectedAll,
-  filtersAppliedCount,
+  selectedCount = 0,
   onLeftIconPress,
-  onClearFilter,
-  handlers,
-  animatedStyle,
-}: LeftSlotProps) => {
-  const tailwind = useTailwind();
-  const searchActive = currentState === 'none';
-  const clearActive = currentState === 'Filter';
-  const selectActive = currentState === 'Select';
-
-  const searchOpacity = useDerivedValue(
-    () =>
-      withDelay(
-        searchActive ? CROSSFADE_MS : 0,
-        withTiming(searchActive ? 1 : 0, { duration: CROSSFADE_MS }),
-      ),
-    [searchActive],
-  );
-  const clearOpacity = useDerivedValue(
-    () =>
-      withDelay(
-        clearActive ? CROSSFADE_MS : 0,
-        withTiming(clearActive ? 1 : 0, { duration: CROSSFADE_MS }),
-      ),
-    [clearActive],
-  );
-  const selectOpacity = useDerivedValue(
-    () =>
-      withDelay(
-        selectActive ? CROSSFADE_MS : 0,
-        withTiming(selectActive ? 1 : 0, { duration: CROSSFADE_MS }),
-      ),
-    [selectActive],
-  );
-
-  const searchStyle = useAnimatedStyle(() => ({ opacity: searchOpacity.value }));
-  const clearStyle = useAnimatedStyle(() => ({ opacity: clearOpacity.value }));
-  const selectStyle = useAnimatedStyle(() => ({ opacity: selectOpacity.value }));
-
-  return (
-    <Animated.View style={tailwind.style('flex-1 h-6')}>
-      <Animated.View
-        style={[tailwind.style('absolute inset-0 flex-row items-center'), searchStyle]}
-        pointerEvents={searchActive ? 'auto' : 'none'}>
-        <Pressable onPress={onLeftIconPress} hitSlop={16}>
-          <Icon size={24} icon={<SearchIcon stroke={tailwind.color('text-gray-800')} />} />
-        </Pressable>
-      </Animated.View>
-
-      <Animated.View
-        style={[tailwind.style('absolute inset-0 flex-row items-center'), selectStyle]}
-        pointerEvents={selectActive ? 'auto' : 'none'}>
-        <Pressable onPress={onLeftIconPress} hitSlop={16}>
-          <Icon
-            size={24}
-            icon={
-              isSelectedAll ? (
-                <CheckedIcon />
-              ) : (
-                <UncheckedIcon stroke={tailwind.color('text-gray-800')} />
-              )
-            }
-          />
-        </Pressable>
-      </Animated.View>
-
-      <Animated.View
-        style={[tailwind.style('absolute inset-0 flex-row items-center'), clearStyle]}
-        pointerEvents={clearActive ? 'auto' : 'none'}>
-        <Pressable onPress={onClearFilter} disabled={filtersAppliedCount === 0} {...handlers}>
-          <Animated.View style={animatedStyle}>
-            <Text
-              style={tailwind.style(
-                'text-md font-inter-medium-24 leading-[17px] tracking-[0.24px]',
-                filtersAppliedCount === 0 ? 'text-gray-700' : 'text-blue-800',
-              )}>
-              {i18n.t('CONVERSATION.HEADER.CLEAR_FILTER')}
-              {filtersAppliedCount > 0 ? ` (${filtersAppliedCount})` : ''}
-            </Text>
-          </Animated.View>
-        </Pressable>
-      </Animated.View>
-    </Animated.View>
-  );
-};
-
-const RightSection = ({
-  currentState,
-  filtersAppliedCount,
   onRightIconPress,
-}: RightSectionProps) => {
-  const tailwind = useTailwind();
-  const { entering, exiting } = useHeaderAnimation();
+  advancedFiltersCount = 0,
+  onFilterPress,
+  onSelectConversations,
+  showListActions = true,
+}: BrandHeaderProps) => {
+  const colors = useBrandColors();
+
+  if (currentState === 'Select') {
+    return (
+      <Animated.View
+        entering={FadeIn.duration(180)}
+        style={{
+          height: 56,
+          paddingHorizontal: 8,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 4,
+        }}>
+        <BrandIconButton
+          icon="close"
+          label={i18n.t('CONVERSATION.HEADER.CLOSE')}
+          color={colors.onSurface}
+          onPress={onRightIconPress}
+        />
+        <Text
+          numberOfLines={1}
+          accessibilityRole="header"
+          style={[brandType.title22, { flex: 1, color: colors.onSurface }]}>
+          {selectedCount > 0
+            ? i18n.t('CONVERSATION.HEADER.SELECTED_COUNT', { count: selectedCount })
+            : i18n.t('CONVERSATION.HEADER.SELECT_ITEMS')}
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          onPress={onLeftIconPress}
+          hitSlop={8}
+          style={{ paddingHorizontal: 8, paddingVertical: 6 }}>
+          <Text style={[brandType.label14, { color: colors.primary }]}>
+            {i18n.t(
+              isSelectedAll
+                ? 'CONVERSATION.HEADER.DESELECT_ALL'
+                : 'CONVERSATION.HEADER.SELECT_ALL_TITLE',
+            )}
+          </Text>
+        </Pressable>
+      </Animated.View>
+    );
+  }
 
   return (
-    <Animated.View style={tailwind.style('flex-1 items-end')}>
-      <Pressable onPress={onRightIconPress} hitSlop={16}>
-        {currentState === 'Filter' || currentState === 'Select' ? (
-          <Animated.View exiting={exiting} entering={entering}>
-            <Icon size={24} icon={<CloseIcon />} />
-          </Animated.View>
-        ) : (
-          <Animated.View exiting={exiting} entering={entering}>
-            {filtersAppliedCount > 0 && (
-              <Animated.View
-                style={tailwind.style(
-                  'absolute z-10 -right-0.5 h-2.5 w-2.5 rounded-full bg-blue-800',
-                )}
-              />
-            )}
-            <Icon size={24} icon={<FilterIcon />} />
-          </Animated.View>
-        )}
-      </Pressable>
+    <Animated.View
+      entering={FadeIn.duration(180)}
+      style={{
+        height: 56,
+        paddingLeft: 16,
+        paddingRight: 12,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+      }}>
+      <Text accessibilityRole="header" style={[brandType.title24, { color: colors.onSurface }]}>
+        {i18n.t('CONVERSATION.HEADER.TITLE')}
+      </Text>
+      {showListActions ? (
+        <Animated.View
+          entering={FadeIn.duration(180)}
+          exiting={FadeOut.duration(120)}
+          style={{ flexDirection: 'row', gap: 4 }}>
+          <View>
+            <BrandIconButton
+              icon="tune"
+              label={i18n.t('CHATCLEAN.FILTERS.TITLE')}
+              onPress={onFilterPress}
+            />
+            {advancedFiltersCount > 0 ? (
+              <View
+                pointerEvents="none"
+                style={{
+                  position: 'absolute',
+                  top: 4,
+                  right: 4,
+                  minWidth: 16,
+                  height: 16,
+                  paddingHorizontal: 4,
+                  borderRadius: 8,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: colors.primary,
+                }}>
+                <Text style={[brandType.label11, { color: colors.onPrimary }]}>
+                  {advancedFiltersCount}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+          <ConversationFilterMenu onSelectConversations={onSelectConversations}>
+            <BrandIconButton icon="moreVert" label={i18n.t('CONVERSATION.HEADER.MORE')} />
+          </ConversationFilterMenu>
+        </Animated.View>
+      ) : null}
     </Animated.View>
   );
 };
@@ -198,9 +182,12 @@ export const ConversationHeaderPresenter = ({
   onRightIconPress,
   onClearFilter,
   selectedCount = 0,
+  advancedFiltersCount,
+  onFilterPress,
+  onSelectConversations,
+  showListActions,
 }: ConversationHeaderPresenterProps) => {
   const tailwind = useTailwind();
-  const { handlers, animatedStyle } = useScaleAnimation();
   const isModal = currentState === 'Filter' || currentState === 'Select';
 
   const isSplit = useIsSplitLayout();
@@ -232,7 +219,7 @@ export const ConversationHeaderPresenter = ({
   );
   const isSideLayout = useSideToolbar(actionItems, !isSplit);
 
-  if ((isSplit || (IOS_DESIGN && !isSideLayout)) && currentState === 'Select') {
+  if (isSplit && currentState === 'Select') {
     return (
       <Animated.View style={tailwind.style('flex flex-row items-center px-4 pt-1 pb-3')}>
         <Animated.View style={tailwind.style('w-[124px] flex-row items-center')}>
@@ -262,7 +249,7 @@ export const ConversationHeaderPresenter = ({
     );
   }
 
-  if (isSplit || (IOS_DESIGN && !isSideLayout)) {
+  if (isSplit) {
     return (
       <Animated.View style={tailwind.style('flex flex-row items-center px-4 pt-1 pb-3')}>
         <Animated.View style={tailwind.style('w-24 flex-row items-center')}>
@@ -327,23 +314,18 @@ export const ConversationHeaderPresenter = ({
   }
 
   return (
-    <Animated.View
-      style={[tailwind.style('flex flex-row justify-between items-center px-4 pt-2 pb-[12px]')]}>
-      <LeftSlot
-        currentState={currentState}
-        isSelectedAll={isSelectedAll}
-        filtersAppliedCount={filtersAppliedCount}
-        onLeftIconPress={onLeftIconPress}
-        onClearFilter={onClearFilter}
-        handlers={handlers}
-        animatedStyle={animatedStyle}
-      />
-      <HeaderTitle />
-      <RightSection
-        currentState={currentState}
-        filtersAppliedCount={filtersAppliedCount}
-        onRightIconPress={onRightIconPress}
-      />
-    </Animated.View>
+    <BrandHeader
+      {...{
+        currentState,
+        isSelectedAll,
+        selectedCount,
+        onLeftIconPress,
+        onRightIconPress,
+        advancedFiltersCount,
+        onFilterPress,
+        onSelectConversations,
+        showListActions,
+      }}
+    />
   );
 };

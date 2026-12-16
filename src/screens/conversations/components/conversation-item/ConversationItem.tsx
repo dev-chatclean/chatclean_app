@@ -1,9 +1,7 @@
-import { useTailwind } from '@/theme/useTailwind';
 /* eslint-disable react/display-name */
 import React, { memo } from 'react';
-import { ImageURISource } from 'react-native';
+import { ImageURISource, View } from 'react-native';
 
-import { NativeView } from '@/components-next/native-components';
 import {
   Agent,
   AvailabilityStatus,
@@ -18,7 +16,6 @@ import { ConversationAvatar } from './ConversationAvatar';
 import { ConversationItemDetail } from './ConversationItemDetail';
 import { ConversationSelect } from './ConversationSelect';
 import { SLA, SLAEvent } from '@/types/common/SLA';
-import { useIOSListText } from '@/utils';
 
 export type ConversationItemProps = {
   // Basic info
@@ -61,8 +58,10 @@ export type ConversationItemProps = {
   allLabels: Label[];
 
   typingText?: string;
+  status?: string;
 };
 
+// ChatClean (CCV2-117): 72pt list row of the Figma: 48pt avatar, name and time, one-line preview.
 export const ConversationItem = memo(
   ({
     id,
@@ -89,21 +88,25 @@ export const ConversationItem = memo(
     additionalAttributes,
     allLabels,
     typingText,
+    status,
   }: ConversationItemProps) => {
-    const tailwind = useTailwind();
-    const iosList = useIOSListText();
     return (
-      <NativeView
-        style={tailwind.style('gap-3 flex-row justify-between', iosList ? 'pl-4 pr-1.5' : 'px-3')}>
-        <NativeView style={tailwind.style('py-3 flex flex-row')}>
-          <ConversationSelect {...{ isSelected, currentState }} />
-          <ConversationAvatar
-            src={{ uri: senderThumbnail } as ImageURISource}
-            name={senderName || ''}
-            status={isTyping ? 'typing' : availabilityStatus || 'offline'}
-          />
-        </NativeView>
-
+      <View
+        style={{
+          minHeight: 72,
+          paddingVertical: 12,
+          paddingHorizontal: 16,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 12,
+        }}>
+        <ConversationSelect {...{ isSelected, currentState }} />
+        <ConversationAvatar
+          src={{ uri: senderThumbnail } as ImageURISource}
+          name={senderName || ''}
+          status={isTyping ? 'typing' : availabilityStatus || 'offline'}
+          highlighted={unreadCount > 0}
+        />
         <ConversationItemDetail
           {...{
             id,
@@ -126,9 +129,10 @@ export const ConversationItem = memo(
             currentState,
             allLabels,
             typingText,
+            status,
           }}
         />
-      </NativeView>
+      </View>
     );
   },
 );

@@ -103,6 +103,9 @@ export type SwipeableProps = {
    * @default 'bg-green-800'
    */
   rightElementBgColor?: string;
+  // ChatClean (CCV2-117): raw colours of the cell and of the cell while pressed.
+  cellBackgroundColor?: string;
+  pressedBackgroundColor?: string;
 };
 
 // eslint-disable-next-line react/display-name
@@ -126,6 +129,8 @@ export const Swipeable = forwardRef((props: SwipeableProps, _ref) => {
     noOfPointers = 1,
     leftElementBgColor = 'bg-blue-800',
     rightElementBgColor = 'bg-green-800',
+    cellBackgroundColor,
+    pressedBackgroundColor,
   } = props;
 
   const hapticWarning = useHaptic('success');
@@ -135,8 +140,8 @@ export const Swipeable = forwardRef((props: SwipeableProps, _ref) => {
   const isGestureActive = useSharedValue(false);
 
   const maxTranslation = WIDTH * 0.6;
-  const cellBackground = tailwind.color('bg-white') as string;
-  const tappedBgStyle = tailwind.color('bg-gray-200') as string;
+  const cellBackground = cellBackgroundColor ?? (tailwind.color('bg-white') as string);
+  const tappedBgStyle = pressedBackgroundColor ?? (tailwind.color('bg-gray-200') as string);
   const maxSnapPointLeft = -maxTranslation;
   const maxSnapPointRight = maxTranslation;
 

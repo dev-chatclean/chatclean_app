@@ -394,33 +394,44 @@
       "ERROR": "Não foi possível fechar o atendimento. Tente de novo."
     },
     "LOGIN": {
-      "SERVER": "Servidor"
+      "SERVER": "Servidor",
+      "EMAIL_LABEL": "E-mail",
+      "EMAIL_PLACEHOLDER": "voce@empresa.com.br",
+      "PASSWORD_PLACEHOLDER": "Sua senha",
+      "SHOW_PASSWORD": "Mostrar senha",
+      "HIDE_PASSWORD": "Ocultar senha",
+      "CHANGE_SERVER": "Alterar servidor",
+      "OR": "ou"
     },
     "HOME": {
       "GOOD_MORNING": "Bom dia",
       "GOOD_AFTERNOON": "Boa tarde",
       "GOOD_EVENING": "Boa noite",
-      "MINE": "Minhas conversas",
-      "UNASSIGNED": "Sem responsável",
-      "ALL": "Todas as conversas",
-      "OPEN_COUNT": {
-        "one": "%{count} aberta",
-        "other": "%{count} abertas"
+      "NOTIFICATIONS": "Notificações",
+      "PROFILE": "Perfil de %{name}",
+      "SERVICE_TITLE": "Atendimentos",
+      "PERIOD_TODAY": "Hoje",
+      "PERIOD_7D": "7d",
+      "PERIOD_30D": "30d",
+      "AVG_TIME": "Tempo médio: %{time}",
+      "OPEN_WITH_YOU": "Abertas com você",
+      "QUEUE": "Fila ativa",
+      "OPEN_LABEL": "abertas",
+      "UNASSIGNED_COUNT": {
+        "one": "%{count} não atribuída",
+        "other": "%{count} não atribuídas"
       },
-      "WAITING_COUNT": {
-        "one": "%{count} aguardando",
-        "other": "%{count} aguardando"
+      "DEALS_COUNT": {
+        "one": "%{count} negócio",
+        "other": "%{count} negócios"
       },
-      "UNREAD_COUNT": {
-        "one": "%{count} não lida",
-        "other": "%{count} não lidas"
-      },
+      "UNASSIGNED_CHIP": "Não atribuídas",
+      "CONTACTS": "Contatos",
       "RECENT_DEALS": "Negócios recentes",
-      "RECENT_CONVERSATIONS": "Atendimentos recentes",
-      "SEE_ALL": "Ver todos",
+      "SEE_FUNNEL": "Ver funil",
       "NO_DEALS": "Nenhum negócio no pipeline ainda.",
-      "NO_CONVERSATIONS": "Nenhuma conversa aberta com você.",
-      "TASKS_CAPTION": "Sua agenda"
+      "WON": "Ganho",
+      "LOST": "Perdido"
     },
     "FILTERS": {
       "TITLE": "Filtros avançados",
@@ -455,7 +466,10 @@
       "MESSAGE_PLACEHOLDER": "Escreva a primeira mensagem (opcional)",
       "CANCEL": "Cancelar",
       "CONFIRM": "Iniciar atendimento",
-      "SUCCESS": "Atendimento iniciado"
+      "SUCCESS": "Atendimento iniciado",
+      "RECENT_CONTACTS": "Contatos recentes",
+      "NO_CONTACTS": "Nenhum contato com esse nome ou telefone.",
+      "TEMPLATE_READY": "Tudo pronto: toque no modelo para enviá-lo como primeira mensagem."
     },
     "PIPELINE": {
       "TAB": "Pipeline",
@@ -526,7 +540,17 @@
       "QUANTITY": "Qtd.",
       "UNIT_PRICE": "Valor unitário (R$)",
       "SAVE_DEAL": "Criar oportunidade",
-      "CREATED": "Oportunidade criada"
+      "CREATED": "Oportunidade criada",
+      "OPEN_CHAT": "Abrir chat",
+      "DEAL_STATE": {
+        "OPEN": "Oportunidade aberta",
+        "WON": "Oportunidade ganha",
+        "LOST": "Oportunidade perdida"
+      },
+      "PICK_PIPELINE": "Escolher pipeline",
+      "PICK_PIPELINE_LABEL": "Pipeline %{name}. Toque para trocar",
+      "VALUE_BRL": "Valor (R$)",
+      "CLOSING": "Fechamento"
     },
     "TASKS": {
       "TITLE": "Tarefas",
@@ -612,6 +636,17 @@
         "MONTHLY": "Todo mês"
       }
     },
+    "CONVERSATIONS": {
+      "SEARCH": "Pesquisar..."
+    },
+    "CHAT": {
+      "ONLINE": "online",
+      "ATTACH": "Anexar",
+      "AI": "Sugestão da IA",
+      "NOTE": "Nota interna",
+      "SEND": "Enviar",
+      "RECORD": "Gravar áudio"
+    },
     "INTERNAL_CHAT": {
       "CONVERSATIONS_TAB": "Atendimentos",
       "TAB": "Chat interno",
@@ -644,7 +679,31 @@
       "BUTTON": "Atualizar agora"
     },
     "SETTINGS": {
-      "RUNNING_UPDATE": "atualização %{id}"
+      "RUNNING_UPDATE": "atualização %{id}",
+      "LANGUAGE": "Idioma",
+      "NOTIFICATIONS_SUBTITLE": "Escolha os alertas que chegam no celular",
+      "DOCS_SUBTITLE": "Guias e respostas para dúvidas comuns",
+      "CHAT_SUBTITLE": "Fale com o time do ChatClean"
+    },
+    "NOTIFICATIONS": {
+      "BACK": "Voltar",
+      "FILTERS": {
+        "ALL": "Todas",
+        "UNREAD": "Não lidas",
+        "MENTIONS": "Menções"
+      },
+      "EMPTY_UNREAD": "Nenhuma notificação não lida. Você está em dia.",
+      "EMPTY_MENTIONS": "Nenhuma menção por enquanto."
+    },
+    "PROFILE": {
+      "TITLE": "Perfil",
+      "SECTION": "Disponibilidade e conta",
+      "STATUS": "Status",
+      "SWITCH_ACCOUNT": "Alterar conta",
+      "LOGOUT": "Sair da conta",
+      "LOGOUT_CONFIRM_TITLE": "Sair da conta?",
+      "LOGOUT_CONFIRM_MESSAGE": "Você deixa de receber notificações de novas conversas neste aparelho até entrar de novo.",
+      "CANCEL": "Cancelar"
     },
     "TABS": {
       "HOME": "Início",

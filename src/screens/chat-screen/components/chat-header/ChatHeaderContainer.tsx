@@ -17,6 +17,7 @@ import { evaluateSLAStatus } from '@/utils/slaUtils';
 import { selectAllDashboardApps } from '@/store/dashboard-app/dashboardAppSlice';
 import { selectUser } from '@/store/auth/authSelectors';
 import { selectInboxById } from '@/store/inbox/inboxSelectors';
+import { selectContactById } from '@/store/contact/contactSelectors';
 import { selectHasActiveCall, selectHasIncomingCall } from '@/store/call/callSelectors';
 import { getVoiceCallProvider } from '@/utils/inboxUtils';
 import { placeOutboundCall } from '@/utils/placeOutboundCall';
@@ -50,6 +51,10 @@ export const ChatHeaderContainer = (props: ChatScreenHeaderProps) => {
         conversation?.additionalAttributes?.type || '',
       )
     : null;
+  const contactId = conversation?.meta?.sender?.id;
+  const contact = useAppSelector(state =>
+    contactId ? selectContactById(state, contactId) : undefined,
+  );
   const hasActiveCall = useAppSelector(selectHasActiveCall);
   const hasIncomingCall = useAppSelector(selectHasIncomingCall);
   const [isStartingCall, setIsStartingCall] = useState(false);
@@ -200,12 +205,7 @@ export const ChatHeaderContainer = (props: ChatScreenHeaderProps) => {
             onSelect: handleNavigation,
           }
         : undefined,
-      // ChatClean (CCV2-116): transfer with team, agent and an internal note, like the web.
-      {
-        title: i18n.t('CHATCLEAN.TRANSFER.ACTION'),
-        onSelect: () =>
-          navigation.dispatch(StackActions.push('TransferConversation', { conversationId })),
-      },
+      // ChatClean (CCV2-117): transfer is a header button now (CCV2-116 flow), not a menu item.
       ...dashboardRoutes,
     ].filter((item): item is DashboardList => item !== undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -243,6 +243,7 @@ export const ChatHeaderContainer = (props: ChatScreenHeaderProps) => {
       onBackPress={isInDetailPane && splitView ? splitView.closeConversation : handleBackPress}
       onContactDetailsPress={handleNavigationToContactDetails}
       onToggleChatStatus={toggleChatStatus}
+      isContactOnline={contact?.availabilityStatus === 'online'}
       onTransferPress={() =>
         navigation.dispatch(StackActions.push('TransferConversation', { conversationId }))
       }
