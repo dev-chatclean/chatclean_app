@@ -172,6 +172,8 @@
       "MOVE_STAGE": "Move to stage",
       "MOVE_TO": "Move to %{stage}",
       "MOVED": "Opportunity moved",
+      "MOVE_WITHOUT_REASON": "Move without a reason",
+      "MOVE_LOSS_REASON": "Loss reason",
       "WIN_REASON": "Win reason",
       "LOSS_REASON": "Loss reason (required)",
       "REASONS": {
