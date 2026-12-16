@@ -92,7 +92,7 @@ export const fetchPipelineSnapshot = async (): Promise<PipelineSnapshot | null> 
     });
     const open = deals.data.payload.filter(deal => deal.status === 'open');
     const stages = [...pipeline.stages]
-      .filter(stage => stage.stage_type === 'initial' || stage.stage_type === 'regular')
+      .filter(stage => stage.stage_type !== 'won' && stage.stage_type !== 'lost')
       .sort((a, b) => a.position - b.position)
       .slice(0, MAX_STAGE_BARS)
       .map(stage => ({ stage, count: open.filter(deal => deal.stage_id === stage.id).length }));
