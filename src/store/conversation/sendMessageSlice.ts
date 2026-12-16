@@ -2,6 +2,7 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { Asset } from 'react-native-image-picker';
 import { Message } from '@/types';
 import { RootState } from '@/store';
+import { MAXIMUM_ATTACHMENTS } from '@/constants';
 
 export type EmailDraft = {
   conversationId: number | null;
@@ -78,7 +79,7 @@ const sendMessageSlice = createSlice({
       state.isPrivateMessage = action.payload;
     },
     updateAttachments: (state, action: PayloadAction<Asset[]>) => {
-      state.attachments = [...state.attachments, ...action.payload];
+      state.attachments = [...state.attachments, ...action.payload].slice(0, MAXIMUM_ATTACHMENTS);
     },
     deleteAttachment: (state, action: PayloadAction<number>) => {
       state.attachments.splice(action.payload, 1);
