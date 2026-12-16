@@ -1,16 +1,13 @@
-import { useTailwind } from '@/theme/useTailwind';
 import React from 'react';
-import Animated from 'react-native-reanimated';
-import { Avatar } from '@/components-next';
+import { Text, View } from 'react-native';
+
+import { BrandIcon, type BrandIconName } from '@/components-next/brand';
+import { PriorityIndicator, ChannelIndicator } from '@/components-next/list-components';
+import { brandType, useBrandColors } from '@/theme/brand';
 import type { NotificationType } from '@/types/Notification';
 import { ConversationPriority } from '@/types/common';
-import { AnimatedNativeView, NativeView } from '@/components-next/native-components';
-import { PriorityIndicator, ChannelIndicator } from '@/components-next/list-components';
-
 import { Inbox } from '@/types/Inbox';
 import { ConversationAdditionalAttributes } from '@/types/Conversation';
-import { NotificationTypeIndicator } from './NotificationTypeIndicator';
-import { IOS_LIST_TEXT, useIOSListText } from '@/utils';
 
 type InboxItemProps = {
   isRead: boolean;
@@ -31,13 +28,34 @@ type InboxItemProps = {
   notificationType: NotificationType;
 };
 
+const AVATAR_SIZE = 44;
+const UNREAD_DOT = 8;
+
+// ChatClean (CCV2-117): Figma icon for each notification type.
+export const notificationTypeIcon = (type: NotificationType): BrandIconName => {
+  switch (type) {
+    case 'conversation_assignment':
+      return 'personAdd';
+    case 'conversation_mention':
+      return 'person';
+    case 'conversation_creation':
+      return 'newChat';
+    case 'sla_missed_first_response':
+    case 'sla_missed_next_response':
+    case 'sla_missed_resolution':
+      return 'icon4';
+    default:
+      return 'chatBubble';
+  }
+};
+
+// ChatClean (CCV2-117): Figma notification row: type icon on a round badge, sender and time,
+// the notification text and a green dot while unread.
 export const InboxItemComponent = (props: InboxItemProps) => {
-  const tailwind = useTailwind();
-  const iosText = useIOSListText();
+  const colors = useBrandColors();
   const {
     isRead,
     inbox,
-    assignee,
     conversationId,
     sender,
     lastActivityAt,
@@ -47,98 +65,76 @@ export const InboxItemComponent = (props: InboxItemProps) => {
     notificationType,
   } = props;
 
-  const hasAssignee = assignee?.name || assignee?.thumbnail;
-
   return (
-    <Animated.View
-      style={tailwind.style(
-        'py-3.5',
-        iosText ? 'ml-4 mr-1.5 pr-2.5' : 'ml-3.5 pr-4',
-        iosText && isRead ? (tailwind.isDark ? 'opacity-80' : 'opacity-50') : '',
-      )}>
-      <Animated.View style={tailwind.style('')}>
-        <AnimatedNativeView
-          style={tailwind.style(
-            'flex flex-row justify-between items-center',
-            iosText ? 'h-[22px]' : 'h-[24px]',
-          )}>
-          <AnimatedNativeView
-            style={tailwind.style(
-              'flex flex-row flex-1 items-center gap-[5px] mr-2',
-              iosText ? 'h-[22px]' : 'h-[24px]',
-            )}>
-            <Animated.Text
-              numberOfLines={1}
-              style={tailwind.style(
-                'flex-shrink text-base font-inter-medium-24 tracking-[0.24px] text-gray-950 capitalize',
-                iosText && IOS_LIST_TEXT.notificationTitle,
-                iosText && (isRead ? IOS_LIST_TEXT.readTitle : IOS_LIST_TEXT.unreadTitle),
-              )}>
-              {sender?.name || ''}
-            </Animated.Text>
-            <NativeView style={tailwind.style('flex flex-row flex-shrink-0 items-center gap-0.5')}>
-              <Animated.Text
-                style={tailwind.style(
-                  'text-sm font-inter-420-20 text-gray-700',
-                  iosText && IOS_LIST_TEXT.footnote,
-                )}>
-                #
-              </Animated.Text>
-              <Animated.Text
-                style={tailwind.style(
-                  'text-sm font-inter-420-20 text-gray-700',
-                  iosText && IOS_LIST_TEXT.footnote,
-                )}>
-                {conversationId}
-              </Animated.Text>
-            </NativeView>
-          </AnimatedNativeView>
-          <AnimatedNativeView
-            style={tailwind.style('flex flex-row flex-shrink-0 items-center gap-2')}>
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        gap: 12,
+        paddingVertical: 14,
+        paddingHorizontal: 16,
+      }}>
+      <View
+        style={{
+          width: AVATAR_SIZE,
+          height: AVATAR_SIZE,
+          borderRadius: AVATAR_SIZE / 2,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: isRead ? colors.surfaceHigh : colors.primaryContainer,
+        }}>
+        <BrandIcon
+          name={notificationTypeIcon(notificationType)}
+          size={20}
+          color={isRead ? colors.onSurface : colors.primary}
+        />
+      </View>
+      <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 8,
+          }}>
+          <Text
+            numberOfLines={1}
+            style={[brandType.label14, { color: colors.onSurface, flexShrink: 1 }]}>
+            {sender?.name || ''}
+            <Text style={{ color: colors.onSurfaceVariant }}>{` #${conversationId}`}</Text>
+          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 0 }}>
             {priority ? <PriorityIndicator {...{ priority }} /> : null}
-            {inbox && (
+            {inbox ? (
               <ChannelIndicator inbox={inbox} additionalAttributes={additionalAttributes} />
-            )}
-            <NativeView>
-              <Animated.Text
-                style={tailwind.style(
-                  'text-sm font-inter-420-20 leading-[16px] tracking-[0.32px] text-gray-700',
-                  iosText && IOS_LIST_TEXT.footnote,
-                )}>
-                {lastActivityAt()}
-              </Animated.Text>
-            </NativeView>
-          </AnimatedNativeView>
-        </AnimatedNativeView>
-
-        <Animated.View
-          style={tailwind.style('flex flex-row justify-between', iosText ? 'mt-1' : 'mt-1.5')}>
-          <Animated.View style={tailwind.style('flex flex-row items-center gap-1.5 flex-1')}>
-            {hasAssignee && (
-              <Avatar
-                src={assignee?.thumbnail ? { uri: assignee.thumbnail } : undefined}
-                size="md"
-                name={assignee?.name || ''}
-              />
-            )}
-
-            <Animated.Text
-              style={tailwind.style(
-                'font-inter-420-20 text-md text-gray-900 leading-[17px] tracking-[0.32px] flex-shrink',
-                iosText && IOS_LIST_TEXT.body,
-              )}
-              numberOfLines={1}
-              ellipsizeMode="tail">
-              {pushMessageTitle}
-            </Animated.Text>
-          </Animated.View>
-          <NotificationTypeIndicator type={notificationType} />
-        </Animated.View>
-      </Animated.View>
-      {isRead && !iosText && (
-        <Animated.View style={tailwind.style('absolute bg-white opacity-50 inset-0 z-20')} />
+            ) : null}
+            <Text style={[brandType.label11, { color: colors.onSurfaceVariant }]}>
+              {lastActivityAt()}
+            </Text>
+          </View>
+        </View>
+        <Text
+          numberOfLines={2}
+          style={[brandType.body14, { color: colors.onSurfaceVariant, paddingRight: 16 }]}>
+          {pushMessageTitle}
+        </Text>
+      </View>
+      {isRead ? null : (
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no"
+          style={{
+            position: 'absolute',
+            right: 16,
+            bottom: 18,
+            width: UNREAD_DOT,
+            height: UNREAD_DOT,
+            borderRadius: UNREAD_DOT / 2,
+            backgroundColor: colors.primary,
+          }}
+        />
       )}
-    </Animated.View>
+    </View>
   );
 };
 

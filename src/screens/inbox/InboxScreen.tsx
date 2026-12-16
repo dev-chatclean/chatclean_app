@@ -1,16 +1,10 @@
 import { useTailwind } from '@/theme/useTailwind';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, RefreshControl, StatusBar } from 'react-native';
-import Animated, { SharedValue } from 'react-native-reanimated';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, RefreshControl, ScrollView, StatusBar, Text, View } from 'react-native';
+import { SharedValue } from 'react-native-reanimated';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SplitView } from '@/navigation/split/SplitView';
 import { SplitEmptyState } from '@/navigation/split/SplitEmptyState';
-import {
-  HeaderSpacer,
-  PullToRefreshIndicator,
-  ScrollEdgeHeader,
-  useScrollEdge,
-} from '@/components-next/side-toolbar';
 import { FlashList, ListRenderItem } from '@shopify/flash-list';
 
 import { InboxListStateProvider } from '@/context';
@@ -22,35 +16,39 @@ import {
   selectIsLoadingNotifications,
   getFilteredNotifications,
 } from '@/store/notification/notificationSelectors';
-import { InboxHeader, InboxItemContainer } from './components';
+import { InboxHeader, InboxItemContainer, type NotificationFilter } from './components';
 import { useInboxListStateContext } from '@/context';
 import { resetNotifications } from '@/store/notification/notificationSlice';
 import { showToast } from '@/utils/toastUtils';
-import { IOS_DESIGN, useTabBarHeight, useIsSplitLayout, useSideTabBarLayout } from '@/utils';
+import { useIsSplitLayout } from '@/utils';
 import i18n from '@/i18n';
 import { selectSortOrder } from '@/store/notification/notificationFilterSlice';
 import { selectCurrentUserAccountId } from '@/store/auth/authSelectors';
-import { EmptyStateIcon, NotificationPaneEmptyIcon } from '@/svg-icons';
+import { NotificationPaneEmptyIcon } from '@/svg-icons';
 import { InboxSortTypes } from '@/store/notification/notificationTypes';
+import { brandType, useBrandColors } from '@/theme/brand';
 
-const AnimatedFlashlist = Animated.createAnimatedComponent(FlashList<Notification>);
-
-type OverlayListProps = {
-  overlayHeaderHeight?: number;
-  splitEmpty?: boolean;
-  scrollY?: SharedValue<number>;
-  isDragging?: SharedValue<number>;
-  onScroll?: ReturnType<typeof useScrollEdge>['onScroll'];
+// ChatClean (CCV2-117): the chips filter the notifications already loaded from the API.
+const matchesFilter = (notification: Notification, filter: NotificationFilter) => {
+  if (filter === 'unread') return !notification.readAt;
+  if (filter === 'mentions') return notification.notificationType === 'conversation_mention';
+  return true;
 };
-const InboxList = ({
-  overlayHeaderHeight = 0,
-  splitEmpty = false,
-  onScroll,
-  scrollY,
-  isDragging,
-}: OverlayListProps) => {
-  const tailwind = useTailwind();
-  const tabBarHeight = useTabBarHeight();
+
+const EMPTY_MESSAGE: Record<NotificationFilter, string> = {
+  all: 'NOTIFICATION.EMPTY',
+  unread: 'CHATCLEAN.NOTIFICATIONS.EMPTY_UNREAD',
+  mentions: 'CHATCLEAN.NOTIFICATIONS.EMPTY_MENTIONS',
+};
+
+type InboxListProps = {
+  filter: NotificationFilter;
+  splitEmpty?: boolean;
+};
+
+const InboxList = ({ filter, splitEmpty = false }: InboxListProps) => {
+  const colors = useBrandColors();
+  const { bottom } = useSafeAreaInsets();
   const [pageNumber, setPageNumber] = useState(1);
 
   const [isFlashListReady, setFlashListReady] = useState(false);
@@ -61,7 +59,11 @@ const InboxList = ({
   const sortOrder = useAppSelector(selectSortOrder);
   const accountId = useAppSelector(selectCurrentUserAccountId);
 
-  const notifications = useAppSelector(state => getFilteredNotifications(state, sortOrder));
+  const allNotifications = useAppSelector(state => getFilteredNotifications(state, sortOrder));
+  const notifications = useMemo(
+    () => allNotifications.filter(notification => matchesFilter(notification, filter)),
+    [allNotifications, filter],
+  );
 
   const previousSortOrder = useRef(sortOrder);
 
@@ -79,10 +81,9 @@ const InboxList = ({
   const ListFooterComponent = React.memo(() => {
     if (isAllNotificationsFetched || !isFlashListReady) return null;
     return (
-      <Animated.View
-        style={tailwind.style('flex-1 items-center justify-center pt-8', `pb-[${tabBarHeight}px]`)}>
-        <ActivityIndicator size="small" />
-      </Animated.View>
+      <View style={{ alignItems: 'center', justifyContent: 'center', paddingTop: 32 }}>
+        <ActivityIndicator size="small" color={colors.primary} />
+      </View>
     );
   });
 
@@ -149,95 +150,67 @@ const InboxList = ({
     }
   }, [isFlashListReady, openedRowIndex]);
 
-  const shouldShowEmptyLoader = isNotificationsLoading && notifications.length === 0;
+  const refreshControl = (
+    <RefreshControl
+      refreshing={isRefreshing}
+      onRefresh={handleRefresh}
+      tintColor={colors.primary}
+      colors={[colors.primary]}
+    />
+  );
 
-  return shouldShowEmptyLoader ? (
-    <Animated.View
-      style={tailwind.style('flex-1 items-center justify-center', `pb-[${tabBarHeight}px]`)}>
-      <ActivityIndicator />
-    </Animated.View>
-  ) : notifications.length === 0 ? (
-    <Animated.View style={tailwind.style('flex-1')}>
-      <Animated.ScrollView
-        onScroll={onScroll}
-        scrollEventThrottle={16}
-        refreshControl={
-          <RefreshControl
-            refreshing={isRefreshing}
-            onRefresh={handleRefresh}
-            tintColor={overlayHeaderHeight ? 'transparent' : undefined}
-          />
-        }
-        contentContainerStyle={tailwind.style(
-          'flex-1 items-center justify-center',
-          `pb-[${tabBarHeight}px]`,
-        )}>
-        {splitEmpty ? (
+  if (isNotificationsLoading && notifications.length === 0) {
+    return (
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+        <ActivityIndicator color={colors.primary} />
+      </View>
+    );
+  }
+
+  if (notifications.length === 0) {
+    return (
+      <ScrollView
+        refreshControl={refreshControl}
+        contentContainerStyle={{
+          flexGrow: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          paddingHorizontal: 32,
+          paddingBottom: bottom,
+        }}>
+        {splitEmpty && filter === 'all' ? (
           <SplitEmptyState message={i18n.t('NOTIFICATION.EMPTY')} />
         ) : (
-          <>
-            <EmptyStateIcon />
-            <Animated.Text style={tailwind.style('pt-6 text-md tracking-[0.32px] text-gray-800')}>
-              {i18n.t('NOTIFICATION.EMPTY')}
-            </Animated.Text>
-          </>
+          <Text style={[brandType.body14, { color: colors.onSurfaceVariant, textAlign: 'center' }]}>
+            {i18n.t(EMPTY_MESSAGE[filter])}
+          </Text>
         )}
-      </Animated.ScrollView>
-      {overlayHeaderHeight && scrollY && isDragging ? (
-        <PullToRefreshIndicator
-          scrollY={scrollY}
-          isDragging={isDragging}
-          top={overlayHeaderHeight}
-          refreshing={isRefreshing}
-        />
-      ) : null}
-    </Animated.View>
-  ) : (
-    <Animated.View style={tailwind.style('flex-1')}>
-      <AnimatedFlashlist
-        refreshControl={
-          <RefreshControl
-            refreshing={isRefreshing}
-            onRefresh={handleRefresh}
-            tintColor={overlayHeaderHeight ? 'transparent' : undefined}
-          />
-        }
-        onScroll={onScroll}
-        scrollEventThrottle={16}
-        ListHeaderComponent={
-          overlayHeaderHeight ? <HeaderSpacer height={overlayHeaderHeight} /> : null
-        }
-        scrollIndicatorInsets={overlayHeaderHeight ? { top: overlayHeaderHeight } : undefined}
-        showsVerticalScrollIndicator={false}
-        data={notifications}
-        onScrollBeginDrag={handleScrollBeginDrag}
-        onEndReached={handleOnEndReached}
-        onEndReachedThreshold={0.5}
-        ListFooterComponent={ListFooterComponent}
-        renderItem={handleRender}
-        contentContainerStyle={tailwind.style(`pb-[${tabBarHeight - 1}px]`)}
-      />
-      {overlayHeaderHeight && scrollY && isDragging ? (
-        <PullToRefreshIndicator
-          scrollY={scrollY}
-          isDragging={isDragging}
-          top={overlayHeaderHeight}
-          refreshing={isRefreshing}
-        />
-      ) : null}
-    </Animated.View>
+      </ScrollView>
+    );
+  }
+
+  return (
+    <FlashList
+      refreshControl={refreshControl}
+      showsVerticalScrollIndicator={false}
+      data={notifications}
+      onScrollBeginDrag={handleScrollBeginDrag}
+      onEndReached={handleOnEndReached}
+      onEndReachedThreshold={0.5}
+      ListFooterComponent={ListFooterComponent}
+      renderItem={handleRender}
+      contentContainerStyle={{ paddingBottom: bottom + 16 }}
+    />
   );
 };
 
 const InboxScreen = () => {
   const tailwind = useTailwind();
+  const colors = useBrandColors();
   const isSplit = useIsSplitLayout();
-  const [headerHeight, setHeaderHeight] = useState(0);
-  const sideTabBar = useSideTabBarLayout();
-  const hasOverlayHeader = IOS_DESIGN || sideTabBar !== null;
-  const scrollEdge = useScrollEdge();
   const sortOrder = useAppSelector(selectSortOrder);
   const dispatch = useAppDispatch();
+  const [filter, setFilter] = useState<NotificationFilter>('all');
 
   // Memoize the markAllAsRead callback
   const markAllAsRead = useCallback(async () => {
@@ -253,48 +226,16 @@ const InboxScreen = () => {
       emptyIcon={<NotificationPaneEmptyIcon />}
       emptyMessage={i18n.t('NOTIFICATION.SPLIT_VIEW_EMPTY')}>
       <SafeAreaView
-        edges={
-          hasOverlayHeader
-            ? isSplit
-              ? ['left']
-              : ['left', 'right']
-            : isSplit
-              ? ['top', 'left']
-              : ['top', 'left', 'right']
-        }
-        style={tailwind.style('flex-1', tailwind.isDark ? 'bg-gray-50' : 'bg-[#F2F6F2]')}>
+        edges={isSplit ? ['top', 'left'] : ['top', 'left', 'right']}
+        style={{ flex: 1, backgroundColor: colors.background }}>
         <StatusBar
           translucent
-          backgroundColor={tailwind.color('bg-white')}
+          backgroundColor="transparent"
           barStyle={tailwind.isDark ? 'light-content' : 'dark-content'}
         />
         <InboxListStateProvider>
-          {hasOverlayHeader ? (
-            <>
-              <Animated.View style={tailwind.style('flex-1')}>
-                {headerHeight ? (
-                  <InboxList
-                    overlayHeaderHeight={headerHeight}
-                    splitEmpty={isSplit}
-                    onScroll={scrollEdge.onScroll}
-                    scrollY={scrollEdge.scrollY}
-                    isDragging={scrollEdge.isDragging}
-                  />
-                ) : null}
-              </Animated.View>
-              <ScrollEdgeHeader
-                scrollY={scrollEdge.scrollY}
-                onHeightChange={setHeaderHeight}
-                insetSides={!isSplit}>
-                <InboxHeader markAllAsRead={markAllAsRead} />
-              </ScrollEdgeHeader>
-            </>
-          ) : (
-            <>
-              <InboxHeader markAllAsRead={markAllAsRead} />
-              <InboxList />
-            </>
-          )}
+          <InboxHeader markAllAsRead={markAllAsRead} filter={filter} onChangeFilter={setFilter} />
+          <InboxList filter={filter} splitEmpty={isSplit} />
         </InboxListStateProvider>
       </SafeAreaView>
     </SplitView>

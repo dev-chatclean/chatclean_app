@@ -1,122 +1,117 @@
-import { useTailwind } from '@/theme/useTailwind';
-import React, { useMemo } from 'react';
-import { Pressable } from 'react-native';
-import Animated from 'react-native-reanimated';
+import React from 'react';
+import { ScrollView, Text, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 
 import { Sheet } from '@/components-next/common/sheet/Sheet';
-import { Icon } from '@/components-next/common/icon';
-import { DoubleCheckIcon, InboxFilterIcon } from '@/svg-icons';
-import { IOS_DESIGN, useIsSplitLayout, useSideTabBarLayout } from '@/utils';
+import { BrandChip, BrandIconButton } from '@/components-next/brand';
+import { IOS_DESIGN, useSideTabBarLayout } from '@/utils';
 import { InboxFilters } from './InboxFilters';
 import { InboxSortMenu, useIsInboxSortChanged } from './InboxSortMenu';
 import i18n from '@/i18n';
-import { useRefsContext, useSideToolbar } from '@/context';
-import {
-  GlassCircleButton,
-  LargeHeaderTitle,
-  SideToolbarButton,
-} from '@/components-next/side-toolbar';
+import { useRefsContext } from '@/context';
+import { brandType, useBrandColors } from '@/theme/brand';
+
+export const NOTIFICATION_FILTERS = ['all', 'unread', 'mentions'] as const;
+export type NotificationFilter = (typeof NOTIFICATION_FILTERS)[number];
+
+const SORT_BADGE = 8;
 
 type InboxHeaderProps = {
   markAllAsRead: () => void;
+  filter: NotificationFilter;
+  onChangeFilter: (filter: NotificationFilter) => void;
 };
 
-export const InboxHeader = (props: InboxHeaderProps) => {
-  const tailwind = useTailwind();
-  const { markAllAsRead } = props;
-  const { inboxFiltersSheetRef } = useRefsContext();
-  const handleToggleState = () => {
-    inboxFiltersSheetRef.current?.present();
-  };
-
-  const isSplit = useIsSplitLayout();
-  const isSortChanged = useIsInboxSortChanged();
+// ChatClean (CCV2-117): Figma header of the stacked Notifications screen: back, Alata title,
+// mark all as read and sort, then the filter chips.
+export const InboxHeader = ({ markAllAsRead, filter, onChangeFilter }: InboxHeaderProps) => {
+  const colors = useBrandColors();
+  const navigation = useNavigation();
   const sideTabBar = useSideTabBarLayout();
-  const actionItems = useMemo(
-    () => (
-      <>
-        <SideToolbarButton
-          icon={<DoubleCheckIcon stroke={tailwind.color('text-gray-950')} />}
-          onPress={markAllAsRead}
-          accessibilityLabel={i18n.t('NOTIFICATION.MARK_ALL')}
+  const { inboxFiltersSheetRef } = useRefsContext();
+  const isSortChanged = useIsInboxSortChanged();
+
+  const sortButton = (
+    <View>
+      <BrandIconButton
+        icon="sort"
+        size={40}
+        label={i18n.t('CONVERSATION.FILTERS.SORT_BY.TITLE')}
+        onPress={IOS_DESIGN ? undefined : () => inboxFiltersSheetRef.current?.present()}
+      />
+      {isSortChanged ? (
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            top: 6,
+            right: 6,
+            width: SORT_BADGE,
+            height: SORT_BADGE,
+            borderRadius: SORT_BADGE / 2,
+            backgroundColor: colors.primary,
+          }}
         />
-        <InboxSortMenu>
-          <SideToolbarButton
-            icon={<InboxFilterIcon stroke={tailwind.color('text-gray-950')} />}
-            showBadge={isSortChanged}
-            accessibilityLabel={i18n.t('CONVERSATION.FILTERS.SORT_BY.TITLE')}
-          />
-        </InboxSortMenu>
-      </>
-    ),
-    [markAllAsRead, isSortChanged, tailwind],
+      ) : null}
+    </View>
   );
-  const isSideLayout = useSideToolbar(actionItems, !isSplit);
 
   return (
-    <Animated.View
-      style={[
-        IOS_DESIGN || sideTabBar ? null : tailwind.style('border-b-[1px] border-b-blackA-A3'),
-        { paddingTop: sideTabBar?.contentTopPadding ?? 0 },
-      ]}>
-      {isSplit || (IOS_DESIGN && !isSideLayout) ? (
-        <Animated.View style={tailwind.style('flex flex-row items-center px-4 pt-1 pb-3')}>
-          <Animated.View style={tailwind.style('w-24 flex-row items-center')}>
-            <GlassCircleButton
-              icon={<DoubleCheckIcon stroke={tailwind.color('text-gray-950')} />}
-              onPress={markAllAsRead}
-              accessibilityLabel={i18n.t('NOTIFICATION.MARK_ALL')}
-            />
-          </Animated.View>
-          <Animated.Text
-            numberOfLines={1}
-            style={tailwind.style(
-              'flex-1 text-[17px] text-center leading-[22px] tracking-[0.32px] font-inter-medium-24 text-gray-950',
-            )}>
-            {i18n.t('NOTIFICATION.INBOX')}
-          </Animated.Text>
-          <Animated.View style={tailwind.style('w-24 flex-row items-center justify-end')}>
-            <InboxSortMenu>
-              <GlassCircleButton
-                icon={<InboxFilterIcon stroke={tailwind.color('text-gray-950')} />}
-                showBadge={isSortChanged}
-                accessibilityLabel={i18n.t('CONVERSATION.FILTERS.SORT_BY.TITLE')}
-              />
-            </InboxSortMenu>
-          </Animated.View>
-        </Animated.View>
-      ) : isSideLayout ? (
-        <Animated.View style={tailwind.style('flex flex-row items-center px-4 pt-2 pb-3')}>
-          <LargeHeaderTitle title={i18n.t('NOTIFICATION.INBOX')} />
-        </Animated.View>
-      ) : (
-        <Animated.View
-          style={[
-            tailwind.style('flex flex-row justify-between items-center px-4 pt-2 pb-[12px]'),
-          ]}>
-          <Animated.View style={tailwind.style('flex-1')}>
-            <Pressable hitSlop={16} onPress={markAllAsRead}>
-              <Icon icon={<DoubleCheckIcon />} size={24} />
-            </Pressable>
-          </Animated.View>
-          <Animated.View style={tailwind.style('flex-1')}>
-            <Animated.Text
-              style={tailwind.style(
-                'text-[17px] text-center leading-[17px] tracking-[0.32px] font-inter-medium-24 text-gray-950',
-              )}>
-              {i18n.t('NOTIFICATION.INBOX')}
-            </Animated.Text>
-          </Animated.View>
-          <Animated.View style={tailwind.style('flex-1 items-end')}>
-            <Pressable onPress={handleToggleState} hitSlop={16}>
-              <Icon icon={<InboxFilterIcon />} size={24} />
-            </Pressable>
-          </Animated.View>
-        </Animated.View>
+    <View
+      style={{
+        paddingTop: sideTabBar?.contentTopPadding ?? 0,
+        backgroundColor: colors.background,
+        borderBottomWidth: 1,
+        borderBottomColor: colors.outlineSoft,
+      }}>
+      <View
+        style={{
+          height: 56,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 4,
+          paddingLeft: 8,
+          paddingRight: 16,
+        }}>
+        <BrandIconButton
+          icon="arrowBack"
+          size={24}
+          color={colors.onSurface}
+          label={i18n.t('CHATCLEAN.NOTIFICATIONS.BACK')}
+          onPress={() => navigation.goBack()}
+        />
+        <Text
+          numberOfLines={1}
+          accessibilityRole="header"
+          style={[brandType.title24, { flex: 1, color: colors.onSurface }]}>
+          {i18n.t('NOTIFICATION.INBOX')}
+        </Text>
+        <BrandIconButton
+          icon="markAllRead"
+          size={40}
+          label={i18n.t('NOTIFICATION.MARK_ALL')}
+          onPress={markAllAsRead}
+        />
+        {IOS_DESIGN ? <InboxSortMenu>{sortButton}</InboxSortMenu> : sortButton}
+      </View>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingVertical: 8 }}>
+        {NOTIFICATION_FILTERS.map(value => (
+          <BrandChip
+            key={value}
+            label={i18n.t(`CHATCLEAN.NOTIFICATIONS.FILTERS.${value.toUpperCase()}`)}
+            selected={filter === value}
+            onPress={() => onChangeFilter(value)}
+          />
+        ))}
+      </ScrollView>
+      {IOS_DESIGN ? null : (
+        <Sheet ref={inboxFiltersSheetRef} height={160}>
+          <InboxFilters />
+        </Sheet>
       )}
-      <Sheet ref={inboxFiltersSheetRef} height={160}>
-        <InboxFilters />
-      </Sheet>
-    </Animated.View>
+    </View>
   );
 };

@@ -1,5 +1,5 @@
 import { useTailwind } from '@/theme/useTailwind';
-import { useCallback, useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import {
   StatusBar,
   Text,
@@ -10,90 +10,45 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import Animated, { SlideInRight, SlideOutRight } from 'react-native-reanimated';
-// import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { StackActions, useNavigation } from '@react-navigation/native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import DeviceInfo from 'react-native-device-info';
 import ChatWootWidget from '@chatwoot/react-native-widget';
 import { useSelector } from 'react-redux';
 import * as Application from 'expo-application';
-import { Account, AvailabilityStatus } from '@/types';
-import { switchAccount } from '@/utils/accountUtils';
 
-import { RecentSearches } from '@/screens/search/utils/recentSearches';
 import i18n from 'i18n';
 import { HELP_URL } from '@/constants/url';
 import { openURL } from '@/utils/urlUtils';
 import { runningUpdateId } from '@/utils/updateUtils';
 
-import {
-  BottomSheetHeader,
-  Button,
-  LanguageList,
-  AvailabilityStatusList,
-  NotificationPreferences,
-  SwitchAccount,
-  SettingsList,
-} from '@/components-next';
+import { BottomSheetHeader, LanguageList, NotificationPreferences } from '@/components-next';
 import { AppearancePicker } from './components/AppearancePicker';
 import { Theme } from '@/types/common/Theme';
 import { selectTheme } from '@/store/settings/settingsSelectors';
 import { SheetRef } from '@/components-next/common/sheet/Sheet';
 import { Sheet } from '@/components-next/common/sheet/Sheet';
-import { UserAvatar } from './components/UserAvatar';
 
 import { LANGUAGES } from '@/constants';
 import { useRefsContext } from '@/context';
-import {
-  AppearanceIcon,
-  ChatIcon,
-  ChatwootIcon,
-  NotificationIcon,
-  PhoneOutlineIcon,
-  SwitchIcon,
-  TranslateIcon,
-} from '@/svg-icons';
-import { GenericListType } from '@/types';
+import { TranslateIcon } from '@/svg-icons';
 
-import {
-  IOS_DESIGN,
-  useHaptic,
-  useIsSplitLayout,
-  useSideTabBarLayout,
-  useTabBarHeight,
-} from '@/utils';
-import { HeaderSpacer, ScrollEdgeHeader, useScrollEdge } from '@/components-next/side-toolbar';
+import { IOS_DESIGN, useHaptic, useIsSplitLayout, useTabBarHeight } from '@/utils';
 import { SettingsHeader } from './SettingsHeader';
+import { SettingsRow, SettingsSection } from './components/SettingsGroup';
 import { DebugActions } from './components/DebugActions';
-import { WorkPausedNote } from './components/WorkPausedNote';
-import { useWorkPreferences } from './hooks/useWorkPreferences';
-import {
-  selectCurrentUserAvailability,
-  selectSupportsWorkPreferences,
-  selectUser,
-  selectAccounts,
-} from '@/store/auth/authSelectors';
-import { logout } from '@/store/auth/authSlice';
-import { authActions } from '@/store/auth/authActions';
-import { selectLocale, selectPushToken } from '@/store/settings/settingsSelectors';
+import { selectUser } from '@/store/auth/authSelectors';
+import { selectLocale } from '@/store/settings/settingsSelectors';
 import { settingsActions } from '@/store/settings/settingsActions';
 import { setLocale } from '@/store/settings/settingsSlice';
 
-import AnalyticsHelper from '@/utils/analyticsUtils';
-import { PROFILE_EVENTS } from '@/constants/analyticsEvents';
 import { getUserPermissions } from '@/utils/permissionUtils';
 import { CONVERSATION_PERMISSIONS } from '@/constants/permissions';
-import { selectAllInboxes } from '@/store/inbox/inboxSelectors';
-import { isVoiceCallEnabled } from '@/utils/inboxUtils';
 import { useAppDispatch, useAppSelector } from '@/hooks';
-import { showToast } from '@/utils/toastUtils';
+import { brandType, useBrandColors } from '@/theme/brand';
 import { PaneHeader } from '@/navigation/split/PaneHeader';
 import { PageHeader } from '@/navigation/split/PageHeader';
 import { SwipeBackPage } from '@/navigation/split/SwipeBackPage';
-import { getVoipToken } from '@/services/voice/chatwootCalls';
-import { callActions } from '@/store/call/callActions';
 
 const appName = Application.applicationName;
 const appVersion = Application.nativeApplicationVersion;
@@ -102,17 +57,19 @@ const buildNumber = Application.nativeBuildVersion;
 const appVersionDetails = buildNumber ? `${appVersion} (${buildNumber})` : appVersion;
 const updateId = runningUpdateId();
 
-type SettingsPane = 'availability' | 'notifications' | 'language' | 'account' | 'appearance';
+// ChatClean (CCV2-117): availability, account switch and sign out moved to the Profile tab.
+type SettingsPane = 'notifications' | 'language' | 'appearance';
 
 const SettingsScreen = () => {
   const tailwind = useTailwind();
-  const navigation = useNavigation();
+  const colors = useBrandColors();
   const appearance = useAppSelector(selectTheme) ?? 'system';
   const appearanceSheetRef = useRef<SheetRef>(null);
   const isSplit = useIsSplitLayout();
   const { width } = useWindowDimensions();
-  const [pane, setPane] = useState<SettingsPane>('availability');
+  const [pane, setPane] = useState<SettingsPane>('appearance');
   const [iosPage, setIosPage] = useState<SettingsPane | null>(null);
+  const hapticSelection = useHaptic();
   const openPane = (next: SettingsPane, openSheetInstead: () => void) => () => {
     if (isSplit) {
       hapticSelection?.();
@@ -126,18 +83,6 @@ const SettingsScreen = () => {
   };
   const dispatch = useAppDispatch();
   const tabBarHeight = useTabBarHeight();
-  const sideTabBar = useSideTabBarLayout();
-  const hasOverlayHeader = IOS_DESIGN || sideTabBar !== null;
-  const scrollEdge = useScrollEdge();
-  const [headerHeight, setHeaderHeight] = useState(0);
-  // ChatClean (CCV2-117): same soft green ground as the lists.
-  const pageBackground = isSplit ? 'bg-white' : tailwind.isDark ? 'bg-gray-50' : 'bg-[#F2F6F2]';
-  const savedAvailabilityStatus =
-    (useSelector(selectCurrentUserAvailability) as AvailabilityStatus) || 'offline';
-  const [pendingAvailability, setPendingAvailability] = useState<AvailabilityStatus | null>(null);
-  const availabilityStatus = pendingAvailability ?? savedAvailabilityStatus;
-
-  // const { bottom } = useSafeAreaInsets();
 
   const [showWidget, toggleWidget] = useState(false);
   const user = useSelector(selectUser);
@@ -153,8 +98,6 @@ const SettingsScreen = () => {
   useEffect(() => {
     dispatch(settingsActions.getNotificationSettings());
   }, [dispatch, activeAccountId]);
-
-  const pushToken = useAppSelector(selectPushToken);
 
   const userPermissions = getUserPermissions(user, activeAccountId);
 
@@ -179,68 +122,13 @@ const SettingsScreen = () => {
     operatingSystem: Platform.OS, // android/ios
   };
 
-  const hasVoiceInbox = useAppSelector(state => selectAllInboxes(state).some(isVoiceCallEnabled));
-  const supportsWorkPreferences = useAppSelector(selectSupportsWorkPreferences);
-  const showWorkPreferences = hasVoiceInbox && supportsWorkPreferences;
-  const isOnline = availabilityStatus === 'online';
-  const {
-    preferences: workPreferences,
-    isLocked: isWorkPreferenceLocked,
-    toggle: toggleWorkPreference,
-  } = useWorkPreferences();
-
-  const accounts = useSelector(selectAccounts) || [];
-
-  const activeAccountName = accounts.length
-    ? accounts.find((account: Account) => account.id === activeAccountId)?.name || ''
-    : '';
-
-  const enableAccountSwitch = accounts.length > 1;
-
   const activeLocale = useSelector(selectLocale);
-  const {
-    userAvailabilityStatusSheetRef,
-    languagesModalSheetRef,
-    notificationPreferencesSheetRef,
-    switchAccountSheetRef,
-    debugActionsSheetRef,
-  } = useRefsContext();
-
-  const hapticSelection = useHaptic();
-
-  const openSheet = () => {
-    hapticSelection?.();
-    userAvailabilityStatusSheetRef.current?.present();
-  };
-
-  const changeAvailabilityStatus = (updatedStatus: string) => {
-    AnalyticsHelper.track(PROFILE_EVENTS.TOGGLE_AVAILABILITY_STATUS, {
-      from: availabilityStatus,
-      to: updatedStatus,
-    });
-    const payload = { profile: { availability: updatedStatus, account_id: activeAccountId } };
-    setPendingAvailability(updatedStatus as AvailabilityStatus);
-    // TODO: Fix this later
-    // @ts-expect-error TODO: Fix typing for dispatch
-    dispatch(authActions.updateAvailability(payload))
-      .unwrap()
-      .catch(() => showToast({ message: i18n.t('SETTINGS.AVAILABILITY_ERROR') }))
-      .finally(() => setPendingAvailability(null));
-  };
+  const { languagesModalSheetRef, notificationPreferencesSheetRef, debugActionsSheetRef } =
+    useRefsContext();
 
   const onChangeLanguage = (locale: string) => {
     dispatch(setLocale(locale));
   };
-
-  const changeAccount = (accountId: number) => {
-    if (!switchAccount(dispatch, accountId)) return;
-    navigation.dispatch(StackActions.replace('Tab'));
-  };
-
-  useEffect(() => {
-    userAvailabilityStatusSheetRef.current?.dismiss();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [availabilityStatus]);
 
   useEffect(() => {
     languagesModalSheetRef.current?.dismiss();
@@ -251,223 +139,86 @@ const SettingsScreen = () => {
     openURL({ URL: HELP_URL });
   };
 
-  // const openSystemSettings = () => {
-  //   if (Platform.OS === 'ios') {
-  //     Linking.openURL('app-settings:');
-  //   } else {
-  //     Linking.openSettings();
-  //   }
-  // };
-
-  const onClickLogout = useCallback(async () => {
-    // Server hangup requires the current session.
-    await dispatch(callActions.endLocalCalls()).catch(() => {});
-    await AsyncStorage.removeItem('cwCookie');
-    await RecentSearches.clearAll();
-    await dispatch(settingsActions.removeDevice({ pushToken }));
-    const voipToken = getVoipToken();
-    if (voipToken) await dispatch(settingsActions.removeDevice({ pushToken: voipToken }));
-    dispatch(logout());
-  }, [dispatch, pushToken]);
-
-  const availabilityList: GenericListType[] = [
-    {
-      hasChevron: true,
-      title: i18n.t('SETTINGS.STATUS'),
-      icon: <SwitchIcon />,
-      subtitle: i18n.t(`AVAILABILITY.${availabilityStatus.toUpperCase()}`),
-      subtitleType: 'light',
-      isSelected: isSplit && pane === 'availability',
-      onPressListItem: openPane('availability', openSheet),
-    },
-    {
-      title: i18n.t('SETTINGS.RECEIVE_CONVERSATIONS'),
-      icon: <ChatIcon />,
-      checked: workPreferences.accepts_conversations,
-      disabled: !showWorkPreferences,
-      inactive: !isOnline,
-      locked: isWorkPreferenceLocked('accepts_conversations'),
-      onPressListItem: () => toggleWorkPreference('accepts_conversations'),
-    },
-    {
-      title: i18n.t('SETTINGS.RECEIVE_VOICE_CALLS'),
-      icon: <PhoneOutlineIcon stroke="#858585" />,
-      checked: workPreferences.accepts_calls,
-      disabled: !showWorkPreferences,
-      inactive: !isOnline,
-      locked: isWorkPreferenceLocked('accepts_calls'),
-      onPressListItem: () => toggleWorkPreference('accepts_calls'),
-    },
-  ];
-
-  const preferencesList: GenericListType[] = [
-    {
-      hasChevron: true,
-      title: i18n.t('SETTINGS.APPEARANCE'),
-      icon: <AppearanceIcon />,
-      subtitle: i18n.t(`SETTINGS.APPEARANCE_${(appearance as Theme).toUpperCase()}`),
-      subtitleType: 'light',
-      isSelected: isSplit && pane === 'appearance',
-      onPressListItem: openPane('appearance', () => appearanceSheetRef.current?.present()),
-    },
-    {
-      hasChevron: true,
-      title: i18n.t('SETTINGS.NOTIFICATIONS'),
-      icon: <NotificationIcon />,
-      subtitle: '',
-      subtitleType: 'light',
-      disabled: !hasConversationPermission,
-      isSelected: isSplit && pane === 'notifications',
-      onPressListItem: openPane('notifications', () =>
-        notificationPreferencesSheetRef.current?.present(),
-      ),
-      // onPressListItem: openSystemSettings,
-    },
-    {
-      hasChevron: true,
-      title: i18n.t('SETTINGS.CHANGE_LANGUAGE'),
-      icon: <TranslateIcon />,
-      subtitle: LANGUAGES[activeLocale as keyof typeof LANGUAGES],
-      subtitleType: 'light',
-      isSelected: isSplit && pane === 'language',
-      onPressListItem: openPane('language', () => languagesModalSheetRef.current?.present()),
-    },
-    {
-      hasChevron: enableAccountSwitch,
-      title: i18n.t('SETTINGS.SWITCH_ACCOUNT'),
-      icon: <SwitchIcon />,
-      subtitle: activeAccountName,
-      subtitleType: 'light',
-      isSelected: isSplit && pane === 'account',
-      onPressListItem: () => {
-        if (enableAccountSwitch) {
-          openPane('account', () => switchAccountSheetRef.current?.present())();
-        }
-      },
-    },
-  ];
-
-  const supportList: GenericListType[] = [
-    {
-      hasChevron: true,
-      title: i18n.t('SETTINGS.READ_DOCS'),
-      icon: <SwitchIcon />,
-      subtitle: '',
-      subtitleType: 'light',
-      onPressListItem: openHelpCenter,
-    },
-    // ChatClean (CCV2-69): the chat widget needs a website token; without one the item opens nothing.
-    ...(process.env.EXPO_PUBLIC_CHATWOOT_WEBSITE_TOKEN
-      ? [
-          {
-            hasChevron: true,
-            title: i18n.t('SETTINGS.CHAT_WITH_US'),
-            icon: <ChatwootIcon />,
-            subtitle: '',
-            subtitleType: 'light' as const,
-            onPressListItem: () => toggleWidget(true),
-          },
-        ]
-      : []),
-  ];
+  // ChatClean (CCV2-69): the chat widget needs a website token; without one the item opens nothing.
+  const hasChatWidget = !!process.env.EXPO_PUBLIC_CHATWOOT_WEBSITE_TOKEN;
 
   const listContent = (
     <SafeAreaView
-      edges={
-        hasOverlayHeader
-          ? isSplit
-            ? ['left', 'bottom']
-            : ['left', 'right', 'bottom']
-          : isSplit
-            ? ['top', 'left', 'bottom']
-            : undefined
-      }
-      style={tailwind.style('flex-1 font-inter-normal-20', pageBackground)}>
+      edges={isSplit ? ['top', 'left'] : ['top', 'left', 'right']}
+      style={{ flex: 1, backgroundColor: colors.background }}>
       <StatusBar
         translucent
-        backgroundColor={tailwind.color('bg-white')}
+        backgroundColor="transparent"
         barStyle={tailwind.isDark ? 'light-content' : 'dark-content'}
       />
-      {hasOverlayHeader ? null : <SettingsHeader />}
-      <Animated.ScrollView
+      <SettingsHeader title={i18n.t('SETTINGS.HEADER_TITLE')} />
+      {/* ChatClean (CCV2-117): green section titles over rounded cards, as in the Figma. */}
+      <ScrollView
         showsVerticalScrollIndicator={false}
-        onScroll={hasOverlayHeader ? scrollEdge.onScroll : undefined}
-        scrollEventThrottle={16}
-        scrollIndicatorInsets={hasOverlayHeader ? { top: headerHeight } : undefined}
-        contentContainerStyle={tailwind.style(`pb-[${tabBarHeight - 1}px]`)}>
-        {hasOverlayHeader ? <HeaderSpacer height={headerHeight} /> : null}
-        {/* ChatClean (CCV2-117): profile on a dark green brand card. */}
-        <Animated.View
-          style={[
-            tailwind.style('mx-4 mt-2 p-4 rounded-3xl flex-row items-center gap-4'),
-            { backgroundColor: '#0E3B22' },
-          ]}>
-          <UserAvatar
-            src={avatarUrl}
-            name={name}
-            status={availabilityStatus}
-            parentsBackground="bg-[#0E3B22]"
+        contentContainerStyle={{
+          paddingTop: 20,
+          paddingHorizontal: 16,
+          paddingBottom: tabBarHeight + 32,
+          gap: 24,
+        }}>
+        <SettingsSection title={i18n.t('SETTINGS.PREFERENCES')}>
+          <SettingsRow
+            icon="silence"
+            title={i18n.t('SETTINGS.APPEARANCE')}
+            subtitle={i18n.t(`SETTINGS.APPEARANCE_${(appearance as Theme).toUpperCase()}`)}
+            selected={isSplit && pane === 'appearance'}
+            onPress={openPane('appearance', () => appearanceSheetRef.current?.present())}
           />
-          <Animated.View style={tailwind.style('flex-1 flex-col gap-1')}>
-            <Animated.Text
-              numberOfLines={1}
-              style={tailwind.style('text-[19px] font-inter-580-24 text-white')}>
-              {name}
-            </Animated.Text>
-            <Animated.Text
-              numberOfLines={1}
-              style={[tailwind.style('text-[14px] font-inter-420-20'), { color: '#C4DDCB' }]}>
-              {email}
-            </Animated.Text>
-          </Animated.View>
-        </Animated.View>
-        <Animated.View style={tailwind.style('pt-6')}>
-          <SettingsList sectionTitle={i18n.t('SETTINGS.AVAILABILITY')} list={availabilityList} />
-          {showWorkPreferences && !isOnline && <WorkPausedNote />}
-        </Animated.View>
-        <Animated.View style={tailwind.style('pt-6')}>
-          <SettingsList sectionTitle={i18n.t('SETTINGS.PREFERENCES')} list={preferencesList} />
-        </Animated.View>
-        <Animated.View style={tailwind.style('pt-6')}>
-          <SettingsList sectionTitle={i18n.t('SETTINGS.SUPPORT')} list={supportList} />
-        </Animated.View>
-        <Animated.View style={tailwind.style('pt-6 mx-4')}>
-          <Button
-            variant="secondary"
-            text={i18n.t('SETTINGS.LOGOUT')}
-            isDestructive
-            handlePress={onClickLogout}
+          <SettingsRow
+            icon={<TranslateIcon stroke={colors.primary} />}
+            title={i18n.t('CHATCLEAN.SETTINGS.LANGUAGE')}
+            subtitle={LANGUAGES[activeLocale as keyof typeof LANGUAGES]}
+            selected={isSplit && pane === 'language'}
+            onPress={openPane('language', () => languagesModalSheetRef.current?.present())}
           />
-        </Animated.View>
+        </SettingsSection>
+        {hasConversationPermission ? (
+          <SettingsSection title={i18n.t('SETTINGS.NOTIFICATIONS')}>
+            <SettingsRow
+              icon="messageAlert"
+              title={i18n.t('SETTINGS.NOTIFICATION_PREFERENCES')}
+              subtitle={i18n.t('CHATCLEAN.SETTINGS.NOTIFICATIONS_SUBTITLE')}
+              selected={isSplit && pane === 'notifications'}
+              onPress={openPane('notifications', () =>
+                notificationPreferencesSheetRef.current?.present(),
+              )}
+            />
+          </SettingsSection>
+        ) : null}
+        <SettingsSection title={i18n.t('SETTINGS.SUPPORT')}>
+          <SettingsRow
+            icon="icon40"
+            title={i18n.t('SETTINGS.READ_DOCS')}
+            subtitle={i18n.t('CHATCLEAN.SETTINGS.DOCS_SUBTITLE')}
+            onPress={openHelpCenter}
+          />
+          {hasChatWidget ? (
+            <SettingsRow
+              icon="chat"
+              title={i18n.t('SETTINGS.CHAT_WITH_US')}
+              subtitle={i18n.t('CHATCLEAN.SETTINGS.CHAT_SUBTITLE')}
+              onPress={() => toggleWidget(true)}
+            />
+          ) : null}
+        </SettingsSection>
         <Pressable
-          style={tailwind.style('p-4 items-center')}
+          style={{ alignItems: 'center', paddingVertical: 4 }}
           onLongPress={() => debugActionsSheetRef.current?.present()}>
-          <Text style={tailwind.style('text-sm text-gray-700 ')}>
+          <Text style={[brandType.body12, { color: colors.onSurfaceVariant, textAlign: 'center' }]}>
             {updateId
               ? `${appName} ${appVersionDetails} · ${i18n.t('CHATCLEAN.SETTINGS.RUNNING_UPDATE', { id: updateId })}`
               : `${appName} ${appVersionDetails}`}
           </Text>
         </Pressable>
-      </Animated.ScrollView>
-      {hasOverlayHeader ? (
-        <ScrollEdgeHeader
-          scrollY={scrollEdge.scrollY}
-          onHeightChange={setHeaderHeight}
-          insetSides={!isSplit}
-          background={pageBackground}>
-          <SettingsHeader />
-        </ScrollEdgeHeader>
-      ) : null}
+      </ScrollView>
       <Sheet ref={appearanceSheetRef} autoSize>
         <BottomSheetHeader headerText={i18n.t('SETTINGS.APPEARANCE')} />
         <AppearancePicker />
-      </Sheet>
-      <Sheet ref={userAvailabilityStatusSheetRef} height={190}>
-        <BottomSheetHeader headerText={i18n.t('SETTINGS.SET_AVAILABILITY')} />
-        <AvailabilityStatusList
-          changeAvailabilityStatus={changeAvailabilityStatus}
-          availabilityStatus={availabilityStatus}
-        />
       </Sheet>
       <Sheet ref={languagesModalSheetRef} detents={[0.7]} scrollable>
         <ScrollView showsVerticalScrollIndicator={false}>
@@ -481,81 +232,53 @@ const SettingsScreen = () => {
           <NotificationPreferences />
         </ScrollView>
       </Sheet>
-      <Sheet ref={switchAccountSheetRef} detents={[0.5]}>
-        <BottomSheetHeader headerText={i18n.t('SETTINGS.SWITCH_ACCOUNT')} />
-        <SwitchAccount
-          currentAccountId={activeAccountId}
-          changeAccount={changeAccount}
-          accounts={accounts}
-        />
-      </Sheet>
       <Sheet ref={debugActionsSheetRef} detents={[0.36]}>
         <BottomSheetHeader headerText={i18n.t('SETTINGS.DEBUG_ACTIONS')} />
         <DebugActions />
       </Sheet>
-      {!!process.env.EXPO_PUBLIC_CHATWOOT_WEBSITE_TOKEN &&
-        !!process.env.EXPO_PUBLIC_CHATWOOT_BASE_URL &&
-        !!showWidget && (
-          <ChatWootWidget
-            websiteToken={process.env.EXPO_PUBLIC_CHATWOOT_WEBSITE_TOKEN}
-            locale="en"
-            baseUrl={process.env.EXPO_PUBLIC_CHATWOOT_BASE_URL}
-            closeModal={() => toggleWidget(false)}
-            isModalVisible={showWidget}
-            user={userDetails}
-            customAttributes={customAttributes}
-          />
-        )}
+      {hasChatWidget && !!process.env.EXPO_PUBLIC_CHATWOOT_BASE_URL && !!showWidget && (
+        <ChatWootWidget
+          websiteToken={process.env.EXPO_PUBLIC_CHATWOOT_WEBSITE_TOKEN}
+          locale="en"
+          baseUrl={process.env.EXPO_PUBLIC_CHATWOOT_BASE_URL}
+          closeModal={() => toggleWidget(false)}
+          isModalVisible={showWidget}
+          user={userDetails}
+          customAttributes={customAttributes}
+        />
+      )}
     </SafeAreaView>
   );
 
   const titleFor = (p: SettingsPane) =>
     ({
       appearance: i18n.t('SETTINGS.APPEARANCE'),
-      availability: i18n.t('SETTINGS.SET_AVAILABILITY'),
       notifications: i18n.t('SETTINGS.NOTIFICATION_PREFERENCES'),
       language: i18n.t('SETTINGS.SET_LANGUAGE'),
-      account: i18n.t('SETTINGS.SWITCH_ACCOUNT'),
     })[p];
 
   const renderPaneCard = (p: SettingsPane) => (
-    <View style={tailwind.style('rounded-[13px] bg-white overflow-hidden')}>
+    <View style={{ borderRadius: 16, overflow: 'hidden', backgroundColor: colors.surfaceLow }}>
       {p === 'appearance' ? <AppearancePicker /> : null}
-      {p === 'availability' ? (
-        <AvailabilityStatusList
-          changeAvailabilityStatus={changeAvailabilityStatus}
-          availabilityStatus={availabilityStatus}
-        />
-      ) : null}
       {p === 'notifications' ? <NotificationPreferences /> : null}
       {p === 'language' ? (
         <LanguageList onChangeLanguage={onChangeLanguage} currentLanguage={activeLocale} />
-      ) : null}
-      {p === 'account' ? (
-        <SwitchAccount
-          currentAccountId={activeAccountId}
-          changeAccount={changeAccount}
-          accounts={accounts}
-        />
       ) : null}
     </View>
   );
 
   // One tree so folding doesn't remount.
   return (
-    <View style={tailwind.style('flex-1 flex-row bg-white')}>
-      <View
-        style={
-          isSplit ? { width: Math.max(320, Math.round(width * 0.4)) } : tailwind.style('flex-1')
-        }>
+    <View style={{ flex: 1, flexDirection: 'row', backgroundColor: colors.background }}>
+      <View style={isSplit ? { width: Math.max(320, Math.round(width * 0.4)) } : { flex: 1 }}>
         {listContent}
       </View>
       {isSplit ? (
         <>
-          <View style={tailwind.style('w-[1px] bg-blackA-A3')} />
+          <View style={{ width: 1, backgroundColor: colors.outlineStrong }} />
           <SafeAreaView
             edges={['top', 'right', 'bottom']}
-            style={tailwind.style('flex-1 bg-gray-50')}>
+            style={{ flex: 1, backgroundColor: colors.background }}>
             <PaneHeader title={titleFor(pane)} />
             <ScrollView
               showsVerticalScrollIndicator={false}
@@ -572,8 +295,8 @@ const SettingsScreen = () => {
           style={tailwind.style('absolute inset-0')}>
           <SwipeBackPage
             onBack={() => setIosPage(null)}
-            style={tailwind.style('flex-1 bg-gray-50')}>
-            <SafeAreaView edges={['top', 'left', 'right']} style={tailwind.style('flex-1')}>
+            style={{ flex: 1, backgroundColor: colors.background }}>
+            <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1 }}>
               <PageHeader title={titleFor(iosPage)} onBack={() => setIosPage(null)} />
               <ScrollView
                 showsVerticalScrollIndicator={false}
