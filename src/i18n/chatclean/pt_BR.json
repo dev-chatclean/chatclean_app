@@ -645,6 +645,13 @@
     },
     "SETTINGS": {
       "RUNNING_UPDATE": "atualização %{id}"
+    },
+    "TABS": {
+      "HOME": "Início",
+      "CONVERSATIONS": "Conversas",
+      "PIPELINE": "Pipeline",
+      "SETTINGS": "Configurações",
+      "PROFILE": "Perfil"
     }
   },
   "FOOTER": {

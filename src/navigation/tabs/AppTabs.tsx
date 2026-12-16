@@ -32,6 +32,7 @@ import NewInternalChatScreen from '@/screens/internal-chat/NewInternalChatScreen
 import TransferConversationScreen, {
   type TransferConversationParams,
 } from '@/screens/transfer-conversation/TransferConversationScreen';
+import InboxScreen from '@/screens/inbox/InboxScreen';
 import CloseConversationScreen, {
   type CloseConversationParams,
 } from '@/screens/close-conversation/CloseConversationScreen';
@@ -46,13 +47,12 @@ export type TabParamList = {
   Home: undefined;
   Conversations: undefined;
   Pipeline: undefined;
-  Inbox: undefined;
   Settings: undefined;
+  Profile: undefined;
   Login: undefined;
   ConfigInstallationURL: undefined;
   ForgotPassword: undefined;
   Search: undefined;
-  Notifications: undefined;
 };
 
 export type TabBarExcludedScreenParamList = {
@@ -89,6 +89,7 @@ export type TabBarExcludedScreenParamList = {
   InternalChatRoom: InternalChatRoomParams;
   NewInternalChat: undefined;
   CloseConversation: CloseConversationParams;
+  Notifications: undefined;
 };
 const Stack = createNativeStackNavigator<TabBarExcludedScreenParamList>();
 
@@ -201,6 +202,11 @@ export const AppTabs = () => {
             options={{ presentation: 'modal' }}
             name="CloseConversation"
             component={CloseConversationScreen}
+          />
+          <Stack.Screen
+            options={{ animation: 'slide_from_right' }}
+            name="Notifications"
+            component={InboxScreen}
           />
           <Stack.Screen
             options={{ headerShown: false, animation: 'slide_from_right' }}

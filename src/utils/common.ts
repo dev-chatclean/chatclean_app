@@ -5,7 +5,6 @@ import {
   SIDE_STATUS_COLUMN_SHIFT,
   SIDE_TAB_BAR_GAP,
   SIDE_TAB_BAR_WIDTH,
-  BRAND_TAB_BAR_GAP,
   BRAND_TAB_BAR_HEIGHT,
 } from '@/constants';
 
@@ -62,6 +61,6 @@ export const useTabBarHeight = () => {
   const { bottom } = useSafeAreaInsets();
   const sideTabBar = useSideTabBarLayout();
   if (sideTabBar) return bottom;
-  // Room for the floating capsule plus its gap above the home indicator (see BrandTabBar).
-  return BRAND_TAB_BAR_HEIGHT + Math.max(bottom - 14, BRAND_TAB_BAR_GAP) + 8;
+  // The flat bottom navigation sits on the home indicator area (see BrandTabBar).
+  return BRAND_TAB_BAR_HEIGHT + bottom;
 };

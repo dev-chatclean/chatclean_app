@@ -293,6 +293,13 @@
     },
     "SETTINGS": {
       "RUNNING_UPDATE": "update %{id}"
+    },
+    "TABS": {
+      "HOME": "Home",
+      "CONVERSATIONS": "Chats",
+      "PIPELINE": "Pipeline",
+      "SETTINGS": "Settings",
+      "PROFILE": "Profile"
     }
   },
   "FOOTER": {

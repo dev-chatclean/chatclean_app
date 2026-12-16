@@ -15,7 +15,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { StackActions, useFocusEffect, useNavigation } from '@react-navigation/native';
 
 import { Icon } from '@/components-next';
-import { BRAND_TAB_BAR_GAP, BRAND_TAB_BAR_HEIGHT } from '@/constants';
+import { BRAND_TAB_BAR_HEIGHT } from '@/constants';
 import { AddIcon, FilterIcon } from '@/svg-icons';
 import { useTailwind } from '@/theme/useTailwind';
 import i18n from '@/i18n';
@@ -273,7 +273,7 @@ export const PipelineScreen = () => {
   const openDeals = visibleDeals.filter(deal => deal.status === 'open');
   const openTotal = openDeals.reduce((sum, deal) => sum + deal.value, 0);
   const activeFilters = countActiveFilters(filters);
-  const bottomSpace = BRAND_TAB_BAR_HEIGHT + Math.max(insets.bottom - 14, BRAND_TAB_BAR_GAP) + 16;
+  const bottomSpace = BRAND_TAB_BAR_HEIGHT + insets.bottom + 16;
 
   const openDeal = (deal: Deal) =>
     navigation.dispatch(StackActions.push('DealDetail', { dealId: deal.id }));

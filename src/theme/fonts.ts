@@ -1,13 +1,13 @@
-import Inter40020 from '@/assets/fonts/Inter-400-20.ttf';
-import Inter42020 from '@/assets/fonts/Inter-420-20.ttf';
-import Inter50024 from '@/assets/fonts/Inter-500-24.ttf';
-import Inter58024 from '@/assets/fonts/Inter-580-24.ttf';
-import Inter60020 from '@/assets/fonts/Inter-600-20.ttf';
+import AlataRegular from '@/assets/fonts/Alata-Regular.ttf';
+import InstrumentSansRegular from '@/assets/fonts/InstrumentSans-Regular.ttf';
+import InstrumentSansSemiBold from '@/assets/fonts/InstrumentSans-SemiBold.ttf';
+import SplineSansMonoMedium from '@/assets/fonts/SplineSansMono-Medium.ttf';
 
+// ChatClean (CCV2-117): the Figma layout uses Alata for titles, Instrument Sans for text and
+// Spline Sans Mono for figures.
 export const APP_FONTS = {
-  'Inter-400-20': Inter40020,
-  'Inter-420-20': Inter42020,
-  'Inter-500-24': Inter50024,
-  'Inter-580-24': Inter58024,
-  'Inter-600-20': Inter60020,
+  'Alata-Regular': AlataRegular,
+  'InstrumentSans-Regular': InstrumentSansRegular,
+  'InstrumentSans-SemiBold': InstrumentSansSemiBold,
+  'SplineSansMono-Medium': SplineSansMonoMedium,
 };

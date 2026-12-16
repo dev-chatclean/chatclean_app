@@ -1,7 +1,6 @@
 import { create } from 'twrnc';
 import { twConfig } from './tailwind.config';
 import { tailwind } from './tailwind';
-import { useSystemFont } from './appFont';
 import { useAppAppearance } from './appearance';
 import darkPalette from './colors/dark';
 
@@ -64,7 +63,6 @@ dark.style = ((...inputs: Parameters<typeof dark.style>) => {
     return input;
   };
   const result = darkStyle(...(inputs.map(map) as Parameters<typeof dark.style>));
-  if (useSystemFont) delete result.letterSpacing;
   return result;
 }) as typeof dark.style;
 const darkColor = dark.color.bind(dark);
