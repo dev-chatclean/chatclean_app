@@ -50,6 +50,8 @@ function deviceHeaders(): Record<string, string> {
 export type AccountScopedRequestConfig = AxiosRequestConfig & {
   accountId?: number;
   quietStatuses?: number[];
+  // ChatClean (CCV2-117): reports live under /api/v2.
+  apiVersion?: 'v1' | 'v2';
 };
 
 const namesItsAccount = (config?: AxiosRequestConfig) =>
@@ -94,7 +96,8 @@ class APIService {
         const accountId =
           (config as AccountScopedRequestConfig).accountId ?? state.auth.user?.account_id;
         if (accountId && config.url !== undefined && !nonAccountRoutes.includes(config.url)) {
-          config.url = `api/v1/accounts/${accountId}/${config.url}`;
+          const version = (config as AccountScopedRequestConfig).apiVersion ?? 'v1';
+          config.url = `api/${version}/accounts/${accountId}/${config.url}`;
         } else if (nonAccountRoutes.includes(config.url || '')) {
           config.url = `api/v1/${config.url}`;
         }

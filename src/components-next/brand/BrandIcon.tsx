@@ -11,7 +11,12 @@ type BrandIconProps = {
   background?: string;
 };
 
-export const BrandIcon = ({ name, size = 24, color, background = 'transparent' }: BrandIconProps) => {
+export const BrandIcon = ({
+  name,
+  size = 24,
+  color,
+  background = 'transparent',
+}: BrandIconProps) => {
   const xml = useMemo(
     () =>
       `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">${BRAND_ICON_XML[

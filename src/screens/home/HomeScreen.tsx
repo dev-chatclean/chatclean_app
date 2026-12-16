@@ -1,90 +1,52 @@
-import React, { useCallback, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Image, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StackActions, useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NavigationProp, ParamListBase } from '@react-navigation/native';
-import Svg, { Circle, Path } from 'react-native-svg';
 
-import { Avatar } from '@/components-next';
+import { BrandIcon, PressableScale, type BrandIconName } from '@/components-next/brand';
 import { useAppDispatch, useAppSelector } from '@/hooks';
 import { selectUser } from '@/store/auth/authSelectors';
 import { setFilters } from '@/store/conversation/conversationFilterSlice';
-import { conversationActions } from '@/store/conversation/conversationActions';
-import { useTailwind } from '@/theme/useTailwind';
+import { brandType, useBrandColors } from '@/theme/brand';
+import { useAppAppearance } from '@/theme/appearance';
 import { useTabBarHeight } from '@/utils';
 import { formatRelativeTime, formatTimeToShortForm } from '@/utils/dateTimeUtils';
-import type { Conversation, ConversationListMeta } from '@/types';
+import type { ConversationListMeta } from '@/types';
+import type { Deal } from '@/screens/pipeline/pipelineTypes';
 import i18n from '@/i18n';
 import { useInternalChatUnread } from '@/screens/internal-chat/useInternalChatUnread';
 
+import { QueueRing, Sparkline, StageBars, useCountUp } from './components/HomeCharts';
 import {
-  HomeDeal,
-  fetchMyOpenConversations,
-  fetchRecentDeals,
+  HomePeriod,
+  PipelineSnapshot,
+  ServiceSummary,
+  fetchContactCount,
+  fetchConversationMeta,
+  fetchPipelineSnapshot,
+  fetchServiceSummary,
   fetchUnreadNotificationCount,
 } from './homeService';
 
-// ChatClean (CCV2-117): the home tab — a greeting, shortcuts with live counts, and the latest
-// deals and conversations of the agent.
+// ChatClean (CCV2-117): the home tab of the Figma layout — greeting, the service summary of the
+// period with its sparkline, the queue ring, the pipeline bars, shortcuts and the latest deals.
 
-const BRAND_GREEN = '#237A3E';
-const BRAND_TINT = '#E6F2E8';
 const MORNING_END = 12;
 const AFTERNOON_END = 18;
-
-type IconName = 'chat' | 'inbox' | 'team' | 'bell' | 'tasks' | 'internal';
-
-const ICON_PATHS: Record<IconName, React.ReactNode> = {
-  chat: (
-    <Path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" />
-  ),
-  inbox: (
-    <>
-      <Path d="M3 13h5l1.5 3h5L16 13h5" />
-      <Path d="M5.5 5h13L21 13v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5L5.5 5Z" />
-    </>
-  ),
-  team: (
-    <>
-      <Circle cx={9} cy={8} r={3.5} />
-      <Path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5" />
-      <Path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.5.8 2.5 2.6 3 5.2" />
-    </>
-  ),
-  tasks: (
-    <>
-      <Path d="M8 3v3M16 3v3M4 9h16" />
-      <Path d="M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" />
-      <Path d="m9 14.5 2 2 4-4" />
-    </>
-  ),
-  internal: (
-    <>
-      <Path d="M4 4h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H9l-4 3v-3H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z" />
-      <Path d="M16 8h4a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-1v3l-4-3h-4a1 1 0 0 1-1-1v-1" />
-    </>
-  ),
-  bell: (
-    <>
-      <Path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z" />
-      <Path d="M10 20a2 2 0 0 0 4 0" />
-    </>
-  ),
-};
-
-const Icon = ({ name, color, size = 20 }: { name: IconName; color: string; size?: number }) => (
-  <Svg
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke={color}
-    strokeWidth={2}
-    strokeLinecap="round"
-    strokeLinejoin="round">
-    {ICON_PATHS[name]}
-  </Svg>
-);
+const PERIODS: { id: HomePeriod; label: string }[] = [
+  { id: 'today', label: 'CHATCLEAN.HOME.PERIOD_TODAY' },
+  { id: '7d', label: 'CHATCLEAN.HOME.PERIOD_7D' },
+  { id: '30d', label: 'CHATCLEAN.HOME.PERIOD_30D' },
+];
+const ENTER_STAGGER = 60;
+const ENTER_DURATION = 380;
+const THOUSAND = 1000;
+const MILLION = 1000000;
+const LOGO_RATIO = 5.3;
+const lightLogo = require('@/assets/images/logo-wordmark.png');
+const darkLogo = require('@/assets/images/logo-wordmark-light.png');
 
 const greetingKey = () => {
   const hour = new Date().getHours();
@@ -93,44 +55,90 @@ const greetingKey = () => {
   return 'CHATCLEAN.HOME.GOOD_EVENING';
 };
 
+const numberLocale = () => (i18n.locale?.startsWith('pt') ? 'pt-BR' : 'en-US');
+
 const formatMoney = (value: number) =>
-  new Intl.NumberFormat(i18n.locale?.startsWith('pt') ? 'pt-BR' : 'en-US', {
+  new Intl.NumberFormat(numberLocale(), {
     style: 'currency',
     currency: 'BRL',
     maximumFractionDigits: 0,
   }).format(value);
 
+const formatCompactMoney = (value: number) => {
+  if (value >= MILLION) return `R$ ${(value / MILLION).toFixed(1).replace('.0', '')}mi`;
+  if (value >= THOUSAND) return `R$ ${Math.round(value / THOUSAND)}k`;
+  return formatMoney(value);
+};
+
+const formatDuration = (seconds: number) => {
+  const total = Math.round(seconds);
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  if (hours) return `${hours}h ${String(minutes).padStart(2, '0')}m`;
+  return `${minutes}m ${String(total % 60).padStart(2, '0')}s`;
+};
+
+const initials = (name: string) =>
+  name
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map(part => part[0]?.toUpperCase())
+    .join('');
+
 const shortTime = (timestamp: number) => formatTimeToShortForm(formatRelativeTime(timestamp));
 
+const Enter = ({ index, children }: { index: number; children: React.ReactNode }) => (
+  <Animated.View entering={FadeInDown.delay(index * ENTER_STAGGER).duration(ENTER_DURATION)}>
+    {children}
+  </Animated.View>
+);
+
 export const HomeScreen = () => {
-  const tailwind = useTailwind();
+  const colors = useBrandColors();
+  const dark = useAppAppearance() === 'dark';
   const dispatch = useAppDispatch();
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
   const user = useAppSelector(selectUser);
   const tabBarHeight = useTabBarHeight();
+  const internalUnread = useInternalChatUnread();
 
+  const [period, setPeriod] = useState<HomePeriod>('today');
+  const [summary, setSummary] = useState<ServiceSummary | null>(null);
   const [meta, setMeta] = useState<ConversationListMeta | null>(null);
-  const [conversations, setConversations] = useState<Conversation[]>([]);
-  const [deals, setDeals] = useState<HomeDeal[] | null>(null);
+  const [pipeline, setPipeline] = useState<PipelineSnapshot | null>(null);
+  const [contactCount, setContactCount] = useState<number | null>(null);
   const [unreadCount, setUnreadCount] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
+  // Bumped on every visit so the cards and charts play their entrance again.
+  const [playKey, setPlayKey] = useState(0);
 
   const load = useCallback(async () => {
-    const [conversationResult, dealResult, unread] = await Promise.allSettled([
-      fetchMyOpenConversations(),
-      fetchRecentDeals(),
+    const [metaResult, pipelineResult, contactResult, unreadResult] = await Promise.allSettled([
+      fetchConversationMeta(),
+      fetchPipelineSnapshot(),
+      fetchContactCount(),
       fetchUnreadNotificationCount(),
     ]);
-    if (conversationResult.status === 'fulfilled') {
-      setMeta(conversationResult.value.meta);
-      setConversations(conversationResult.value.conversations);
-    }
-    if (dealResult.status === 'fulfilled') setDeals(dealResult.value);
-    if (unread.status === 'fulfilled') setUnreadCount(unread.value);
+    if (metaResult.status === 'fulfilled') setMeta(metaResult.value);
+    if (pipelineResult.status === 'fulfilled') setPipeline(pipelineResult.value);
+    if (contactResult.status === 'fulfilled') setContactCount(contactResult.value);
+    if (unreadResult.status === 'fulfilled') setUnreadCount(unreadResult.value);
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetchServiceSummary(period).then(result => {
+      if (active) setSummary(result);
+    });
+    return () => {
+      active = false;
+    };
+  }, [period, playKey]);
 
   useFocusEffect(
     useCallback(() => {
+      setPlayKey(key => key + 1);
       load();
     }, [load]),
   );
@@ -138,6 +146,7 @@ export const HomeScreen = () => {
   const onRefresh = async () => {
     setRefreshing(true);
     await load();
+    setPlayKey(key => key + 1);
     setRefreshing(false);
   };
 
@@ -146,285 +155,562 @@ export const HomeScreen = () => {
     dispatch(setFilters({ key: 'status', value: 'open' }));
     navigation.navigate('Conversations');
   };
+  const push = (route: string) => navigation.dispatch(StackActions.push(route));
+  const openDeal = (deal: Deal) =>
+    navigation.dispatch(StackActions.push('DealDetail', { dealId: deal.id }));
 
-  const openConversation = async (conversationId: number) => {
-    await dispatch(conversationActions.fetchConversation(conversationId));
-    navigation.dispatch(
-      StackActions.push('ChatScreen', { conversationId, isConversationOpenedExternally: false }),
-    );
+  const name = user?.available_name || user?.name || '';
+  const firstName = name.split(' ')[0];
+  const statusColor =
+    user?.availability_status === 'busy'
+      ? colors.busy
+      : user?.availability_status === 'offline'
+        ? colors.offline
+        : colors.primary;
+
+  const conversations = summary?.conversations ?? meta?.mineCount ?? 0;
+  const conversationsShown = useCountUp(conversations, playKey);
+  const delta =
+    summary && summary.previousConversations > 0
+      ? Math.round(
+          ((summary.conversations - summary.previousConversations) /
+            summary.previousConversations) *
+            100,
+        )
+      : null;
+  const allOpen = meta?.allCount ?? 0;
+  const unassigned = meta?.unassignedCount ?? 0;
+  const allOpenShown = useCountUp(allOpen, playKey);
+  const assignedShare = allOpen ? (allOpen - unassigned) / allOpen : 0;
+
+  const cardStyle = {
+    backgroundColor: colors.surfaceContainer,
+    borderWidth: 1,
+    borderColor: colors.outline,
+    borderRadius: 16,
   };
 
-  const isDark = tailwind.isDark;
-  const pageBackground = isDark ? 'bg-gray-50' : 'bg-[#F2F6F2]';
-  const cardBackground = isDark ? 'bg-gray-100' : 'bg-white';
-  const iconTint = isDark ? tailwind.color('bg-gray-200') : BRAND_TINT;
-  const iconInk = isDark ? tailwind.color('text-blue-900') : BRAND_GREEN;
-  const firstName = (user?.available_name || user?.name || '').split(' ')[0];
-
-  const internalUnread = useInternalChatUnread();
-  const shortcuts: { icon: IconName; title: string; caption: string; onPress: () => void }[] = [
+  const shortcuts: {
+    icon: BrandIconName;
+    label: string;
+    highlighted?: boolean;
+    onPress: () => void;
+  }[] = [
     {
-      icon: 'chat',
-      title: i18n.t('CHATCLEAN.HOME.MINE'),
-      caption: i18n.t('CHATCLEAN.HOME.OPEN_COUNT', { count: meta?.mineCount ?? 0 }),
-      onPress: () => openConversationList('me'),
-    },
-    {
-      icon: 'inbox',
-      title: i18n.t('CHATCLEAN.HOME.UNASSIGNED'),
-      caption: i18n.t('CHATCLEAN.HOME.WAITING_COUNT', { count: meta?.unassignedCount ?? 0 }),
+      icon: 'queueChip',
+      label: `${i18n.t('CHATCLEAN.HOME.UNASSIGNED_CHIP')} ${unassigned}`,
+      highlighted: true,
       onPress: () => openConversationList('unassigned'),
     },
     {
-      icon: 'team',
-      title: i18n.t('CHATCLEAN.HOME.ALL'),
-      caption: i18n.t('CHATCLEAN.HOME.OPEN_COUNT', { count: meta?.allCount ?? 0 }),
-      onPress: () => openConversationList('all'),
+      icon: 'contacts',
+      label:
+        contactCount === null
+          ? i18n.t('CHATCLEAN.HOME.CONTACTS')
+          : `${i18n.t('CHATCLEAN.HOME.CONTACTS')} ${contactCount}`,
+      onPress: () => push('NewConversation'),
     },
     {
-      icon: 'bell',
-      title: i18n.t('FOOTER.NOTIFICATION'),
-      caption: i18n.t('CHATCLEAN.HOME.UNREAD_COUNT', { count: unreadCount }),
-      onPress: () => navigation.navigate('Inbox'),
+      icon: 'internalChat',
+      label: internalUnread
+        ? `${i18n.t('CHATCLEAN.INTERNAL_CHAT.TAB')} ${internalUnread}`
+        : i18n.t('CHATCLEAN.INTERNAL_CHAT.TAB'),
+      onPress: () => push('InternalChats'),
     },
     {
-      icon: 'tasks',
-      title: i18n.t('CHATCLEAN.TASKS.TITLE'),
-      caption: i18n.t('CHATCLEAN.HOME.TASKS_CAPTION'),
-      onPress: () => navigation.dispatch(StackActions.push('Tasks')),
-    },
-    {
-      icon: 'internal',
-      title: i18n.t('CHATCLEAN.INTERNAL_CHAT.TAB'),
-      caption: i18n.t('CHATCLEAN.HOME.UNREAD_COUNT', { count: internalUnread ?? 0 }),
-      onPress: () => navigation.dispatch(StackActions.push('InternalChats')),
+      icon: 'calendar',
+      label: i18n.t('CHATCLEAN.TASKS.TITLE'),
+      onPress: () => push('Tasks'),
     },
   ];
 
-  const SectionTitle = ({ title, onSeeAll }: { title: string; onSeeAll?: () => void }) => (
-    <View style={tailwind.style('flex-row items-center justify-between mt-6 mb-3 px-5')}>
-      <Text style={tailwind.style('text-[17px] font-inter-580-24 text-gray-950')}>{title}</Text>
-      {onSeeAll && (
-        <Pressable onPress={onSeeAll} hitSlop={8}>
-          <Text style={[tailwind.style('text-[14px] font-inter-medium-24'), { color: iconInk }]}>
-            {i18n.t('CHATCLEAN.HOME.SEE_ALL')}
-          </Text>
-        </Pressable>
-      )}
-    </View>
-  );
-
   return (
-    <SafeAreaView edges={['top']} style={tailwind.style('flex-1', pageBackground)}>
-      <ScrollView
-        contentContainerStyle={{ paddingBottom: tabBarHeight + 16 }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <View style={tailwind.style('flex-row items-center justify-between px-5 pt-3 pb-5')}>
-          <View style={tailwind.style('flex-1')}>
-            <Text style={tailwind.style('text-[14px] font-inter-normal-20 text-gray-700')}>
-              {i18n.t(greetingKey())}
-            </Text>
-            <Text
-              numberOfLines={1}
-              style={tailwind.style('text-[28px] font-inter-580-24 text-gray-950')}>
-              {firstName}
-            </Text>
-          </View>
-          <View style={tailwind.style('flex-row items-center gap-3')}>
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.background }}>
+      <View style={{ paddingTop: 4, paddingBottom: 12 }}>
+        <View
+          style={{
+            height: 40,
+            paddingHorizontal: 16,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}>
+          <Image
+            source={dark ? darkLogo : lightLogo}
+            accessibilityLabel="ChatClean"
+            style={{ height: 30, width: 30 * LOGO_RATIO }}
+            resizeMode="contain"
+          />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={i18n.t('FOOTER.NOTIFICATION')}
-              onPress={() => navigation.navigate('Inbox')}
-              style={tailwind.style(
-                'h-11 w-11 rounded-full items-center justify-center',
-                cardBackground,
-              )}>
-              <Icon name="bell" color={tailwind.color('text-gray-950') as string} />
+              accessibilityLabel={
+                unreadCount
+                  ? `${i18n.t('CHATCLEAN.HOME.NOTIFICATIONS')}, ${unreadCount}`
+                  : i18n.t('CHATCLEAN.HOME.NOTIFICATIONS')
+              }
+              onPress={() => push('Notifications')}
+              style={({ pressed }) => ({
+                width: 40,
+                height: 40,
+                borderRadius: 20,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: pressed ? colors.outlineStrong : colors.surfaceContainer,
+              })}>
+              <BrandIcon
+                name="bell"
+                size={36}
+                color={colors.onSurfaceVariant}
+                background="transparent"
+              />
               {unreadCount > 0 && (
                 <View
-                  style={tailwind.style(
-                    'absolute top-1 right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-ruby-800 items-center justify-center',
-                  )}>
-                  <Text style={tailwind.style('text-[10px] font-inter-580-24 text-white')}>
-                    {unreadCount > 99 ? '99+' : unreadCount}
-                  </Text>
-                </View>
+                  style={{
+                    position: 'absolute',
+                    top: 8,
+                    right: 9,
+                    width: 8,
+                    height: 8,
+                    borderRadius: 4,
+                    backgroundColor: colors.primary,
+                    borderWidth: 1.5,
+                    borderColor: colors.surfaceContainer,
+                  }}
+                />
               )}
             </Pressable>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={i18n.t('FOOTER.SETTINGS')}
-              onPress={() => navigation.navigate('Settings')}>
-              <Avatar
-                size="2xl"
-                src={{ uri: user?.thumbnail || '' }}
-                name={user?.available_name || user?.name || ''}
+              accessibilityLabel={i18n.t('CHATCLEAN.HOME.PROFILE', { name })}
+              onPress={() => navigation.navigate('Profile')}
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: 20,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: colors.primaryContainer,
+              }}>
+              {user?.thumbnail ? (
+                <Image
+                  source={{ uri: user.thumbnail }}
+                  style={{ width: 40, height: 40, borderRadius: 20 }}
+                />
+              ) : (
+                <Text style={[brandType.label14, { color: colors.primary }]}>{initials(name)}</Text>
+              )}
+              <View
+                style={{
+                  position: 'absolute',
+                  right: -2,
+                  bottom: -2,
+                  width: 12,
+                  height: 12,
+                  borderRadius: 6,
+                  backgroundColor: statusColor,
+                  borderWidth: 2,
+                  borderColor: colors.background,
+                }}
               />
             </Pressable>
           </View>
         </View>
-
-        <View style={tailwind.style('flex-row flex-wrap px-4 gap-3')}>
-          {shortcuts.map(shortcut => (
-            <Pressable
-              key={shortcut.title}
-              onPress={shortcut.onPress}
-              style={[tailwind.style('gap-3 p-4 rounded-3xl', cardBackground), { width: '47.8%' }]}>
-              <View
-                style={[
-                  tailwind.style('h-10 w-10 rounded-2xl items-center justify-center'),
-                  { backgroundColor: iconTint },
-                ]}>
-                <Icon name={shortcut.icon} color={iconInk as string} />
-              </View>
-              <View>
-                <Text
-                  numberOfLines={1}
-                  style={tailwind.style('text-[15px] font-inter-580-24 text-gray-950')}>
-                  {shortcut.title}
-                </Text>
-                <Text
-                  numberOfLines={1}
-                  style={tailwind.style('text-[13px] font-inter-normal-20 text-gray-700')}>
-                  {shortcut.caption}
-                </Text>
-              </View>
-            </Pressable>
-          ))}
+        <View style={{ paddingTop: 10, paddingHorizontal: 16 }}>
+          <Text style={[brandType.body12, { color: colors.onSurfaceVariant }]}>
+            {i18n.t(greetingKey())}
+          </Text>
+          <Text numberOfLines={1} style={[brandType.title24, { color: colors.onSurface }]}>
+            {firstName}
+          </Text>
         </View>
+      </View>
 
-        {deals !== null && (
-          <>
-            <SectionTitle
-              title={i18n.t('CHATCLEAN.HOME.RECENT_DEALS')}
-              onSeeAll={() => navigation.navigate('Pipeline')}
-            />
-            <View style={tailwind.style('mx-4 rounded-3xl overflow-hidden', cardBackground)}>
-              {deals.length === 0 ? (
-                <Text style={tailwind.style('p-5 text-[14px] text-gray-700')}>
-                  {i18n.t('CHATCLEAN.HOME.NO_DEALS')}
-                </Text>
-              ) : (
-                deals.map((deal, index) => (
-                  <Pressable
-                    key={deal.id}
-                    onPress={() =>
-                      navigation.dispatch(StackActions.push('DealDetail', { dealId: deal.id }))
-                    }
-                    style={tailwind.style(
-                      'flex-row items-center gap-3 px-4 py-3.5',
-                      index > 0 ? 'border-t border-gray-100' : '',
-                    )}>
-                    <Avatar
-                      size="xl"
-                      name={deal.contact?.name || deal.display_name}
-                      src={{ uri: '' }}
-                    />
-                    <View style={tailwind.style('flex-1 gap-1')}>
-                      <Text
-                        numberOfLines={1}
-                        style={tailwind.style('text-[15px] font-inter-medium-24 text-gray-950')}>
-                        {deal.contact?.name || deal.display_name}
-                      </Text>
-                      <View style={tailwind.style('flex-row items-center gap-1.5')}>
-                        <View
-                          style={[
-                            tailwind.style('px-1.5 py-0.5 rounded-md'),
-                            { backgroundColor: `${deal.stage_color}26` },
-                          ]}>
+      <ScrollView
+        contentContainerStyle={{ paddingTop: 4, paddingBottom: tabBarHeight + 24 }}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={colors.primary}
+          />
+        }>
+        <View key={playKey}>
+          <Enter index={0}>
+            <View style={[cardStyle, { marginHorizontal: 16, padding: 16, gap: 16 }]}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <BrandIcon
+                    name="attendance"
+                    size={32}
+                    color={colors.primary}
+                    background={colors.primaryContainer}
+                  />
+                  <Text style={[brandType.label14, { color: colors.onSurface }]}>
+                    {i18n.t('CHATCLEAN.HOME.SERVICE_TITLE')}
+                  </Text>
+                </View>
+                {summary ? (
+                  <View
+                    accessibilityRole="radiogroup"
+                    style={{
+                      flexDirection: 'row',
+                      gap: 4,
+                      padding: 4,
+                      borderRadius: 999,
+                      backgroundColor: colors.surfaceLow,
+                    }}>
+                    {PERIODS.map(option => {
+                      const selected = option.id === period;
+                      return (
+                        <Pressable
+                          key={option.id}
+                          accessibilityRole="radio"
+                          accessibilityState={{ selected }}
+                          onPress={() => setPeriod(option.id)}
+                          style={{
+                            paddingVertical: 4,
+                            paddingHorizontal: 10,
+                            borderRadius: 999,
+                            backgroundColor: selected ? colors.primaryContainer : 'transparent',
+                          }}>
                           <Text
-                            numberOfLines={1}
                             style={[
-                              tailwind.style('text-[10px] font-inter-580-24 uppercase'),
-                              { color: deal.stage_color },
+                              brandType.label11,
+                              { color: selected ? colors.primary : colors.onSurfaceVariant },
                             ]}>
-                            {deal.stage_name}
+                            {i18n.t(option.label)}
                           </Text>
-                        </View>
-                        <Text style={tailwind.style('text-[12px] text-gray-700')}>
-                          · {shortTime(deal.created_at)}
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                ) : null}
+              </View>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                }}>
+                <View style={{ gap: 4, flexShrink: 1 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                    <Text style={[brandType.title28, { color: colors.onSurface }]}>
+                      {conversationsShown}
+                    </Text>
+                    {delta !== null ? (
+                      <View
+                        style={{
+                          paddingVertical: 2,
+                          paddingHorizontal: 8,
+                          borderRadius: 999,
+                          backgroundColor:
+                            delta >= 0 ? colors.primaryContainer : colors.errorContainer,
+                        }}>
+                        <Text
+                          style={[
+                            brandType.label11,
+                            { color: delta >= 0 ? colors.primary : colors.onErrorContainer },
+                          ]}>
+                          {delta >= 0 ? `+${delta}%` : `${delta}%`}
                         </Text>
                       </View>
+                    ) : null}
+                  </View>
+                  <Text style={[brandType.body12, { color: colors.onSurfaceVariant }]}>
+                    {summary
+                      ? i18n.t('CHATCLEAN.HOME.AVG_TIME', {
+                          time: formatDuration(summary.avgFirstResponseSeconds),
+                        })
+                      : i18n.t('CHATCLEAN.HOME.OPEN_WITH_YOU')}
+                  </Text>
+                </View>
+                {summary ? <Sparkline series={summary.series} playKey={playKey} /> : null}
+              </View>
+            </View>
+          </Enter>
+
+          <View style={{ flexDirection: 'row', gap: 12, paddingTop: 12, paddingHorizontal: 16 }}>
+            <View style={{ flex: 1 }}>
+              <Enter index={1}>
+                <PressableScale
+                  accessibilityRole="button"
+                  accessibilityLabel={i18n.t('CHATCLEAN.HOME.QUEUE')}
+                  onPress={() => openConversationList('all')}
+                  style={[cardStyle, { padding: 16, gap: 2 }]}>
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                    }}>
+                    <Text style={[brandType.label14, { color: colors.onSurface }]}>
+                      {i18n.t('CHATCLEAN.HOME.QUEUE')}
+                    </Text>
+                    <BrandIcon name="queue" size={18} color={colors.primary} />
+                  </View>
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 12,
+                      paddingVertical: 12,
+                    }}>
+                    <QueueRing share={assignedShare} playKey={playKey} />
+                    <View>
+                      <Text style={[brandType.label16, { color: colors.onSurface }]}>
+                        {allOpenShown}
+                      </Text>
+                      <Text style={[brandType.body12, { color: colors.onSurfaceVariant }]}>
+                        {i18n.t('CHATCLEAN.HOME.OPEN_LABEL')}
+                      </Text>
                     </View>
-                    <Text
-                      style={[
-                        tailwind.style('text-[15px] font-inter-580-24'),
-                        {
-                          color:
-                            deal.status === 'won'
-                              ? BRAND_GREEN
-                              : (tailwind.color('text-gray-950') as string),
-                        },
-                      ]}>
-                      {formatMoney(deal.value)}
+                  </View>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => openConversationList('unassigned')}
+                    style={{
+                      flexDirection: 'row',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      paddingTop: 8,
+                      borderTopWidth: 1,
+                      borderTopColor: colors.outline,
+                    }}>
+                    <Text style={[brandType.label11, { color: colors.primary }]}>
+                      {i18n.t('CHATCLEAN.HOME.UNASSIGNED_COUNT', { count: unassigned })}
+                    </Text>
+                    <BrandIcon name="arrowForward" size={16} color={colors.primary} />
+                  </Pressable>
+                </PressableScale>
+              </Enter>
+            </View>
+
+            {pipeline ? (
+              <View style={{ flex: 1 }}>
+                <Enter index={2}>
+                  <PressableScale
+                    accessibilityRole="button"
+                    accessibilityLabel={i18n.t('CHATCLEAN.TABS.PIPELINE')}
+                    onPress={() => navigation.navigate('Pipeline')}
+                    style={[cardStyle, { padding: 16, justifyContent: 'space-between' }]}>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                      }}>
+                      <Text style={[brandType.label14, { color: colors.onSurface }]}>
+                        {i18n.t('CHATCLEAN.TABS.PIPELINE')}
+                      </Text>
+                      <BrandIcon name="trendingUp" size={18} color={colors.primary} />
+                    </View>
+                    <View style={{ paddingVertical: 12, justifyContent: 'flex-end', height: 72 }}>
+                      <StageBars
+                        counts={pipeline.stages.map(item => item.count)}
+                        playKey={playKey}
+                      />
+                    </View>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        paddingTop: 8,
+                        borderTopWidth: 1,
+                        borderTopColor: colors.outline,
+                      }}>
+                      <Text style={[brandType.label14, { color: colors.primary }]}>
+                        {formatCompactMoney(pipeline.openValue)}
+                      </Text>
+                      <Text style={[brandType.label11, { color: colors.onSurfaceVariant }]}>
+                        {i18n.t('CHATCLEAN.HOME.DEALS_COUNT', { count: pipeline.openCount })}
+                      </Text>
+                    </View>
+                  </PressableScale>
+                </Enter>
+              </View>
+            ) : null}
+          </View>
+
+          <Enter index={3}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingTop: 20 }}>
+              {shortcuts.map(shortcut => (
+                <PressableScale
+                  key={shortcut.icon}
+                  accessibilityRole="button"
+                  onPress={shortcut.onPress}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 6,
+                    paddingVertical: 8,
+                    paddingHorizontal: 14,
+                    borderRadius: 999,
+                    backgroundColor: shortcut.highlighted
+                      ? colors.primaryContainer
+                      : colors.surfaceContainer,
+                  }}>
+                  <BrandIcon
+                    name={shortcut.icon}
+                    size={17}
+                    color={shortcut.highlighted ? colors.primary : colors.onSurfaceVariant}
+                  />
+                  <Text
+                    style={[
+                      brandType.label12,
+                      { color: shortcut.highlighted ? colors.primary : colors.onSurface },
+                    ]}>
+                    {shortcut.label}
+                  </Text>
+                </PressableScale>
+              ))}
+            </ScrollView>
+          </Enter>
+
+          {pipeline ? (
+            <Enter index={4}>
+              <View style={{ paddingTop: 20 }}>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    paddingHorizontal: 16,
+                    paddingBottom: 8,
+                  }}>
+                  <Text style={[brandType.title18, { color: colors.onSurface }]}>
+                    {i18n.t('CHATCLEAN.HOME.RECENT_DEALS')}
+                  </Text>
+                  <Pressable hitSlop={8} onPress={() => navigation.navigate('Pipeline')}>
+                    <Text style={[brandType.label12, { color: colors.primary }]}>
+                      {i18n.t('CHATCLEAN.HOME.SEE_FUNNEL')}
                     </Text>
                   </Pressable>
-                ))
-              )}
-            </View>
-          </>
-        )}
-
-        <SectionTitle
-          title={i18n.t('CHATCLEAN.HOME.RECENT_CONVERSATIONS')}
-          onSeeAll={() => openConversationList('me')}
-        />
-        <View style={tailwind.style('mx-4 rounded-3xl overflow-hidden', cardBackground)}>
-          {conversations.length === 0 ? (
-            <Text style={tailwind.style('p-5 text-[14px] text-gray-700')}>
-              {i18n.t('CHATCLEAN.HOME.NO_CONVERSATIONS')}
-            </Text>
-          ) : (
-            conversations.map((conversation, index) => {
-              const sender = conversation.meta.sender;
-              return (
-                <Pressable
-                  key={conversation.id}
-                  onPress={() => openConversation(conversation.id)}
-                  style={tailwind.style(
-                    'flex-row items-center gap-3 px-4 py-3.5',
-                    index > 0 ? 'border-t border-gray-100' : '',
-                  )}>
-                  <Avatar
-                    size="xl"
-                    src={{ uri: sender.thumbnail || '' }}
-                    name={sender.name || ''}
-                    channel={conversation.meta.channel}
-                  />
-                  <View style={tailwind.style('flex-1 gap-0.5')}>
-                    <Text
-                      numberOfLines={1}
-                      style={tailwind.style('text-[15px] font-inter-medium-24 text-gray-950')}>
-                      {sender.name}
-                    </Text>
-                    <Text
-                      numberOfLines={1}
-                      style={tailwind.style('text-[13px] font-inter-normal-20 text-gray-700')}>
-                      {conversation.lastNonActivityMessage?.content || ''}
-                    </Text>
-                  </View>
-                  <View style={tailwind.style('items-end gap-1')}>
-                    <Text style={tailwind.style('text-[12px] text-gray-700')}>
-                      {shortTime(conversation.timestamp)}
-                    </Text>
-                    {conversation.unreadCount > 0 && (
-                      <View
-                        style={[
-                          tailwind.style(
-                            'min-w-[20px] h-5 px-1.5 rounded-full items-center justify-center',
-                          ),
-                          { backgroundColor: BRAND_GREEN },
-                        ]}>
-                        <Text style={tailwind.style('text-[11px] font-inter-580-24 text-white')}>
-                          {conversation.unreadCount}
-                        </Text>
-                      </View>
-                    )}
-                  </View>
-                </Pressable>
-              );
-            })
-          )}
+                </View>
+                {pipeline.recentDeals.length === 0 ? (
+                  <Text
+                    style={[
+                      brandType.body14,
+                      {
+                        color: colors.onSurfaceVariant,
+                        paddingHorizontal: 16,
+                        paddingVertical: 12,
+                      },
+                    ]}>
+                    {i18n.t('CHATCLEAN.HOME.NO_DEALS')}
+                  </Text>
+                ) : (
+                  pipeline.recentDeals.map((deal, index) => {
+                    const won = deal.status === 'won';
+                    const lost = deal.status === 'lost';
+                    const title = deal.contact?.name || deal.display_name;
+                    return (
+                      <Pressable
+                        key={deal.id}
+                        accessibilityRole="button"
+                        onPress={() => openDeal(deal)}
+                        style={({ pressed }) => ({
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          gap: 12,
+                          paddingVertical: 12,
+                          paddingHorizontal: 16,
+                          borderTopWidth: index ? 1 : 0,
+                          borderTopColor: colors.outlineSoft,
+                          backgroundColor: pressed ? colors.pressed : 'transparent',
+                        })}>
+                        <View
+                          style={{
+                            width: 44,
+                            height: 44,
+                            borderRadius: 22,
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            backgroundColor: index ? colors.primaryContainer : colors.surfaceHigh,
+                          }}>
+                          <Text
+                            style={[
+                              brandType.label14,
+                              { color: index ? colors.primary : colors.onSurface },
+                            ]}>
+                            {initials(title)}
+                          </Text>
+                        </View>
+                        <View style={{ flex: 1, gap: 2 }}>
+                          <View
+                            style={{
+                              flexDirection: 'row',
+                              justifyContent: 'space-between',
+                              gap: 8,
+                            }}>
+                            <Text
+                              numberOfLines={1}
+                              style={[
+                                brandType.label16,
+                                { color: colors.onSurface, flexShrink: 1 },
+                              ]}>
+                              {title}
+                            </Text>
+                            <Text
+                              style={[
+                                brandType.label14,
+                                { color: won ? colors.primary : colors.onSurface },
+                              ]}>
+                              {formatMoney(Number(deal.value || 0))}
+                            </Text>
+                          </View>
+                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                            <View
+                              style={{
+                                paddingVertical: 2,
+                                paddingHorizontal: 8,
+                                borderRadius: 999,
+                                backgroundColor: won
+                                  ? colors.primaryContainer
+                                  : lost
+                                    ? colors.errorContainer
+                                    : `${deal.stage_color}33`,
+                              }}>
+                              <Text
+                                numberOfLines={1}
+                                style={[
+                                  brandType.label11,
+                                  {
+                                    color: won
+                                      ? colors.primary
+                                      : lost
+                                        ? colors.onErrorContainer
+                                        : colors.onSurface,
+                                  },
+                                ]}>
+                                {won
+                                  ? i18n.t('CHATCLEAN.HOME.WON')
+                                  : lost
+                                    ? i18n.t('CHATCLEAN.HOME.LOST')
+                                    : deal.stage_name}
+                              </Text>
+                            </View>
+                            <Text style={[brandType.body12, { color: colors.onSurfaceVariant }]}>
+                              · {shortTime(deal.created_at)}
+                            </Text>
+                          </View>
+                        </View>
+                      </Pressable>
+                    );
+                  })
+                )}
+              </View>
+            </Enter>
+          ) : null}
         </View>
       </ScrollView>
     </SafeAreaView>
