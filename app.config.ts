@@ -95,11 +95,12 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       [
         'expo-splash-screen',
         {
-          // ChatClean (CCV2-125): only the wordmark, at a set width. Android 12+ ignores the
+          // ChatClean (CCV2-125/130): only the wordmark, at a set width. Android 12+ ignores the
           // full-screen image and squeezed the whole 1284x2778 picture into a 100dp box, so the
-          // logo came out tiny. 180dp still fits the 192dp circle the system shows the icon in.
+          // logo came out tiny. Android 12+ cuts the splash icon to a 192dp circle; at 186dp the
+          // 848x160 wordmark's corners still sit inside it, the largest the system allows.
           image: './assets/splash-logo.png',
-          imageWidth: 180,
+          imageWidth: 186,
           resizeMode: 'contain',
           backgroundColor: '#ffffff',
         },

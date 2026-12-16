@@ -392,7 +392,7 @@ const BottomSheetContent = () => {
     return messagePayload;
   };
 
-  const getMessagePayload = (message: string, audioFile: AttachmentFile | null) => {
+  const getMessagePayload = (message: string, file: AttachmentFile | null) => {
     let updatedMessage = message;
     if (isPrivate) {
       const regex = /@\[([\w\s]+)\]\((\d+)\)/g;
@@ -416,24 +416,8 @@ const BottomSheetContent = () => {
 
     messagePayload = setReplyToInPayload(messagePayload);
 
-    if (audioFile) {
-      messagePayload.file = audioFile;
-    }
-
-    if (attachedFiles && attachedFiles.length) {
-      // messagePayload.files = [];
-      // TODO: Implement this
-      // attachedFiles.forEach(attachment => {
-      //   if (globalConfig.directUploadsEnabled) {
-      //     messagePayload.files.push(attachment.blobSignedId);
-      //   } else {
-      //     messagePayload.files.push(attachment.resource.file);
-      //   }
-      // });
-      // TODO: Add support for multiple files later
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-      // @ts-expect-error
-      messagePayload.file = attachedFiles[0];
+    if (file) {
+      messagePayload.file = file;
     }
 
     // TODO: Implement this
@@ -480,8 +464,16 @@ const BottomSheetContent = () => {
       const undefinedVariablesMessage = `You have ${undefinedVariablesCount} undefined variable(s) in your message: ${undefinedVariablesText}. Please check and try again with valid variables.`;
       Alert.alert(undefinedVariablesMessage);
     } else {
-      const messagePayload = getMessagePayload(messageContent, audioFile);
-      sendMessage(messagePayload);
+      // ChatClean (CCV2-130): each attached file goes as its own message, in the order picked, and
+      // the text rides with the first one, as the web app sends several files to WhatsApp.
+      const files: (AttachmentFile | null)[] = audioFile
+        ? [audioFile]
+        : attachedFiles.length > 0
+          ? (attachedFiles as unknown as AttachmentFile[])
+          : [null];
+      sendMessage(
+        files.map((file, index) => getMessagePayload(index === 0 ? messageContent : '', file)),
+      );
     }
     // TODO: Implement this once we have add the support for multiple attachments
     // https://github.com/chatwoot/chatwoot/pull/6125
@@ -491,8 +483,12 @@ const BottomSheetContent = () => {
     // }
   };
 
-  const sendMessage = (messagePayload: SendMessagePayload) => {
-    dispatch(conversationActions.sendMessage(messagePayload));
+  const sendMessage = (messagePayloads: SendMessagePayload[]) => {
+    messagePayloads.reduce<Promise<unknown>>(
+      (previous, messagePayload) =>
+        previous.then(() => dispatch(conversationActions.sendMessage(messagePayload))),
+      Promise.resolve(),
+    );
     dispatch(resetSentMessage(conversationId));
     dispatch(clearEmailRecipients());
     if (isComposer) closeComposer();

@@ -26,7 +26,7 @@ import {
 } from '@/svg-icons';
 import { isAWhatsAppChannel, useHaptic, useScaleAnimation } from '@/utils';
 import { Icon } from '@/components-next/common';
-import { MAXIMUM_FILE_UPLOAD_SIZE } from '@/constants';
+import { MAXIMUM_ATTACHMENTS, MAXIMUM_FILE_UPLOAD_SIZE } from '@/constants';
 import i18n from '@/i18n';
 import { showToast } from '@/utils/toastUtils';
 import { findFileSize } from '@/utils/fileUtils';
@@ -36,7 +36,7 @@ import { selectInboxById } from '@/store/inbox/inboxSelectors';
 export const handleOpenPhotosLibrary = async (dispatch: AppDispatch) => {
   const pickedAssets = await launchImageLibrary({
     quality: 1,
-    selectionLimit: 4,
+    selectionLimit: MAXIMUM_ATTACHMENTS,
     mediaType: 'mixed',
     presentationStyle: 'formSheet',
   });
@@ -63,7 +63,7 @@ export const handleOpenPhotosLibrary = async (dispatch: AppDispatch) => {
     );
   } else {
     if (pickedAssets.assets && pickedAssets.assets?.length > 0) {
-      validateFileAndSetAttachments(dispatch, pickedAssets.assets[0]);
+      validateFilesAndSetAttachments(dispatch, pickedAssets.assets);
     }
   }
 };
@@ -100,7 +100,7 @@ export const handleLaunchCamera = async (dispatch: AppDispatch) => {
         } else if (imageResult.errorCode) {
         } else {
           if (imageResult.assets && imageResult.assets?.length > 0) {
-            validateFileAndSetAttachments(dispatch, imageResult.assets[0]);
+            validateFilesAndSetAttachments(dispatch, imageResult.assets);
           }
         }
       }
@@ -149,7 +149,7 @@ export const handleAttachFile = async (dispatch: AppDispatch) => {
     });
     // TODO: Support multiple files
     const file = mapObject(result[0])[0];
-    validateFileAndSetAttachments(dispatch, file);
+    validateFilesAndSetAttachments(dispatch, [file]);
   } catch (err) {
     if (isErrorWithCode(err) && err.code === documentPickerErrorCodes.OPERATION_CANCELED) {
       // User cancelled the picker
@@ -193,12 +193,17 @@ const TEMPLATES_MENU_OPTION = {
   handlePress: () => {},
 };
 
-export const validateFileAndSetAttachments = async (dispatch: AppDispatch, attachment: Asset) => {
-  const { fileSize } = attachment;
-  if (fileSize !== undefined && findFileSize(fileSize) <= MAXIMUM_FILE_UPLOAD_SIZE) {
-    dispatch(updateAttachments([attachment]));
-  } else {
+// ChatClean (CCV2-130): up to MAXIMUM_ATTACHMENTS files go in one send; files over the size limit
+// are left out with a notice.
+export const validateFilesAndSetAttachments = (dispatch: AppDispatch, attachments: Asset[]) => {
+  const validAttachments = attachments.filter(
+    ({ fileSize }) => fileSize !== undefined && findFileSize(fileSize) <= MAXIMUM_FILE_UPLOAD_SIZE,
+  );
+  if (validAttachments.length < attachments.length) {
     showToast({ message: i18n.t('CONVERSATION.FILE_SIZE_LIMIT') });
+  }
+  if (validAttachments.length > 0) {
+    dispatch(updateAttachments(validAttachments));
   }
 };
 

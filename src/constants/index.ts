@@ -45,6 +45,9 @@ export const AUDIO_FORMATS = {
 
 export const MAXIMUM_FILE_UPLOAD_SIZE = 20;
 
+// ChatClean (CCV2-130): photos and files sent at once from the composer.
+export const MAXIMUM_ATTACHMENTS = 30;
+
 export const CONVERSATION_STATUSES = [
   {
     key: 'open',
