@@ -1,28 +1,29 @@
-import { useTailwind } from '@/theme/useTailwind';
 import React from 'react';
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
 
-import { NativeView } from '@/components-next/native-components';
-import { IOS_LIST_TEXT, useIOSListText } from '@/utils';
+import { brandType, useBrandColors } from '@/theme/brand';
 
 type UnreadIndicatorProps = {
   count: number;
 };
 
-export const UnreadIndicator = (props: UnreadIndicatorProps) => {
-  const tailwind = useTailwind();
-  const iosText = useIOSListText();
-  const { count } = props;
+// ChatClean (CCV2-117): green unread counter of the Figma list.
+export const UnreadIndicator = ({ count }: UnreadIndicatorProps) => {
+  const colors = useBrandColors();
   return (
-    <NativeView
-      style={tailwind.style('h-5 w-5 flex justify-center items-center rounded-full bg-blue-700')}>
-      <Text
-        style={tailwind.style(
-          'text-xs font-inter-semibold-20 leading-[15px] text-center text-white',
-          iosText && IOS_LIST_TEXT.caption,
-        )}>
-        {count > 9 ? '9+' : count}
+    <View
+      style={{
+        minWidth: 20,
+        height: 20,
+        paddingHorizontal: 6,
+        borderRadius: 10,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: colors.primary,
+      }}>
+      <Text style={[brandType.label12, { letterSpacing: 0, color: colors.onPrimary }]}>
+        {count > 99 ? '99+' : count}
       </Text>
-    </NativeView>
+    </View>
   );
 };

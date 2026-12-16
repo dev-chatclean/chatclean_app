@@ -1,15 +1,11 @@
 import { useTailwind } from '@/theme/useTailwind';
 import React, { useCallback, useEffect, useMemo } from 'react';
 import { BackHandler } from 'react-native';
-import Animated, {
-  interpolateColor,
-  useAnimatedStyle,
-  useDerivedValue,
-  withSpring,
-} from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
 import { useConversationListStateContext } from '@/context';
-import { IOS_DESIGN, useHaptic, useSideTabBarLayout } from '@/utils';
+import { useHaptic, useSideTabBarLayout } from '@/utils';
+import { countAdvancedFilters } from '@/utils/conversationUtils';
 import { getFilteredConversations } from '@/store/conversation/conversationSelectors';
 import { selectUserId } from '@/store/auth/authSelectors';
 import {
@@ -41,7 +37,8 @@ const getFiltersAppliedCount = (defaultState: FilterState, updatedState: FilterS
   return count;
 };
 
-export const ConversationHeader = () => {
+// ChatClean (CCV2-117): the filter and more buttons only apply to the Atendimentos tab.
+export const ConversationHeader = ({ showListActions = true }: { showListActions?: boolean }) => {
   const tailwind = useTailwind();
   const currentState = useAppSelector(selectCurrentState);
   const sideTabBar = useSideTabBarLayout();
@@ -65,23 +62,6 @@ export const ConversationHeader = () => {
   );
 
   const hapticSuccess = useHaptic('success');
-
-  const headerBorderColor = tailwind.color('text-blackA-A3') as string;
-
-  const headerOpenState = useDerivedValue(() =>
-    currentState !== 'none' && currentState !== 'Select' ? withSpring(1) : withSpring(0),
-  );
-
-  // This creates a subtle visual effect where the border fades away when the header is in an active state (Search/Filter) and reappears when returning to the default state.
-  const headerBorderAnimation = useAnimatedStyle(() => {
-    return {
-      borderBottomColor: interpolateColor(
-        headerOpenState.value,
-        [0, 1],
-        [headerBorderColor, 'transparent'],
-      ),
-    };
-  }, []);
 
   useEffect(() => {
     if (currentState !== 'none') {
@@ -136,6 +116,15 @@ export const ConversationHeader = () => {
     [filters],
   );
 
+  const handleFilterPress = () => {
+    navigation.dispatch(StackActions.push('ConversationFilters'));
+  };
+
+  const handleSelectConversations = () => {
+    dispatch(clearSelection());
+    dispatch(setCurrentState('Select'));
+  };
+
   const handleClearFilter = () => {
     hapticSuccess?.();
     dispatch(resetFilters());
@@ -143,12 +132,7 @@ export const ConversationHeader = () => {
 
   return (
     <Animated.View
-      style={[
-        IOS_DESIGN || sideTabBar
-          ? tailwind.style('z-10')
-          : [tailwind.style('border-b-[1px] bg-white z-10'), headerBorderAnimation],
-        { paddingTop: sideTabBar?.contentTopPadding ?? 0 },
-      ]}>
+      style={[tailwind.style('z-10'), { paddingTop: sideTabBar?.contentTopPadding ?? 0 }]}>
       <ConversationHeaderPresenter
         currentState={currentState}
         isSelectedAll={isSelectedAll}
@@ -157,6 +141,10 @@ export const ConversationHeader = () => {
         onLeftIconPress={handleLeftIconPress}
         onRightIconPress={handleRightIconPress}
         onClearFilter={handleClearFilter}
+        advancedFiltersCount={countAdvancedFilters(filters)}
+        onFilterPress={handleFilterPress}
+        onSelectConversations={handleSelectConversations}
+        showListActions={showListActions}
       />
       {currentState === 'Filter' ? <ConversationFilterBar /> : null}
     </Animated.View>

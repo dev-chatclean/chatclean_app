@@ -43,11 +43,13 @@ import { getUnfoldHandoff, handOffToSplitView } from '@/navigation/split/splitHa
 import { ChatRefsProvider, SideToolbarProvider } from '@/context';
 import { SideToolbarSlot } from '@/navigation/tabs/SideToolbarSlot';
 import { PaneErrorState } from './PaneErrorState';
+import { useBrandColors } from '@/theme/brand';
 
 export const ChatWindow = (props: ChatScreenProps) => {
   const tailwind = useTailwind();
+  const colors = useBrandColors();
   return (
-    <Animated.View style={tailwind.style('flex-1')}>
+    <Animated.View style={[tailwind.style('flex-1'), { backgroundColor: colors.chatBackground }]}>
       <MessagesListContainer />
       <ReplyBoxContainer />
       <MacrosList conversationId={props.route.params.conversationId} />
@@ -60,6 +62,7 @@ type ChatScreenProps = NativeStackScreenProps<TabBarExcludedScreenParamList, 'Ch
 
 const ConversationPagerView = (props: ChatScreenProps) => {
   const tailwind = useTailwind();
+  const colors = useBrandColors();
   const isInDetailPane = useIsInDetailPane();
   const { chatPagerView } = useRefsContext();
   const { setPagerViewIndex } = useChatWindowContext();
@@ -81,7 +84,7 @@ const ConversationPagerView = (props: ChatScreenProps) => {
       ref={chatPagerView}
       orientation="horizontal"
       overdrag
-      style={tailwind.style('flex-1')}
+      style={[tailwind.style('flex-1'), { backgroundColor: colors.background }]}
       scrollEnabled={!isInDetailPane && !IOS_DESIGN}
       initialPage={0}
       onPageSelected={onPageSelected}>
@@ -124,6 +127,7 @@ const ChatScreenWrapper = (props: ChatScreenProps) => {
 
 const ChatScreen = (props: ChatScreenProps) => {
   const tailwind = useTailwind();
+  const colors = useBrandColors();
   const navigation = useNavigation();
   const isInDetailPane = useIsInDetailPane();
   const splitView = useSplitView();
@@ -198,10 +202,16 @@ const ChatScreen = (props: ChatScreenProps) => {
 
   if (conversation) {
     const { messageId } = props.route.params;
+    // ChatClean (CCV2-117): on phones the status bar area takes the green of the chat header.
     const screen = (
       <SafeAreaView
         edges={isInDetailPane ? ['top'] : ['top', 'left', 'right']}
-        style={tailwind.style('flex-1 bg-white')}>
+        style={[
+          tailwind.style('flex-1'),
+          {
+            backgroundColor: isInDetailPane || sideTabBar ? colors.background : colors.chatHeader,
+          },
+        ]}>
         {isInDetailPane || sideTabBar ? <Animated.View style={{ height: paneTopMargin }} /> : null}
         {/* Remount the chat subtree when the conversation or account changes so its
             account-scoped data (agents, teams, participants, canned responses) refetches. */}

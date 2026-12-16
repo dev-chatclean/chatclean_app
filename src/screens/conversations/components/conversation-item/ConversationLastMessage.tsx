@@ -1,50 +1,20 @@
-import { useTailwind } from '@/theme/useTailwind';
 import React from 'react';
-import { StyleProp, Text, ViewStyle } from 'react-native';
+import { Text, View } from 'react-native';
 
-import { NativeView } from '@/components-next/native-components';
-import {
-  AudioIcon,
-  CallIcon,
-  ImageAttachmentIcon,
-  DocumentAttachmentIcon,
-  PrivateNoteIcon,
-  OutgoingIcon,
-} from '@/svg-icons';
-import { Icon } from '@/components-next';
+import { CallIcon } from '@/svg-icons';
+import { BrandIcon, type BrandIconName } from '@/components-next/brand';
 import { Message } from '@/types';
 import { CONTENT_TYPES, MESSAGE_TYPES } from '@/constants';
 import i18n from '@/i18n';
 import { getPlainText } from '@/utils/messageFormatterUtils';
-import { IOS_LIST_TEXT, useIOSListText } from '@/utils';
 import { getVoiceCallDisplay } from '@/utils/voiceCallUtils';
-
-const VoiceCallPreview = ({ message }: { message: Message }) => {
-  const tailwind = useTailwind();
-  const display = getVoiceCallDisplay(message);
-  const color = display.isFailed
-    ? (tailwind.color('text-ruby-800') as string)
-    : display.isLive
-      ? (tailwind.color('text-green-800') as string)
-      : (tailwind.color('text-gray-900') as string);
-  return (
-    <NativeView style={tailwind.style('flex-row gap-1 items-center')}>
-      <CallIcon color={color} size={14} />
-      <Text
-        numberOfLines={1}
-        style={[
-          tailwind.style('text-md flex-1 font-inter-420-20 tracking-[0.32px] leading-[21px]'),
-          { color },
-        ]}>
-        {i18n.t(display.labelKey)}
-      </Text>
-    </NativeView>
-  );
-};
+import { brandType, useBrandColors } from '@/theme/brand';
 
 type ConversationLastMessageProps = {
   numberOfLines: number;
   lastMessage: Message;
+  // ChatClean (CCV2-117): unread previews are drawn in the stronger ink.
+  unread?: boolean;
 };
 
 export const ATTACHMENT_ICONS = {
@@ -56,129 +26,77 @@ export const ATTACHMENT_ICONS = {
   fallback: 'link',
 };
 
-const getAttachmentIcon = (fileType: string) => {
-  switch (fileType) {
-    case 'image':
-      return <ImageAttachmentIcon />;
-    case 'audio':
-      return <AudioIcon />;
-    case 'file':
-      return <DocumentAttachmentIcon />;
-    default:
-      return <DocumentAttachmentIcon />;
-  }
+const ATTACHMENT_BRAND_ICONS: Record<string, BrandIconName> = {
+  audio: 'mic',
+  video: 'play',
 };
 
-const MessageType = ({ message, style }: { message: Message; style?: StyleProp<ViewStyle> }) => {
-  const tailwind = useTailwind();
-  const { private: isPrivate } = message;
-  const isOutgoing = message?.messageType === MESSAGE_TYPES.OUTGOING;
+const LEAD_ICON_SIZE = 16;
 
-  if (isOutgoing || isPrivate) {
-    return (
-      <NativeView style={[tailwind.style('flex-row items-center gap-1'), style]}>
-        {isPrivate ? (
-          <Icon icon={<PrivateNoteIcon />} />
-        ) : (
-          isOutgoing && <Icon icon={<OutgoingIcon />} />
-        )}
-      </NativeView>
-    );
-  }
-  return null;
-};
-
-const MessageContent = ({
-  message,
+// ChatClean (CCV2-117): one-line preview of the Figma list, led by a note, double check or media icon.
+export const ConversationLastMessage = ({
   numberOfLines,
-}: {
-  message: Message;
-  numberOfLines: number;
-}) => {
-  const tailwind = useTailwind();
-  const iosText = useIOSListText();
-  const { contentAttributes } = message || {};
-  const { email: { subject = '' } = {} } = contentAttributes || {};
-
-  const lastMessageContent = getPlainText(subject || message?.content);
-
-  const lastMessageFileType = message?.attachments?.[0]?.fileType;
-
-  const isMessageSticker = message?.contentType === ('sticker' as Message['contentType']);
+  lastMessage: message,
+  unread = false,
+}: ConversationLastMessageProps) => {
+  const colors = useBrandColors();
+  const ink = unread ? colors.onSurface : colors.onSurfaceVariant;
+  const textStyle = [brandType.body14, { flex: 1, color: ink }];
 
   if (message?.contentType === CONTENT_TYPES.VOICE_CALL) {
-    return <VoiceCallPreview message={message} />;
-  }
-
-  if (message.content && isMessageSticker) {
+    const display = getVoiceCallDisplay(message);
+    const color = display.isFailed ? colors.lost : display.isLive ? colors.primary : ink;
     return (
-      <NativeView style={tailwind.style('flex-row items-center', iosText ? 'gap-1.5' : 'gap-1')}>
-        <Icon icon={<ImageAttachmentIcon />} />
-        <Text
-          numberOfLines={1}
-          style={tailwind.style(
-            'text-md flex-1 font-inter-420-20 tracking-[0.32px] leading-[21px] text-gray-900',
-            iosText && IOS_LIST_TEXT.body,
-          )}>
-          <MessageType message={message} style={tailwind.style('ml-1', iosText && 'pr-1')} />
-          {i18n.t(`CONVERSATION.ATTACHMENTS.image.CONTENT`)}
+      <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+        <CallIcon color={color} size={14} />
+        <Text numberOfLines={1} style={[brandType.body14, { flex: 1, color }]}>
+          {i18n.t(display.labelKey)}
         </Text>
-      </NativeView>
-    );
-  } else if (lastMessageContent) {
-    return (
-      <NativeView style={tailwind.style('flex-row items-center', iosText ? 'gap-1.5' : 'gap-1')}>
-        <Text
-          numberOfLines={numberOfLines}
-          style={tailwind.style(
-            'text-md flex-1 font-inter-420-20 tracking-[0.3px] leading-[21px] text-gray-900',
-            iosText && IOS_LIST_TEXT.body,
-          )}>
-          <MessageType message={message} style={tailwind.style('ml-1', iosText && 'pr-1')} />
-          <Text
-            numberOfLines={numberOfLines}
-            style={tailwind.style(
-              'text-md flex-1 font-inter-420-20 tracking-[0.3px] leading-[21px] text-gray-900',
-              iosText && IOS_LIST_TEXT.body,
-            )}>
-            {lastMessageContent}
-          </Text>
-        </Text>
-      </NativeView>
-    );
-  } else if (message.attachments) {
-    return (
-      <NativeView style={tailwind.style('flex-row items-center', iosText ? 'gap-1.5' : 'gap-1')}>
-        <Icon icon={getAttachmentIcon(lastMessageFileType)} />
-        <MessageType message={message} />
-        <Text
-          numberOfLines={1}
-          style={tailwind.style(
-            'text-md flex-1 font-inter-420-20 tracking-[0.32px] leading-[21px] text-gray-900',
-            iosText && IOS_LIST_TEXT.body,
-          )}>
-          {i18n.t(`CONVERSATION.ATTACHMENTS.${lastMessageFileType}.CONTENT`)}
-        </Text>
-      </NativeView>
+      </View>
     );
   }
-  return (
-    <Text
-      style={tailwind.style(
-        'text-md flex-1 font-inter-420-20 tracking-[0.32px] leading-[21px] text-gray-900',
-        iosText && IOS_LIST_TEXT.body,
-      )}>
-      {i18n.t('CONVERSATION.NO_CONTENT')}
-    </Text>
-  );
-};
 
-export const ConversationLastMessage = (props: ConversationLastMessageProps) => {
-  const tailwind = useTailwind();
-  const { numberOfLines, lastMessage } = props;
+  const { email: { subject = '' } = {} } = message?.contentAttributes || {};
+  const content = getPlainText(subject || message?.content);
+  const fileType = message?.attachments?.[0]?.fileType;
+  const isSticker = message?.contentType === ('sticker' as Message['contentType']);
+  const isOutgoing = message?.messageType === MESSAGE_TYPES.OUTGOING;
+
+  const leadIcon: BrandIconName | null = message?.private
+    ? 'lock'
+    : !content && fileType
+      ? (ATTACHMENT_BRAND_ICONS[fileType] ?? 'attach')
+      : isOutgoing
+        ? 'doubleCheck'
+        : null;
+
+  const text =
+    message.content && isSticker
+      ? i18n.t('CONVERSATION.ATTACHMENTS.image.CONTENT')
+      : content
+        ? content
+        : fileType
+          ? i18n.t(`CONVERSATION.ATTACHMENTS.${fileType}.CONTENT`)
+          : i18n.t('CONVERSATION.NO_CONTENT');
+
   return (
-    <NativeView style={tailwind.style('flex-1 flex-row gap-1 items-start')}>
-      <MessageContent message={lastMessage} numberOfLines={numberOfLines} />
-    </NativeView>
+    <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+      {leadIcon ? (
+        <BrandIcon
+          name={leadIcon}
+          size={LEAD_ICON_SIZE}
+          color={
+            leadIcon === 'lock'
+              ? colors.busy
+              : leadIcon === 'doubleCheck'
+                ? colors.primary
+                : colors.onSurfaceVariant
+          }
+        />
+      ) : null}
+      <Text numberOfLines={numberOfLines} style={textStyle}>
+        {text}
+      </Text>
+    </View>
   );
 };

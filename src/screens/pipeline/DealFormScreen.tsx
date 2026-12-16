@@ -1,14 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, TextInput, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StackActions, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 
-import { Icon } from '@/components-next';
-import { CloseIcon } from '@/svg-icons';
+import { BrandIcon } from '@/components-next/brand';
 import { useAppSelector } from '@/hooks';
 import { selectCurrentUserAccount, selectUserId } from '@/store/auth/authSelectors';
-import { useTailwind } from '@/theme/useTailwind';
+import { brandType, useBrandColors } from '@/theme/brand';
 import { showToast } from '@/utils/toastUtils';
 import i18n from '@/i18n';
 import {
@@ -18,6 +17,7 @@ import {
 
 import { Chip, SectionLabel } from './components/Chip';
 import { DateField } from './components/DateField';
+import { PillButton, SheetFooter, SheetHeader, useFieldStyles } from './components/SheetParts';
 import {
   createDeal,
   fetchAgents,
@@ -27,7 +27,6 @@ import {
 } from './pipelineService';
 import type { AgentOption, Pipeline, Product } from './pipelineTypes';
 import {
-  BRAND_GREEN,
   DEFAULT_STAGE_COLOR,
   formatCurrency,
   isClosingStage,
@@ -37,6 +36,7 @@ import {
 
 // ChatClean (CCV2-120): create an opportunity from the phone with the same fields as the web
 // form. With products, the value is their sum (the server recalculates it the same way).
+// ChatClean (CCV2-117): drawn as the Figma "Nova oportunidade" modal.
 
 export type DealFormParams = { pipelineId: number | null };
 
@@ -44,8 +44,16 @@ const SEARCH_DEBOUNCE_MS = 350;
 
 type ProductLine = { productId: number; quantity: string; unitPrice: string };
 
+const Field = ({ label, children }: { label: string; children: React.ReactNode }) => (
+  <View style={{ gap: 6 }}>
+    <SectionLabel text={label} />
+    {children}
+  </View>
+);
+
 export const DealFormScreen = () => {
-  const tailwind = useTailwind();
+  const colors = useBrandColors();
+  const fields = useFieldStyles();
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const params = useRoute<RouteProp<{ DealForm: DealFormParams }, 'DealForm'>>().params;
@@ -161,78 +169,81 @@ export const DealFormScreen = () => {
     }
   };
 
-  const inputStyle = tailwind.style(
-    'h-12 px-3.5 rounded-xl border border-gray-300 bg-white',
-    'text-[16px] font-inter-420-20 text-gray-950',
-  );
-  const placeholderColor = tailwind.color('text-gray-700');
+  const chipRow = { flexDirection: 'row', flexWrap: 'wrap', gap: 8 } as const;
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={tailwind.style('flex-1 bg-gray-50')}>
-      <View style={tailwind.style('h-14 flex-row items-center gap-1 px-1')}>
-        <Pressable
-          onPress={() => navigation.dispatch(StackActions.pop())}
-          disabled={isSaving}
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityLabel={i18n.t('CONVERSATION.COMPOSE.CLOSE')}
-          style={tailwind.style('h-12 w-12 items-center justify-center')}>
-          <Icon icon={<CloseIcon stroke={tailwind.color('text-gray-950')} />} size={24} />
-        </Pressable>
-        <Text style={tailwind.style('flex-1 text-lg leading-6 font-inter-medium-24 text-gray-950')}>
-          {i18n.t('CHATCLEAN.PIPELINE.NEW_DEAL_TITLE')}
-        </Text>
+    <SafeAreaView
+      edges={['top', 'left', 'right']}
+      style={{ flex: 1, backgroundColor: colors.background }}>
+      <View style={{ paddingHorizontal: 20, paddingTop: 20 }}>
+        <SheetHeader
+          icon="icon37"
+          title={i18n.t('CHATCLEAN.PIPELINE.NEW_DEAL_TITLE')}
+          onClose={() => navigation.dispatch(StackActions.pop())}
+          closeDisabled={isSaving}
+        />
       </View>
 
       <KeyboardAwareScrollView
         bottomOffset={24}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={tailwind.style('px-4 pt-1 pb-6 gap-6')}>
-        <View style={tailwind.style('gap-2.5')}>
-          <SectionLabel text={i18n.t('CHATCLEAN.PIPELINE.DEAL_NAME')} />
+        contentContainerStyle={{ padding: 20, gap: 14 }}>
+        <Field label={i18n.t('CHATCLEAN.PIPELINE.DEAL_NAME')}>
           <TextInput
             value={title}
             onChangeText={setTitle}
             maxLength={120}
             placeholder={i18n.t('CHATCLEAN.PIPELINE.DEAL_NAME_PLACEHOLDER')}
-            placeholderTextColor={placeholderColor}
-            style={inputStyle}
+            placeholderTextColor={fields.placeholder}
+            accessibilityLabel={i18n.t('CHATCLEAN.PIPELINE.DEAL_NAME')}
+            style={fields.input}
           />
-        </View>
+        </Field>
 
-        <View style={tailwind.style('gap-2.5')}>
-          <SectionLabel text={i18n.t('CHATCLEAN.PIPELINE.CONTACT')} />
+        <Field label={i18n.t('CHATCLEAN.PIPELINE.CONTACT')}>
           {contact ? (
-            <View style={tailwind.style('flex-row items-center gap-3 p-3 rounded-xl bg-white')}>
-              <View style={tailwind.style('flex-1')}>
-                <Text style={tailwind.style('text-[15px] font-inter-medium-24 text-gray-950')}>
-                  {contact.name}
-                </Text>
+            <View
+              style={[
+                fields.box,
+                { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
+              ]}>
+              <View style={{ flex: 1 }}>
+                <Text style={[brandType.label14, { color: colors.onSurface }]}>{contact.name}</Text>
                 {contact.phone_number ? (
-                  <Text style={tailwind.style('text-[13px] text-gray-700')}>
+                  <Text style={[brandType.body12, { color: colors.onSurfaceVariant }]}>
                     {contact.phone_number}
                   </Text>
                 ) : null}
               </View>
-              <Pressable onPress={() => setContact(null)} hitSlop={8}>
-                <Text
-                  style={[tailwind.style('text-[14px] font-inter-580-24'), { color: BRAND_GREEN }]}>
+              <Pressable onPress={() => setContact(null)} hitSlop={8} accessibilityRole="button">
+                <Text style={[brandType.label14, { color: colors.primary }]}>
                   {i18n.t('CHATCLEAN.NEW_CONVERSATION.CHANGE')}
                 </Text>
               </Pressable>
             </View>
           ) : (
             <>
-              <TextInput
-                value={query}
-                onChangeText={setQuery}
-                autoCorrect={false}
-                placeholder={i18n.t('CHATCLEAN.NEW_CONVERSATION.SEARCH_PLACEHOLDER')}
-                placeholderTextColor={placeholderColor}
-                style={inputStyle}
-              />
-              {results.length > 0 && (
-                <View style={tailwind.style('rounded-xl bg-white overflow-hidden')}>
+              <View style={[fields.box, { flexDirection: 'row', alignItems: 'center', gap: 10 }]}>
+                <BrandIcon name="search" size={18} color={colors.onSurfaceVariant} />
+                <TextInput
+                  value={query}
+                  onChangeText={setQuery}
+                  autoCorrect={false}
+                  placeholder={i18n.t('CHATCLEAN.NEW_CONVERSATION.SEARCH_PLACEHOLDER')}
+                  placeholderTextColor={fields.placeholder}
+                  accessibilityLabel={i18n.t('CHATCLEAN.PIPELINE.CONTACT')}
+                  style={[fields.input, { flex: 1, borderWidth: 0, paddingHorizontal: 0 }]}
+                />
+              </View>
+              {results.length > 0 ? (
+                <View
+                  style={{
+                    borderRadius: 12,
+                    borderWidth: 1,
+                    borderColor: colors.outlineStrong,
+                    backgroundColor: colors.background,
+                    overflow: 'hidden',
+                  }}>
                   {results.map((item, index) => (
                     <Pressable
                       key={item.id}
@@ -240,47 +251,50 @@ export const DealFormScreen = () => {
                         setContact(item);
                         setQuery('');
                       }}
-                      style={tailwind.style(
-                        'px-3.5 py-2.5',
-                        index > 0 ? 'border-t border-gray-100' : '',
-                      )}>
+                      accessibilityRole="button"
+                      style={({ pressed }) => ({
+                        paddingHorizontal: 12,
+                        paddingVertical: 8,
+                        borderTopWidth: index > 0 ? 1 : 0,
+                        borderTopColor: colors.outline,
+                        backgroundColor: pressed ? colors.surfaceContainer : 'transparent',
+                      })}>
                       <Text
                         numberOfLines={1}
-                        style={tailwind.style('text-[15px] font-inter-medium-24 text-gray-950')}>
+                        style={[brandType.label14, { color: colors.onSurface }]}>
                         {item.name}
                       </Text>
                       {item.phone_number ? (
-                        <Text style={tailwind.style('text-[13px] text-gray-700')}>
+                        <Text style={[brandType.body12, { color: colors.onSurfaceVariant }]}>
                           {item.phone_number}
                         </Text>
                       ) : null}
                     </Pressable>
                   ))}
                 </View>
-              )}
+              ) : null}
             </>
           )}
-        </View>
+        </Field>
 
-        {pipelines.length > 1 && (
-          <View style={tailwind.style('gap-2.5')}>
-            <SectionLabel text={i18n.t('CHATCLEAN.PIPELINE.PIPELINE')} />
-            <View style={tailwind.style('flex-row flex-wrap gap-2')}>
+        {pipelines.length > 1 ? (
+          <Field label={i18n.t('CHATCLEAN.PIPELINE.PIPELINE')}>
+            <View style={chipRow}>
               {pipelines.map(item => (
                 <Chip
                   key={item.id}
+                  tone="tonal"
                   label={item.name}
                   selected={pipelineId === item.id}
                   onPress={() => setPipelineId(item.id)}
                 />
               ))}
             </View>
-          </View>
-        )}
+          </Field>
+        ) : null}
 
-        <View style={tailwind.style('gap-2.5')}>
-          <SectionLabel text={i18n.t('CHATCLEAN.PIPELINE.STAGE')} />
-          <View style={tailwind.style('flex-row flex-wrap gap-2')}>
+        <Field label={i18n.t('CHATCLEAN.PIPELINE.STAGE')}>
+          <View style={chipRow}>
             {stages.map(stage => (
               <Chip
                 key={stage.id}
@@ -291,67 +305,82 @@ export const DealFormScreen = () => {
               />
             ))}
           </View>
-        </View>
+        </Field>
 
-        {isAdmin && agents.length > 1 && (
-          <View style={tailwind.style('gap-2.5')}>
-            <SectionLabel text={i18n.t('CHATCLEAN.PIPELINE.ASSIGNEE')} />
-            <View style={tailwind.style('flex-row flex-wrap gap-2')}>
+        {isAdmin && agents.length > 1 ? (
+          <Field label={i18n.t('CHATCLEAN.PIPELINE.ASSIGNEE')}>
+            <View style={chipRow}>
               {agents.map(agent => (
                 <Chip
                   key={agent.id}
+                  tone="tonal"
                   label={agent.name}
                   selected={assigneeId === agent.id}
                   onPress={() => setAssigneeId(agent.id)}
                 />
               ))}
             </View>
-          </View>
-        )}
+          </Field>
+        ) : null}
 
-        <View style={tailwind.style('gap-2.5')}>
+        <View
+          style={{
+            borderRadius: 12,
+            paddingHorizontal: 14,
+            paddingVertical: 10,
+            gap: 8,
+            backgroundColor: colors.surfaceLow,
+          }}>
           <SectionLabel text={i18n.t('CHATCLEAN.PIPELINE.PRODUCTS')} />
           {lines.map((line, index) => {
             const product = products.find(item => item.id === line.productId);
             return (
               <View
                 key={`${line.productId}-${index}`}
-                style={tailwind.style('rounded-xl bg-white p-3 gap-2')}>
-                <View style={tailwind.style('flex-row items-center')}>
+                style={{
+                  gap: 8,
+                  padding: 12,
+                  borderRadius: 12,
+                  backgroundColor: colors.background,
+                }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <Text
                     numberOfLines={1}
-                    style={tailwind.style('flex-1 text-[15px] font-inter-medium-24 text-gray-950')}>
+                    style={[brandType.label14, { flex: 1, color: colors.onSurface }]}>
                     {product?.name}
                   </Text>
                   <Pressable
                     onPress={() => setLines(current => current.filter((_, i) => i !== index))}
-                    hitSlop={8}>
-                    <Text style={tailwind.style('text-[13px] text-ruby-900')}>
+                    hitSlop={8}
+                    accessibilityRole="button">
+                    <Text style={[brandType.label12, { color: colors.lost }]}>
                       {i18n.t('CHATCLEAN.PIPELINE.REMOVE')}
                     </Text>
                   </Pressable>
                 </View>
-                <View style={tailwind.style('flex-row gap-2')}>
-                  <View style={tailwind.style('w-[88px] gap-1')}>
-                    <Text style={tailwind.style('text-[12px] text-gray-700')}>
+                <View style={{ flexDirection: 'row', gap: 8 }}>
+                  <View style={{ width: 88, gap: 4 }}>
+                    <Text style={[brandType.body12, { color: colors.onSurfaceVariant }]}>
                       {i18n.t('CHATCLEAN.PIPELINE.QUANTITY')}
                     </Text>
                     <TextInput
                       value={line.quantity}
                       onChangeText={quantity => updateLine(index, { quantity })}
                       keyboardType="number-pad"
-                      style={inputStyle}
+                      accessibilityLabel={i18n.t('CHATCLEAN.PIPELINE.QUANTITY')}
+                      style={fields.input}
                     />
                   </View>
-                  <View style={tailwind.style('flex-1 gap-1')}>
-                    <Text style={tailwind.style('text-[12px] text-gray-700')}>
+                  <View style={{ flex: 1, gap: 4 }}>
+                    <Text style={[brandType.body12, { color: colors.onSurfaceVariant }]}>
                       {i18n.t('CHATCLEAN.PIPELINE.UNIT_PRICE')}
                     </Text>
                     <TextInput
                       value={line.unitPrice}
                       onChangeText={unitPrice => updateLine(index, { unitPrice })}
                       keyboardType="decimal-pad"
-                      style={inputStyle}
+                      accessibilityLabel={i18n.t('CHATCLEAN.PIPELINE.UNIT_PRICE')}
+                      style={fields.input}
                     />
                   </View>
                 </View>
@@ -359,10 +388,11 @@ export const DealFormScreen = () => {
             );
           })}
           {isPickingProduct ? (
-            <View style={tailwind.style('flex-row flex-wrap gap-2')}>
+            <View style={chipRow}>
               {products.map(product => (
                 <Chip
                   key={product.id}
+                  tone="tonal"
                   label={`${product.name} · ${formatCurrency(product.price)}`}
                   selected={false}
                   onPress={() => addProduct(product)}
@@ -370,89 +400,78 @@ export const DealFormScreen = () => {
               ))}
             </View>
           ) : products.length > 0 ? (
-            <Pressable onPress={() => setIsPickingProduct(true)} hitSlop={8}>
-              <Text
-                style={[tailwind.style('text-[14px] font-inter-580-24'), { color: BRAND_GREEN }]}>
+            <Pressable
+              onPress={() => setIsPickingProduct(true)}
+              hitSlop={8}
+              accessibilityRole="button">
+              <Text style={[brandType.label12, { color: colors.primary }]}>
                 {i18n.t('CHATCLEAN.PIPELINE.ADD_PRODUCT')}
               </Text>
             </Pressable>
           ) : (
-            <Text style={tailwind.style('text-[13px] text-gray-700')}>
+            <Text style={[brandType.body12, { color: colors.onSurfaceVariant }]}>
               {i18n.t('CHATCLEAN.PIPELINE.NO_PRODUCTS')}
             </Text>
           )}
         </View>
 
-        <View style={tailwind.style('flex-row gap-2')}>
-          <View style={tailwind.style('flex-1 gap-2.5')}>
-            <SectionLabel text={i18n.t('CHATCLEAN.PIPELINE.VALUE')} />
-            {lines.length ? (
-              <View style={[inputStyle, tailwind.style('justify-center bg-gray-100')]}>
-                <Text style={tailwind.style('text-[16px] text-gray-950')}>
-                  {formatCurrency(productsTotal)}
-                </Text>
-              </View>
-            ) : (
-              <TextInput
-                value={value}
-                onChangeText={setValue}
-                keyboardType="decimal-pad"
-                placeholder="0,00"
-                placeholderTextColor={placeholderColor}
-                style={inputStyle}
-              />
-            )}
+        <View style={{ flexDirection: 'row', gap: 12 }}>
+          <View style={{ flex: 1 }}>
+            <Field label={i18n.t('CHATCLEAN.PIPELINE.VALUE_BRL')}>
+              {lines.length ? (
+                <View style={[fields.box, { height: 42, justifyContent: 'center' }]}>
+                  <Text style={[brandType.body14, { color: colors.onSurface }]}>
+                    {formatCurrency(productsTotal)}
+                  </Text>
+                </View>
+              ) : (
+                <TextInput
+                  value={value}
+                  onChangeText={setValue}
+                  keyboardType="decimal-pad"
+                  placeholder="0,00"
+                  placeholderTextColor={fields.placeholder}
+                  accessibilityLabel={i18n.t('CHATCLEAN.PIPELINE.VALUE_BRL')}
+                  style={fields.input}
+                />
+              )}
+            </Field>
           </View>
-          <View style={tailwind.style('flex-1 gap-2.5')}>
-            <SectionLabel text={i18n.t('CHATCLEAN.PIPELINE.EXPECTED_CLOSE')} />
-            <DateField
-              label={i18n.t('CHATCLEAN.PIPELINE.PICK_DATE')}
-              value={expectedClose}
-              onChange={setExpectedClose}
-            />
+          <View style={{ flex: 1 }}>
+            <Field label={i18n.t('CHATCLEAN.PIPELINE.CLOSING')}>
+              <View style={{ flexDirection: 'row' }}>
+                <DateField
+                  label={i18n.t('CHATCLEAN.PIPELINE.PICK_DATE')}
+                  value={expectedClose}
+                  onChange={setExpectedClose}
+                />
+              </View>
+            </Field>
           </View>
         </View>
 
-        <View style={tailwind.style('gap-2.5')}>
-          <SectionLabel text={i18n.t('CHATCLEAN.PIPELINE.NOTES')} />
+        <Field label={i18n.t('CHATCLEAN.PIPELINE.NOTES')}>
           <TextInput
             value={notes}
             onChangeText={setNotes}
             multiline
             textAlignVertical="top"
             placeholder={i18n.t('CHATCLEAN.PIPELINE.NOTES_PLACEHOLDER')}
-            placeholderTextColor={placeholderColor}
-            style={tailwind.style(
-              'min-h-[96px] px-3.5 py-3 rounded-xl border border-gray-300 bg-white',
-              'text-[16px] font-inter-420-20 text-gray-950',
-            )}
+            placeholderTextColor={fields.placeholder}
+            accessibilityLabel={i18n.t('CHATCLEAN.PIPELINE.NOTES')}
+            style={fields.multiline}
           />
-        </View>
+        </Field>
       </KeyboardAwareScrollView>
 
-      <View
-        style={tailwind.style(
-          'px-4 pt-3 border-t border-t-blackA-A3 bg-white',
-          `pb-[${Math.max(insets.bottom, 12)}px]`,
-        )}>
-        <Pressable
+      <SheetFooter bottom={insets.bottom}>
+        <PillButton
+          label={i18n.t('CHATCLEAN.PIPELINE.SAVE_DEAL')}
           onPress={save}
           disabled={!canSave}
-          accessibilityRole="button"
-          accessibilityState={{ disabled: !canSave }}
-          style={[
-            tailwind.style('h-12 rounded-2xl items-center justify-center'),
-            { backgroundColor: BRAND_GREEN, opacity: canSave ? 1 : 0.5 },
-          ]}>
-          {isSaving ? (
-            <ActivityIndicator color="#FFFFFF" />
-          ) : (
-            <Text style={tailwind.style('text-[15px] font-inter-580-24 text-white')}>
-              {i18n.t('CHATCLEAN.PIPELINE.SAVE_DEAL')}
-            </Text>
-          )}
-        </Pressable>
-      </View>
+          loading={isSaving}
+        />
+      </SheetFooter>
     </SafeAreaView>
   );
 };

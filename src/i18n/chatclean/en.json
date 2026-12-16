@@ -42,33 +42,44 @@
       "ERROR": "Could not close the conversation. Try again."
     },
     "LOGIN": {
-      "SERVER": "Server"
+      "SERVER": "Server",
+      "EMAIL_LABEL": "Email",
+      "EMAIL_PLACEHOLDER": "you@company.com",
+      "PASSWORD_PLACEHOLDER": "Your password",
+      "SHOW_PASSWORD": "Show password",
+      "HIDE_PASSWORD": "Hide password",
+      "CHANGE_SERVER": "Change server",
+      "OR": "or"
     },
     "HOME": {
       "GOOD_MORNING": "Good morning",
       "GOOD_AFTERNOON": "Good afternoon",
       "GOOD_EVENING": "Good evening",
-      "MINE": "My conversations",
-      "UNASSIGNED": "Unassigned",
-      "ALL": "All conversations",
-      "OPEN_COUNT": {
-        "one": "%{count} open",
-        "other": "%{count} open"
+      "NOTIFICATIONS": "Notifications",
+      "PROFILE": "%{name}'s profile",
+      "SERVICE_TITLE": "Conversations",
+      "PERIOD_TODAY": "Today",
+      "PERIOD_7D": "7d",
+      "PERIOD_30D": "30d",
+      "AVG_TIME": "Avg. first reply: %{time}",
+      "OPEN_WITH_YOU": "Open with you",
+      "QUEUE": "Active queue",
+      "OPEN_LABEL": "open",
+      "UNASSIGNED_COUNT": {
+        "one": "%{count} unassigned",
+        "other": "%{count} unassigned"
       },
-      "WAITING_COUNT": {
-        "one": "%{count} waiting",
-        "other": "%{count} waiting"
+      "DEALS_COUNT": {
+        "one": "%{count} deal",
+        "other": "%{count} deals"
       },
-      "UNREAD_COUNT": {
-        "one": "%{count} unread",
-        "other": "%{count} unread"
-      },
+      "UNASSIGNED_CHIP": "Unassigned",
+      "CONTACTS": "Contacts",
       "RECENT_DEALS": "Recent deals",
-      "RECENT_CONVERSATIONS": "Recent conversations",
-      "SEE_ALL": "See all",
+      "SEE_FUNNEL": "See pipeline",
       "NO_DEALS": "No deals in the pipeline yet.",
-      "NO_CONVERSATIONS": "No open conversations assigned to you.",
-      "TASKS_CAPTION": "Your schedule"
+      "WON": "Won",
+      "LOST": "Lost"
     },
     "FILTERS": {
       "TITLE": "Advanced filters",
@@ -103,7 +114,10 @@
       "MESSAGE_PLACEHOLDER": "Write the first message (optional)",
       "CANCEL": "Cancel",
       "CONFIRM": "Start conversation",
-      "SUCCESS": "Conversation started"
+      "SUCCESS": "Conversation started",
+      "RECENT_CONTACTS": "Recent contacts",
+      "NO_CONTACTS": "No contact with this name or phone number.",
+      "TEMPLATE_READY": "All set: tap the template to send it as the first message."
     },
     "PIPELINE": {
       "TAB": "Pipeline",
@@ -174,7 +188,17 @@
       "QUANTITY": "Qty",
       "UNIT_PRICE": "Unit price",
       "SAVE_DEAL": "Create opportunity",
-      "CREATED": "Opportunity created"
+      "CREATED": "Opportunity created",
+      "OPEN_CHAT": "Open chat",
+      "DEAL_STATE": {
+        "OPEN": "Open opportunity",
+        "WON": "Won opportunity",
+        "LOST": "Lost opportunity"
+      },
+      "PICK_PIPELINE": "Choose pipeline",
+      "PICK_PIPELINE_LABEL": "Pipeline %{name}. Tap to change",
+      "VALUE_BRL": "Value (R$)",
+      "CLOSING": "Closing"
     },
     "TASKS": {
       "TITLE": "Tasks",
@@ -260,6 +284,17 @@
         "MONTHLY": "Every month"
       }
     },
+    "CONVERSATIONS": {
+      "SEARCH": "Search..."
+    },
+    "CHAT": {
+      "ONLINE": "online",
+      "ATTACH": "Attach",
+      "AI": "AI suggestion",
+      "NOTE": "Internal note",
+      "SEND": "Send",
+      "RECORD": "Record audio"
+    },
     "INTERNAL_CHAT": {
       "CONVERSATIONS_TAB": "Conversations",
       "TAB": "Internal chat",
@@ -292,7 +327,38 @@
       "BUTTON": "Update now"
     },
     "SETTINGS": {
-      "RUNNING_UPDATE": "update %{id}"
+      "RUNNING_UPDATE": "update %{id}",
+      "LANGUAGE": "Language",
+      "NOTIFICATIONS_SUBTITLE": "Choose which alerts reach your phone",
+      "DOCS_SUBTITLE": "Guides and answers to common questions",
+      "CHAT_SUBTITLE": "Talk to the ChatClean team"
+    },
+    "NOTIFICATIONS": {
+      "BACK": "Back",
+      "FILTERS": {
+        "ALL": "All",
+        "UNREAD": "Unread",
+        "MENTIONS": "Mentions"
+      },
+      "EMPTY_UNREAD": "No unread notifications. You're all caught up.",
+      "EMPTY_MENTIONS": "No mentions yet."
+    },
+    "PROFILE": {
+      "TITLE": "Profile",
+      "SECTION": "Availability and account",
+      "STATUS": "Status",
+      "SWITCH_ACCOUNT": "Switch account",
+      "LOGOUT": "Sign out",
+      "LOGOUT_CONFIRM_TITLE": "Sign out?",
+      "LOGOUT_CONFIRM_MESSAGE": "You will stop getting new conversation notifications on this device until you sign in again.",
+      "CANCEL": "Cancel"
+    },
+    "TABS": {
+      "HOME": "Home",
+      "CONVERSATIONS": "Chats",
+      "PIPELINE": "Pipeline",
+      "SETTINGS": "Settings",
+      "PROFILE": "Profile"
     }
   },
   "FOOTER": {

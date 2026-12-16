@@ -1,7 +1,8 @@
 import { useTailwind } from '@/theme/useTailwind';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, AppState, RefreshControl, StatusBar } from 'react-native';
-import Animated, { LinearTransition, SharedValue } from 'react-native-reanimated';
+import Animated, { FadeIn, LinearTransition, SharedValue } from 'react-native-reanimated';
+import { StackActions, useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { SplitView } from '@/navigation/split/SplitView';
 import { SplitEmptyState } from '@/navigation/split/SplitEmptyState';
@@ -22,6 +23,14 @@ import {
   InboxFilters,
   AssigneeTypeFilters,
 } from './components';
+import type { ConversationListTab } from './components/conversation-filters/QuickFilters';
+import { NewChatFab } from './components/NewChatFab';
+import {
+  InternalChatList,
+  type InternalChatFilter,
+} from '@/screens/internal-chat/InternalChatList';
+import { useInternalChatUnread } from '@/screens/internal-chat/useInternalChatUnread';
+import { brandType, useBrandColors } from '@/theme/brand';
 
 import { ActionTabs } from '@/components-next';
 import { Sheet } from '@/components-next/common/sheet/Sheet';
@@ -38,8 +47,11 @@ import { Conversation } from '@/types';
 import { useAppDispatch, useAppSelector } from '@/hooks';
 import {
   selectBottomSheetState,
+  selectCurrentState,
   setBottomSheetState,
+  setCurrentState,
 } from '@/store/conversation/conversationHeaderSlice';
+import { clearSelection } from '@/store/conversation/conversationSelectedSlice';
 import { resetActionState } from '@/store/conversation/conversationActionSlice';
 import { conversationActions } from '@/store/conversation/conversationActions';
 import {
@@ -58,13 +70,17 @@ import i18n from '@/i18n';
 import ActionBottomSheet from '@/navigation/tabs/ActionBottomSheet';
 import { getCurrentRouteName } from '@/utils/navigationUtils';
 import { splitLabelFilter } from '@/utils/conversationUtils';
-import { IOS_DESIGN, useTabBarHeight, useIsSplitLayout, useSideTabBarLayout } from '@/utils';
+import { useTabBarHeight, useIsSplitLayout, useSideTabBarLayout } from '@/utils';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // The screen list thats need to be checked for refreshing the conversations list
 const REFRESH_SCREEN_LIST = [SCREENS.CONVERSATION, SCREENS.INBOX, SCREENS.SETTINGS];
 
 const AnimatedFlashList = Animated.createAnimatedComponent(FlashList);
+
+// ChatClean (CCV2-117): room under the last row so the FAB never covers it.
+const FAB_SPACE = 80;
+const FAB_GAP = 16;
 
 type FlashListRenderItemType = {
   item: Conversation;
@@ -86,6 +102,7 @@ const ConversationList = ({
   isDragging,
 }: OverlayListProps) => {
   const tailwind = useTailwind();
+  const colors = useBrandColors();
   const dispatch = useAppDispatch();
   const tabBarHeight = useTabBarHeight();
   const [appState, setAppState] = useState(AppState.currentState);
@@ -152,8 +169,11 @@ const ConversationList = ({
     if (isAllConversationsFetched || !isFlashListReady) return null;
     return (
       <Animated.View
-        style={tailwind.style('flex-1 items-center justify-center pt-8', `pb-[${tabBarHeight}px]`)}>
-        <ActivityIndicator size="small" />
+        style={tailwind.style(
+          'flex-1 items-center justify-center pt-8',
+          `pb-[${tabBarHeight + FAB_SPACE}px]`,
+        )}>
+        <ActivityIndicator size="small" color={colors.primary} />
       </Animated.View>
     );
   };
@@ -245,7 +265,7 @@ const ConversationList = ({
   return shouldShowEmptyLoader ? (
     <Animated.View
       style={tailwind.style('flex-1 items-center justify-center', `pb-[${tabBarHeight}px]`)}>
-      <ActivityIndicator />
+      <ActivityIndicator color={colors.primary} />
     </Animated.View>
   ) : allConversations.length === 0 ? (
     <Animated.View style={tailwind.style('flex-1')}>
@@ -256,7 +276,8 @@ const ConversationList = ({
           <RefreshControl
             refreshing={isRefreshing}
             onRefresh={handleRefresh}
-            tintColor={overlayHeaderHeight ? 'transparent' : undefined}
+            tintColor={overlayHeaderHeight ? 'transparent' : colors.primary}
+            colors={[colors.primary]}
           />
         }
         contentContainerStyle={tailwind.style(
@@ -268,7 +289,12 @@ const ConversationList = ({
         ) : (
           <>
             <EmptyStateIcon />
-            <Animated.Text style={tailwind.style('pt-6 text-md  tracking-[0.32px] text-gray-800')}>
+            <Animated.Text
+              style={[
+                brandType.body14,
+                { paddingTop: 24, paddingHorizontal: 32, textAlign: 'center' },
+                { color: colors.onSurfaceVariant },
+              ]}>
               {i18n.t('CONVERSATION.EMPTY')}
             </Animated.Text>
           </>
@@ -290,7 +316,8 @@ const ConversationList = ({
           <RefreshControl
             refreshing={isRefreshing}
             onRefresh={handleRefresh}
-            tintColor={overlayHeaderHeight ? 'transparent' : undefined}
+            tintColor={overlayHeaderHeight ? 'transparent' : colors.primary}
+            colors={[colors.primary]}
           />
         }
         onScroll={onScroll}
@@ -308,7 +335,7 @@ const ConversationList = ({
         // eslint-disable-next-line @typescript-eslint/ban-ts-comment
         // @ts-ignore
         renderItem={handleRender}
-        contentContainerStyle={tailwind.style(`pb-[${tabBarHeight - 1}px]`)}
+        contentContainerStyle={tailwind.style(`pb-[${tabBarHeight + FAB_SPACE}px]`)}
       />
       {overlayHeaderHeight && scrollY && isDragging ? (
         <PullToRefreshIndicator
@@ -324,16 +351,37 @@ const ConversationList = ({
 
 const ConversationScreen = () => {
   const tailwind = useTailwind();
-  // ChatClean (CCV2-117): a soft green ground so the conversation cards stand out.
-  const LIST_BACKGROUND = tailwind.isDark ? 'bg-gray-50' : 'bg-[#F2F6F2]';
+  const colors = useBrandColors();
+  const navigation = useNavigation();
   const isSplit = useIsSplitLayout();
+  const tabBarHeight = useTabBarHeight();
   const [headerHeight, setHeaderHeight] = useState(0);
   const sideTabBar = useSideTabBarLayout();
-  const hasOverlayHeader = IOS_DESIGN || sideTabBar !== null;
+  // ChatClean (CCV2-117): phones use the flat Figma header; the iPad side layouts keep theirs.
+  const hasOverlayHeader = sideTabBar !== null;
   const scrollEdge = useScrollEdge();
   const filters = useAppSelector(selectFilters);
   const currentBottomSheet = useAppSelector(selectBottomSheetState);
+  const currentState = useAppSelector(selectCurrentState);
   const dispatch = useAppDispatch();
+
+  // ChatClean (CCV2-117): "Atendimentos | Chat interno" swaps the list in place.
+  const [listTab, setListTab] = useState<ConversationListTab>('conversations');
+  const [internalFilter, setInternalFilter] = useState<InternalChatFilter>('all');
+  const [internalQuery, setInternalQuery] = useState('');
+  const internalUnread = useInternalChatUnread();
+  const isInternal = listTab === 'internal';
+
+  const changeListTab = useCallback(
+    (tab: ConversationListTab) => {
+      if (currentState === 'Select') {
+        dispatch(clearSelection());
+        dispatch(setCurrentState('none'));
+      }
+      setListTab(tab);
+    },
+    [currentState, dispatch],
+  );
 
   const { filtersModalSheetRef } = useRefsContext();
 
@@ -361,6 +409,30 @@ const ConversationScreen = () => {
     }
   })();
 
+  const quickFilters = (
+    <QuickFilters
+      tab={listTab}
+      onTabChange={changeListTab}
+      internalUnread={internalUnread}
+      internalFilter={internalFilter}
+      onInternalFilterChange={setInternalFilter}
+      internalQuery={internalQuery}
+      onInternalQueryChange={setInternalQuery}
+    />
+  );
+
+  const internalList = (
+    <Animated.View key="internal" entering={FadeIn.duration(200)} style={tailwind.style('flex-1')}>
+      <InternalChatList
+        filter={internalFilter}
+        query={internalQuery}
+        bottomInset={tabBarHeight + FAB_SPACE}
+      />
+    </Animated.View>
+  );
+
+  const showFab = currentState !== 'Select' && (!isInternal || internalUnread !== null);
+
   return (
     <SplitView resetKey={filters}>
       <SafeAreaView
@@ -373,10 +445,10 @@ const ConversationScreen = () => {
               ? ['top', 'left']
               : ['top', 'left', 'right']
         }
-        style={tailwind.style('flex-1', LIST_BACKGROUND)}>
+        style={[tailwind.style('flex-1'), { backgroundColor: colors.background }]}>
         <StatusBar
           translucent
-          backgroundColor={tailwind.color('bg-white')}
+          backgroundColor={colors.background}
           barStyle={tailwind.isDark ? 'light-content' : 'dark-content'}
         />
         <ConversationListStateProvider>
@@ -384,34 +456,61 @@ const ConversationScreen = () => {
             <>
               <Animated.View style={tailwind.style('flex-1')}>
                 {headerHeight ? (
-                  <ConversationList
-                    overlayHeaderHeight={headerHeight}
-                    splitEmpty={isSplit}
-                    onScroll={scrollEdge.onScroll}
-                    scrollY={scrollEdge.scrollY}
-                    isDragging={scrollEdge.isDragging}
-                  />
+                  isInternal ? (
+                    <Animated.View style={[tailwind.style('flex-1'), { paddingTop: headerHeight }]}>
+                      {internalList}
+                    </Animated.View>
+                  ) : (
+                    <ConversationList
+                      overlayHeaderHeight={headerHeight}
+                      splitEmpty={isSplit}
+                      onScroll={scrollEdge.onScroll}
+                      scrollY={scrollEdge.scrollY}
+                      isDragging={scrollEdge.isDragging}
+                    />
+                  )
                 ) : null}
               </Animated.View>
               <ScrollEdgeHeader
                 scrollY={scrollEdge.scrollY}
                 onHeightChange={setHeaderHeight}
                 insetSides={!isSplit}>
-                <ConversationHeader />
-                <QuickFilters />
+                <ConversationHeader showListActions={!isInternal} />
+                {quickFilters}
               </ScrollEdgeHeader>
             </>
           ) : (
             <>
-              <ConversationHeader />
-              <QuickFilters />
-              <Animated.View
-                style={tailwind.style('flex-1')}
-                layout={LinearTransition.springify().damping(22).stiffness(180)}>
-                <ConversationList />
-              </Animated.View>
+              <ConversationHeader showListActions={!isInternal} />
+              {quickFilters}
+              {isInternal ? (
+                internalList
+              ) : (
+                <Animated.View
+                  key="conversations"
+                  entering={FadeIn.duration(200)}
+                  style={tailwind.style('flex-1')}
+                  layout={LinearTransition.springify().damping(22).stiffness(180)}>
+                  <ConversationList />
+                </Animated.View>
+              )}
             </>
           )}
+          {showFab ? (
+            <NewChatFab
+              label={
+                isInternal
+                  ? i18n.t('CHATCLEAN.INTERNAL_CHAT.NEW')
+                  : i18n.t('CHATCLEAN.NEW_CONVERSATION.TITLE')
+              }
+              bottom={tabBarHeight + FAB_GAP}
+              onPress={() =>
+                navigation.dispatch(
+                  StackActions.push(isInternal ? 'NewInternalChat' : 'NewConversation'),
+                )
+              }
+            />
+          ) : null}
           <Sheet
             ref={filtersModalSheetRef}
             height={isInbox ? undefined : filterHeight}

@@ -1,25 +1,20 @@
-import { useTailwind } from '@/theme/useTailwind';
 /* eslint-disable react/display-name */
 import React, { memo, useState } from 'react';
-import { Text } from 'react-native';
-import { LinearTransition } from 'react-native-reanimated';
+import { Text, View } from 'react-native';
 import { isEqual } from 'lodash';
 
-import { AnimatedNativeView, NativeView } from '@/components-next/native-components';
 import { Agent, Conversation, ConversationAdditionalAttributes, Label, Message } from '@/types';
-
-import { ConversationId } from './ConversationId';
-import { ConversationLastMessage } from './ConversationLastMessage';
 import { PriorityIndicator, ChannelIndicator } from '@/components-next/list-components';
+import { brandType, useBrandColors } from '@/theme/brand';
+import i18n from '@/i18n';
+
+import { ConversationLastMessage } from './ConversationLastMessage';
 import { UnreadIndicator } from './UnreadIndicator';
 import { SLAIndicator } from './SLAIndicator';
-import { LabelIndicator } from './LabelIndicator';
 import { LastActivityTime } from './LastActivityTime';
 import { SLA, SLAEvent } from '@/types/common/SLA';
 import { Inbox } from '@/types/Inbox';
 import { TypingMessage } from './TypingMessage';
-import { IOS_LIST_TEXT, useIOSListText } from '@/utils';
-import i18n from '@/i18n';
 
 type ConversationDetailSubCellProps = Pick<
   Conversation,
@@ -44,47 +39,67 @@ type ConversationDetailSubCellProps = Pick<
   additionalAttributes?: ConversationAdditionalAttributes;
   allLabels: Label[];
   typingText?: string;
+  status?: string;
 };
 
-// ChatClean (CCV2-118): the channel, agent and department of a conversation as coloured chips.
-const CHIP_TONES = {
-  amber: 'bg-amber-100 text-amber-900',
-  blue: 'bg-blue-100 text-blue-900',
-  ruby: 'bg-ruby-100 text-ruby-900',
-} as const;
+const STATUS_TAGS: Record<string, string> = {
+  pending: 'FILTER.PENDING',
+  snoozed: 'FILTER.SNOOZED',
+  resolved: 'FILTER.RESOLVED',
+};
 
-const InfoChip = ({ text, tone }: { text: string; tone: keyof typeof CHIP_TONES }) => {
-  const tailwind = useTailwind();
+const TAG_MAX_WIDTH = 120;
+
+// ChatClean (CCV2-117): small pill on the right of the preview ("Novo" in the Figma); here it
+// carries the state that matters most: outside the reply window, status, or the first label.
+const RowTag = ({
+  text,
+  dotColor,
+  alert,
+}: {
+  text: string;
+  dotColor?: string;
+  alert?: boolean;
+}) => {
+  const colors = useBrandColors();
   return (
-    <Text
-      numberOfLines={1}
-      style={tailwind.style(
-        'max-w-[130px] px-1.5 py-0.5 rounded-md overflow-hidden text-[11px] font-inter-medium-24',
-        CHIP_TONES[tone],
-      )}>
-      {text}
-    </Text>
+    <View
+      style={{
+        maxWidth: TAG_MAX_WIDTH,
+        height: 18,
+        paddingHorizontal: 8,
+        borderRadius: 999,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 4,
+        backgroundColor: alert ? colors.errorContainer : colors.surfaceContainer,
+      }}>
+      {dotColor ? (
+        <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: dotColor }} />
+      ) : null}
+      <Text
+        numberOfLines={1}
+        style={[
+          brandType.label11,
+          { flexShrink: 1, color: alert ? colors.onErrorContainer : colors.onSurfaceVariant },
+        ]}>
+        {text}
+      </Text>
+    </View>
   );
 };
 
 const checkIfPropsAreSame = (
   prev: ConversationDetailSubCellProps,
   next: ConversationDetailSubCellProps,
-) => {
-  const arePropsEqual = isEqual(prev, next);
-  return arePropsEqual;
-};
+) => isEqual(prev, next);
 
 export const ConversationItemDetailContent = memo((props: ConversationDetailSubCellProps) => {
-  const tailwind = useTailwind();
-  const iosText = useIOSListText();
+  const colors = useBrandColors();
   const {
-    id: conversationId,
     priority,
     unreadCount,
     labels,
-    assignee,
-    teamName,
     canReply,
     senderName,
     timestamp,
@@ -97,108 +112,85 @@ export const ConversationItemDetailContent = memo((props: ConversationDetailSubC
     additionalAttributes,
     allLabels,
     typingText,
+    status,
   } = props;
 
   const [shouldShowSLA, setShouldShowSLA] = useState(true);
 
-  const hasPriority = priority !== null;
-
-  const hasLabels = labels.length > 0;
-
   // A conversation can carry a policy id without the applied SLA record being
   // serialised, so the record itself gates the indicator.
   const hasSLA = !!slaPolicyId && !!appliedSla && shouldShowSLA;
+  const unread = unreadCount > 0;
+  const firstLabel = allLabels.find(label => labels.includes(label.title));
 
   if (!lastMessage) {
     return null;
   }
 
+  const tag = !canReply ? (
+    <RowTag text={i18n.t('CHATCLEAN.CONVERSATION_CARD.OUTSIDE_WINDOW')} alert />
+  ) : status && STATUS_TAGS[status] ? (
+    <RowTag text={i18n.t(STATUS_TAGS[status])} />
+  ) : firstLabel ? (
+    <RowTag text={firstLabel.title} dotColor={firstLabel.color} />
+  ) : null;
+
   return (
-    <NativeView style={tailwind.style('flex-1 gap-1 py-3', iosText ? 'pr-2.5' : '')}>
-      <AnimatedNativeView
-        style={tailwind.style(
-          'flex flex-row justify-between items-center',
-          iosText ? 'h-[22px]' : 'h-[24px]',
-        )}>
-        <AnimatedNativeView
-          style={tailwind.style(
-            'flex flex-row flex-1 items-center gap-[5px] mr-2',
-            iosText ? 'h-[22px]' : 'h-[24px]',
-          )}>
+    <View style={{ flex: 1, gap: 2 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Text
             numberOfLines={1}
-            style={tailwind.style(
-              'flex-shrink text-base font-inter-medium-24 tracking-[0.24px] text-gray-950 capitalize',
-              iosText && IOS_LIST_TEXT.title,
-              iosText && (unreadCount > 0 ? IOS_LIST_TEXT.unreadTitle : IOS_LIST_TEXT.readTitle),
-            )}>
+            style={[brandType.label16, { flexShrink: 1, color: colors.onSurface }]}>
             {senderName}
           </Text>
-          <NativeView style={tailwind.style('flex-shrink-0')}>
-            <ConversationId id={conversationId} />
-          </NativeView>
-        </AnimatedNativeView>
-        <AnimatedNativeView
-          style={tailwind.style('flex flex-row flex-shrink-0 items-center gap-2')}>
-          {hasPriority ? <PriorityIndicator {...{ priority }} /> : null}
-          {inbox && <ChannelIndicator inbox={inbox} additionalAttributes={additionalAttributes} />}
-          <LastActivityTime timestamp={timestamp} />
-        </AnimatedNativeView>
-      </AnimatedNativeView>
-      <AnimatedNativeView style={tailwind.style('flex flex-row items-center gap-2')}>
+          {priority ? <PriorityIndicator priority={priority} /> : null}
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          {hasSLA && appliedSla ? (
+            <SLAIndicator
+              slaPolicyId={slaPolicyId}
+              appliedSla={appliedSla}
+              appliedSlaConversationDetails={
+                appliedSlaConversationDetails as {
+                  firstReplyCreatedAt: number;
+                  waitingSince: number;
+                  status: string;
+                }
+              }
+              slaEvents={slaEvents}
+              onSLAStatusChange={setShouldShowSLA}
+            />
+          ) : null}
+          {inbox ? (
+            <ChannelIndicator inbox={inbox} additionalAttributes={additionalAttributes} />
+          ) : null}
+          <LastActivityTime
+            timestamp={timestamp}
+            style={[
+              brandType.label12,
+              { color: unread ? colors.primary : colors.onSurfaceVariant },
+            ]}
+          />
+        </View>
+      </View>
+      <View style={{ minHeight: 20, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         {typingText ? (
           <TypingMessage typingText={typingText} />
         ) : (
-          <ConversationLastMessage numberOfLines={1} lastMessage={lastMessage as Message} />
+          <ConversationLastMessage numberOfLines={1} lastMessage={lastMessage} unread={unread} />
         )}
-        {unreadCount >= 1 && (
-          <NativeView style={tailwind.style('flex-shrink-0')}>
-            <UnreadIndicator count={unreadCount} />
-          </NativeView>
-        )}
-      </AnimatedNativeView>
-      <AnimatedNativeView style={tailwind.style('flex flex-row flex-wrap items-center gap-1.5')}>
-        {hasSLA && appliedSla && (
-          <SLAIndicator
-            slaPolicyId={slaPolicyId}
-            appliedSla={appliedSla}
-            appliedSlaConversationDetails={
-              appliedSlaConversationDetails as {
-                firstReplyCreatedAt: number;
-                waitingSince: number;
-                status: string;
-              }
-            }
-            slaEvents={slaEvents}
-            onSLAStatusChange={setShouldShowSLA}
-          />
-        )}
-        {inbox && <InfoChip text={inbox.name} tone="amber" />}
-        {assignee?.name ? <InfoChip text={assignee.name} tone="blue" /> : null}
-        {teamName ? <InfoChip text={teamName} tone="ruby" /> : null}
-        {hasLabels && <LabelIndicator labels={labels} allLabels={allLabels} />}
-      </AnimatedNativeView>
-      {!canReply && (
-        <Text style={tailwind.style('text-[13px] font-inter-medium-24 text-ruby-900')}>
-          {i18n.t('CHATCLEAN.CONVERSATION_CARD.OUTSIDE_WINDOW')}
-        </Text>
-      )}
-    </NativeView>
+        {unread ? <UnreadIndicator count={unreadCount} /> : tag}
+      </View>
+    </View>
   );
 }, checkIfPropsAreSame);
 
 ConversationItemDetailContent.displayName = 'ConversationItemDetailContent';
 
 export const ConversationItemDetail = memo((props: ConversationDetailSubCellProps) => {
-  const tailwind = useTailwind();
   if (!props.lastMessage) {
     return null;
   }
-  return (
-    <AnimatedNativeView
-      layout={LinearTransition.springify().mass(1).damping(21).stiffness(115)}
-      style={tailwind.style('flex-1')}>
-      <ConversationItemDetailContent {...props} />
-    </AnimatedNativeView>
-  );
+  return <ConversationItemDetailContent {...props} />;
 }, checkIfPropsAreSame);

@@ -10,9 +10,7 @@ import Animated, {
   FadeIn,
   FadeOut,
   LinearTransition,
-  useDerivedValue,
   useAnimatedStyle,
-  withSpring,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -59,7 +57,6 @@ import { selectConversationById } from '@/store/conversation/conversationSelecto
 import { selectInboxById } from '@/store/inbox/inboxSelectors';
 import { conversationActions } from '@/store/conversation/conversationActions';
 
-import { AddCommandButton } from './buttons/AddCommandButton';
 import { SendMessageButton } from './buttons/SendMessageButton';
 import { MessageTextInput } from './MessageTextInput';
 import { QuoteReply } from './QuoteReply';
@@ -86,11 +83,11 @@ import { ReplyEmailHead } from './ReplyEmailHead';
 import { getLastEmailInSelectedChat } from '@/store/conversation/conversationSelectors';
 import { selectAssignableParticipantsByInboxId } from '@/store/assignable-agent/assignableAgentSelectors';
 import { AudioRecorder } from '../audio-recorder/AudioRecorder';
-import { VoiceRecordButton } from './buttons/VoiceRecordButton';
 import { CopilotButton } from './buttons/CopilotButton';
 import { ReplyGlassCircle } from './buttons/ReplyGlassCircle';
-import { ReplySendOrMicButton } from './buttons/ReplySendOrMicButton';
 import { CopilotReplyMenu } from './CopilotReplyMenu';
+import { BrandComposer, ComposerIconButton } from './BrandComposer';
+import { useBrandColors } from '@/theme/brand';
 import { AddAttachmentMenu } from './AddAttachmentMenu';
 import { Icon } from '@/components-next/common';
 import { AddIcon, SparkleIcon } from '@/svg-icons';
@@ -114,11 +111,6 @@ import { useIsFocused, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { TabBarExcludedScreenParamList } from '@/navigation/tabs/AppTabs';
 
-const SHEET_APPEAR_SPRING_CONFIG = {
-  damping: 20,
-  stiffness: 120,
-};
-
 // TODO: Implement this
 // const globalConfig = {
 //   directUploadsEnabled: true,
@@ -127,6 +119,7 @@ const SHEET_APPEAR_SPRING_CONFIG = {
 const AnimatedKeyboardStickyView = Animated.createAnimatedComponent(KeyboardStickyView);
 const BottomSheetContent = () => {
   const tailwind = useTailwind();
+  const colors = useBrandColors();
   const paneRightInset = usePaneRightInset();
   const iosStyle = IOS_DESIGN;
   const navigation = useNavigation<NativeStackNavigationProp<TabBarExcludedScreenParamList>>();
@@ -297,12 +290,6 @@ const BottomSheetContent = () => {
     clearQuoteAndAttachments();
     return clearQuoteAndAttachments;
   }, [conversationId, isComposer, dispatch]);
-
-  const derivedAddMenuOptionStateValue = useDerivedValue<number>(() => {
-    return isAddMenuOptionSheetOpen
-      ? withSpring(1, SHEET_APPEAR_SPRING_CONFIG)
-      : withSpring(0, SHEET_APPEAR_SPRING_CONFIG);
-  });
 
   // The bottom inset gives way to the keyboard as it opens, since the keyboard height
   // already covers the home indicator or navigation bar.
@@ -693,7 +680,8 @@ const BottomSheetContent = () => {
   }
 
   return (
-    <AnimatedKeyboardStickyView style={[tailwind.style('bg-white'), animatedInputWrapperStyle]}>
+    <AnimatedKeyboardStickyView
+      style={[{ backgroundColor: colors.chatBackground }, animatedInputWrapperStyle]}>
       {!canReply && inbox && conversation && (
         <Animated.View entering={FadeIn.duration(250)} exiting={FadeOut.duration(10)}>
           <ReplyWarning inbox={inbox} conversation={conversation} />
@@ -710,10 +698,7 @@ const BottomSheetContent = () => {
             : LinearTransition.springify().mass(1).damping(29).stiffness(140)
         }
         style={[
-          tailwind.style(
-            iosStyle ? 'pb-2' : 'pb-2 border-t-[1px] border-t-blackA-A3',
-            shouldShowReplyHeader && !iosStyle ? 'pt-0' : 'pt-2',
-          ),
+          tailwind.style('pb-2.5', shouldShowReplyHeader && !iosStyle ? 'pt-0' : 'pt-2.5'),
           { paddingRight: paneRightInset },
         ]}>
         {quoteMessage && !isPrivate && (
@@ -748,96 +733,71 @@ const BottomSheetContent = () => {
         {isVoiceRecorderOpen ? (
           <AudioRecorder onRecordingComplete={onRecordingComplete} audioFormat={audioFormat()} />
         ) : null}
-        {!isVoiceRecorderOpen ? (
-          <Animated.View
-            layout={
-              isCopilotActive
-                ? undefined
-                : LinearTransition.springify().mass(1).damping(15).stiffness(105)
-            }
-            style={tailwind.style(
-              iosStyle
-                ? 'flex flex-row px-3 gap-2 items-end z-20 relative'
-                : 'flex flex-row px-1 items-end z-20 relative',
-            )}>
-            {iosStyle && !isCopilotActive && attachmentsLength === 0 && shouldShowFileUpload && (
-              <AddAttachmentMenu>
-                <ReplyGlassCircle>
-                  <Icon icon={<AddIcon stroke={tailwind.color('text-gray-950')} />} size={22} />
-                </ReplyGlassCircle>
-              </AddAttachmentMenu>
-            )}
-            {!iosStyle && !isCopilotActive && attachmentsLength === 0 && shouldShowFileUpload && (
-              <AddCommandButton
-                onPress={handleShowAddMenuOption}
-                derivedAddMenuOptionStateValue={derivedAddMenuOptionStateValue}
-                glass={iosStyle}
-              />
-            )}
-            {iosStyle && !isCopilotActive && !isGenerating ? (
-              <CopilotReplyMenu
-                editorContent={messageContent}
-                editorMode={replyEditorMode}
-                onSelectAction={handleCopilotAction}>
-                <ReplyGlassCircle>
-                  <Icon icon={<SparkleIcon stroke={tailwind.color('text-gray-950')} />} size={22} />
-                </ReplyGlassCircle>
-              </CopilotReplyMenu>
-            ) : (
-              <CopilotButton
-                isActive={isCopilotMenuOpen || isCopilotActive}
-                isThinking={isGenerating}
-                onPress={isCopilotActive ? undefined : handleToggleCopilotMenu}
-                disabled={isCopilotActive}
-                glass={iosStyle}
-              />
-            )}
-            {isCopilotActive ? (
-              <>
-                <CopilotInputBar
-                  isGenerating={isGenerating}
-                  onSendFollowUp={handleCopilotFollowUp}
-                  onFollowUpTextChange={setCopilotFollowUpText}
-                />
-                <SendMessageButton
-                  variant="copilot"
-                  onPress={() => handleCopilotFollowUp(copilotFollowUpText)}
-                  disabled={isGenerating || copilotFollowUpText.trim().length === 0}
-                />
-              </>
-            ) : iosStyle ? (
-              <>
+        {!isVoiceRecorderOpen && !isCopilotActive ? (
+          // ChatClean (CCV2-117): Figma pill composer; same actions as before, per platform.
+          <View style={tailwind.style('z-20 relative')}>
+            <BrandComposer
+              isPrivate={isPrivate}
+              leading={
+                <>
+                  {attachmentsLength === 0 && shouldShowFileUpload ? (
+                    iosStyle ? (
+                      <AddAttachmentMenu>
+                        <ComposerIconButton
+                          icon="attach"
+                          color={colors.onSurfaceVariant}
+                          label={i18n.t('CHATCLEAN.CHAT.ATTACH')}
+                        />
+                      </AddAttachmentMenu>
+                    ) : (
+                      <ComposerIconButton
+                        icon="attach"
+                        color={colors.onSurfaceVariant}
+                        label={i18n.t('CHATCLEAN.CHAT.ATTACH')}
+                        onPress={handleShowAddMenuOption}
+                      />
+                    )
+                  ) : null}
+                  {isGenerating ? (
+                    <CopilotButton isThinking disabled />
+                  ) : iosStyle ? (
+                    <CopilotReplyMenu
+                      editorContent={messageContent}
+                      editorMode={replyEditorMode}
+                      onSelectAction={handleCopilotAction}>
+                      <ComposerIconButton
+                        icon="sparkle"
+                        color={colors.primary}
+                        label={i18n.t('CHATCLEAN.CHAT.AI')}
+                      />
+                    </CopilotReplyMenu>
+                  ) : (
+                    <ComposerIconButton
+                      icon="sparkle"
+                      color={colors.primary}
+                      label={i18n.t('CHATCLEAN.CHAT.AI')}
+                      onPress={handleToggleCopilotMenu}
+                    />
+                  )}
+                </>
+              }
+              input={
                 <MessageTextInput
-                  iosStyle
-                  onExpand={inbox && isAnEmailChannel(inbox) ? openComposer : undefined}
+                  brand
+                  onExpand={iosStyle && inbox && isAnEmailChannel(inbox) ? openComposer : undefined}
                   maxLength={maxLength()}
                   replyEditorMode={replyEditorMode}
                   agents={agents as Agent[]}
                   messageContent={messageContent}
                 />
-                <ReplySendOrMicButton
-                  showSend={messageContent.length > 0 || attachmentsLength > 0}
-                  showMic={!!shouldShowFileUpload}
-                  onSend={() => confirmOnSendReply(null)}
-                  onMic={onPressVoiceRecordIcon}
-                />
-              </>
-            ) : (
-              <>
-                <MessageTextInput
-                  maxLength={maxLength()}
-                  replyEditorMode={replyEditorMode}
-                  agents={agents as Agent[]}
-                  messageContent={messageContent}
-                />
-                {(messageContent.length > 0 || attachmentsLength > 0) && (
-                  <SendMessageButton onPress={() => confirmOnSendReply(null)} />
-                )}
-                {messageContent.length === 0 && attachmentsLength === 0 && shouldShowFileUpload ? (
-                  <VoiceRecordButton onPress={onPressVoiceRecordIcon} />
-                ) : null}
-              </>
-            )}
+              }
+              showLock={replyEditorMode === REPLY_EDITOR_MODES.REPLY}
+              onToggleLock={() => dispatch(togglePrivateMessage(!isPrivate))}
+              canSend={messageContent.length > 0 || attachmentsLength > 0}
+              showMic={!!shouldShowFileUpload}
+              onSend={() => confirmOnSendReply(null)}
+              onMic={onPressVoiceRecordIcon}
+            />
             {isCopilotMenuOpen && (
               <CopilotMenu
                 editorContent={messageContent}
@@ -846,7 +806,27 @@ const BottomSheetContent = () => {
                 onSelectChangeTone={handleCopilotChangeTone}
               />
             )}
-          </Animated.View>
+          </View>
+        ) : null}
+        {!isVoiceRecorderOpen && isCopilotActive ? (
+          <View
+            style={tailwind.style(
+              iosStyle
+                ? 'flex flex-row px-3 gap-2 items-end z-20 relative'
+                : 'flex flex-row px-1 items-end z-20 relative',
+            )}>
+            <CopilotButton isActive isThinking={isGenerating} disabled glass={iosStyle} />
+            <CopilotInputBar
+              isGenerating={isGenerating}
+              onSendFollowUp={handleCopilotFollowUp}
+              onFollowUpTextChange={setCopilotFollowUpText}
+            />
+            <SendMessageButton
+              variant="copilot"
+              onPress={() => handleCopilotFollowUp(copilotFollowUpText)}
+              disabled={isGenerating || copilotFollowUpText.trim().length === 0}
+            />
+          </View>
         ) : null}
       </Animated.View>
 

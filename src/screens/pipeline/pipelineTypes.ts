@@ -1,7 +1,7 @@
 // ChatClean (CCV2-120): shapes returned by the CRM API (api/v1/accounts/:id/crm/...).
 
 export type DealStatus = 'open' | 'won' | 'lost';
-export type StageType = 'initial' | 'regular' | 'won' | 'lost';
+export type StageType = 'initial' | 'custom' | 'won' | 'lost';
 
 export interface Stage {
   id: number;

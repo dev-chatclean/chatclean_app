@@ -37,6 +37,7 @@ import { createTypingIndicator } from '@chatwoot/utils';
 import { conversationActions } from '@/store/conversation/conversationActions';
 import { MentionUser } from './MentionUser';
 import { Agent } from '@/types';
+import { brandType, useBrandColors } from '@/theme/brand';
 
 type MessageTextInputProps = {
   maxLength: number;
@@ -46,6 +47,9 @@ type MessageTextInputProps = {
   iosStyle?: boolean;
   onExpand?: () => void;
   composer?: boolean;
+  // ChatClean (CCV2-117): bare field inside the Figma pill composer; the pill draws the frame
+  // and the note lock.
+  brand?: boolean;
 };
 type AgentSuggestion = Omit<Agent, 'id'> & Suggestion;
 
@@ -95,8 +99,10 @@ export const MessageTextInput = ({
   iosStyle = false,
   onExpand,
   composer = false,
+  brand = false,
 }: MessageTextInputProps) => {
   const tailwind = useTailwind();
+  const colors = useBrandColors();
   const dispatch = useAppDispatch();
   const { height: windowHeight } = useWindowDimensions();
   const iosMaxHeight = Math.max(124, Math.round(windowHeight * 0.4));
@@ -247,18 +253,20 @@ export const MessageTextInput = ({
         style={[
           composer
             ? tailwind.style('flex-1')
-            : iosStyle
-              ? tailwind.style(
-                  'flex-1 flex-row items-end rounded-[18px]',
-                  useLiquidGlass
-                    ? ''
-                    : isPrivateMessage
-                      ? 'bg-amber-100 border-[0.5px] border-amber-500'
-                      : 'bg-white border-[0.5px] border-blackA-A6',
-                )
-              : tailwind.style('flex-1 my-0.5'),
+            : brand
+              ? tailwind.style('flex-1 flex-row items-end')
+              : iosStyle
+                ? tailwind.style(
+                    'flex-1 flex-row items-end rounded-[18px]',
+                    useLiquidGlass
+                      ? ''
+                      : isPrivateMessage
+                        ? 'bg-amber-100 border-[0.5px] border-amber-500'
+                        : 'bg-white border-[0.5px] border-blackA-A6',
+                  )
+                : tailwind.style('flex-1 my-0.5'),
         ]}>
-        {iosStyle && !composer && useLiquidGlass ? (
+        {iosStyle && !composer && !brand && useLiquidGlass ? (
           <GlassView
             colorScheme={tailwind.isDark ? 'dark' : 'light'}
             glassEffectStyle="regular"
@@ -290,7 +298,7 @@ export const MessageTextInput = ({
           containerStyle={
             composer
               ? tailwind.style('flex-1 self-stretch')
-              : iosStyle
+              : brand || iosStyle
                 ? tailwind.style('flex-1')
                 : undefined
           }
@@ -301,23 +309,35 @@ export const MessageTextInput = ({
               ? tailwind.style(
                   'flex-1 px-4 pt-3 pb-3 text-[17px] leading-[22px] font-inter-normal-20 text-gray-950',
                 )
-              : iosStyle
+              : brand
                 ? [
-                    tailwind.style(
-                      'text-[17px] leading-[22px] font-inter-normal-20 text-gray-950',
-                      'pt-[7px] pb-[7px] pl-3.5 pr-1 min-h-9',
-                    ),
-                    { maxHeight: iosMaxHeight },
+                    brandType.body14,
+                    {
+                      minHeight: 36,
+                      maxHeight: 100,
+                      paddingTop: 8,
+                      paddingBottom: 8,
+                      paddingHorizontal: 4,
+                      color: colors.onSurface,
+                    },
                   ]
-                : tailwind.style(
-                    'text-base font-inter-normal-20 tracking-[0.24px] leading-[20px] android:leading-[18px]',
-                    'ml-[5px] mr-2 py-2 pl-3 pr-[36px] rounded-2xl text-gray-950',
-                    'min-h-9 max-h-[76px]',
-                    isPrivateMessage ? 'bg-amber-100' : 'bg-blackA-A4',
-                  ),
+                : iosStyle
+                  ? [
+                      tailwind.style(
+                        'text-[17px] leading-[22px] font-inter-normal-20 text-gray-950',
+                        'pt-[7px] pb-[7px] pl-3.5 pr-1 min-h-9',
+                      ),
+                      { maxHeight: iosMaxHeight },
+                    ]
+                  : tailwind.style(
+                      'text-base font-inter-normal-20 tracking-[0.24px] leading-[20px] android:leading-[18px]',
+                      'ml-[5px] mr-2 py-2 pl-3 pr-[36px] rounded-2xl text-gray-950',
+                      'min-h-9 max-h-[76px]',
+                      isPrivateMessage ? 'bg-amber-100' : 'bg-blackA-A4',
+                    ),
             // TODO: Try settings includeFontPadding to false and have a single lineHeight value of 20
           ]}
-          placeholderTextColor={tailwind.color('bg-gray-800')}
+          placeholderTextColor={brand ? colors.onSurfaceVariant : tailwind.color('bg-gray-800')}
           maxLength={maxLength}
           placeholder={
             isPrivateMessage
@@ -331,7 +351,7 @@ export const MessageTextInput = ({
           onFocus={handleOnFocus}
           onBlur={handleOnBlur}
         />
-        {iosStyle && !composer && onExpand ? (
+        {(iosStyle || brand) && !composer && onExpand ? (
           <Pressable
             hitSlop={5}
             onPress={onExpand}
@@ -341,7 +361,7 @@ export const MessageTextInput = ({
             <Icon size={20} icon={<ExpandComposeIcon />} />
           </Pressable>
         ) : null}
-        {iosStyle && !composer ? (
+        {iosStyle && !composer && !brand ? (
           <Pressable
             hitSlop={5}
             onPress={toggleReplyMode}
@@ -358,7 +378,7 @@ export const MessageTextInput = ({
           </Pressable>
         ) : null}
       </Animated.View>
-      {iosStyle ? null : (
+      {iosStyle || brand ? null : (
         <Animated.View
           style={[
             // Pre calculated value to position the lock

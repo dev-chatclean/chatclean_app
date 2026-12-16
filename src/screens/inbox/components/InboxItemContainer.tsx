@@ -21,6 +21,7 @@ import { StackActions, useNavigation } from '@react-navigation/native';
 import { useSplitView } from '@/navigation/split/SplitViewContext';
 import { SelectedRowBackground } from '@/navigation/split/SelectedRowBackground';
 import { conversationActions } from '@/store/conversation/conversationActions';
+import { useBrandColors } from '@/theme/brand';
 
 type InboxItemContainerProps = {
   item: Notification;
@@ -59,13 +60,10 @@ const DeleteComponent = React.memo(() => {
   );
 });
 
-// Horizontal margin of the card (mx-3 on both sides).
-const CARD_INSET = 24;
-
 export const InboxItemContainerComponent = (props: InboxItemContainerProps) => {
   const { index, item, openedRowIndex, nextConversationId } = props;
   const dispatch = useAppDispatch();
-  const tailwind = useTailwind();
+  const colors = useBrandColors();
   const listWidth = useContainerWidth();
 
   const navigation = useNavigation();
@@ -144,10 +142,11 @@ export const InboxItemContainerComponent = (props: InboxItemContainerProps) => {
   const notificationType = item.notificationType;
   const pushTitle = i18n.t(`NOTIFICATION.TYPES.${notificationType.toUpperCase()}`);
 
-  // ChatClean (CCV2-117): notifications are rounded cards, like the conversation list.
+  // ChatClean (CCV2-117): full-width Figma rows split by a hairline.
   return (
-    <Animated.View style={tailwind.style('mx-3 my-1 rounded-2xl overflow-hidden')}>
-      <ContainerWidthContext.Provider value={listWidth - CARD_INSET}>
+    <Animated.View
+      style={index ? { borderTopWidth: 1, borderTopColor: colors.outlineSoft } : undefined}>
+      <ContainerWidthContext.Provider value={listWidth}>
         <Swipeable
           spacing={27}
           leftElement={isRead ? <ReadComponent /> : <UnreadComponent />}
@@ -159,6 +158,8 @@ export const InboxItemContainerComponent = (props: InboxItemContainerProps) => {
           handlePress={onPressAction}
           triggerOverswipeOnFlick
           rightElementBgColor="bg-ruby-800"
+          cellBackgroundColor={colors.background}
+          pressedBackgroundColor={colors.surfaceContainer}
           {...{ index, openedRowIndex }}>
           <SelectedRowBackground
             selected={

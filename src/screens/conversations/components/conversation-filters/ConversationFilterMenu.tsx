@@ -44,7 +44,10 @@ const renderSection = ({ filterKey, title, options, selected, onSelect }: Sectio
   </DropdownMenu.Group>
 );
 
-export const ConversationFilterMenu = ({ children }: PropsWithChildren) => {
+export const ConversationFilterMenu = ({
+  children,
+  onSelectConversations,
+}: PropsWithChildren<{ onSelectConversations?: () => void }>) => {
   const dispatch = useAppDispatch();
   const filters = useAppSelector(selectFilters);
   const inboxes = useAppSelector(selectAllInboxes);
@@ -75,6 +78,15 @@ export const ConversationFilterMenu = ({ children }: PropsWithChildren) => {
         <View accessibilityRole="button">{children}</View>
       </DropdownMenu.Trigger>
       <DropdownMenu.Content>
+        {onSelectConversations ? (
+          <DropdownMenu.Group>
+            <DropdownMenu.Item key="select-conversations" onSelect={onSelectConversations}>
+              <DropdownMenu.ItemTitle>
+                {i18n.t('CONVERSATION.HEADER.SELECT_ITEMS')}
+              </DropdownMenu.ItemTitle>
+            </DropdownMenu.Item>
+          </DropdownMenu.Group>
+        ) : null}
         {renderSection({
           filterKey: 'assignee_type',
           title: i18n.t('CONVERSATION.FILTERS.ASSIGNEE_TYPE.TITLE'),

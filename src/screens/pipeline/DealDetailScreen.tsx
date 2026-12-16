@@ -1,21 +1,19 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StackActions, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 
-import { Icon } from '@/components-next';
-import { CloseIcon } from '@/svg-icons';
 import { useAppDispatch } from '@/hooks';
 import { conversationActions } from '@/store/conversation/conversationActions';
-import { useTailwind } from '@/theme/useTailwind';
+import { brandType, useBrandColors } from '@/theme/brand';
 import { showToast } from '@/utils/toastUtils';
 import i18n from '@/i18n';
 
 import { Chip, SectionLabel } from './components/Chip';
+import { PillButton, SheetFooter, SheetHeader } from './components/SheetParts';
 import { fetchDeal, fetchPipelines, serverMessage, updateDeal } from './pipelineService';
 import type { Deal, Stage } from './pipelineTypes';
 import {
-  BRAND_GREEN,
   DEFAULT_STAGE_COLOR,
   LOSS_REASONS,
   WIN_REASONS,
@@ -27,21 +25,40 @@ import {
 
 // ChatClean (CCV2-120): a deal's details, with the stage move the web does by drag and drop.
 // Closing stages ask for the reason the web asks for (required when the deal is lost).
+// ChatClean (CCV2-117): drawn as the Figma "Detalhes da oportunidade" modal.
 
 export type DealDetailParams = { dealId: number };
 
-const Row = ({ label, value }: { label: string; value: string }) => {
-  const tailwind = useTailwind();
+const Row = ({ label, children }: { label: string; children: React.ReactNode }) => {
+  const colors = useBrandColors();
   return (
-    <View style={tailwind.style('flex-row justify-between gap-4 py-2.5 border-b border-gray-100')}>
-      <Text style={tailwind.style('text-[14px] text-gray-700')}>{label}</Text>
-      <Text style={tailwind.style('flex-1 text-right text-[14px] text-gray-950')}>{value}</Text>
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 16,
+        paddingVertical: 12,
+        borderTopWidth: 1,
+        borderTopColor: colors.outline,
+      }}>
+      <Text style={[brandType.body14, { color: colors.onSurfaceVariant }]}>{label}</Text>
+      {children}
     </View>
   );
 };
 
+const RowValue = ({ text }: { text: string }) => {
+  const colors = useBrandColors();
+  return (
+    <Text style={[brandType.body14, { flex: 1, textAlign: 'right', color: colors.onSurface }]}>
+      {text}
+    </Text>
+  );
+};
+
 export const DealDetailScreen = () => {
-  const tailwind = useTailwind();
+  const colors = useBrandColors();
   const dispatch = useAppDispatch();
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
@@ -52,6 +69,7 @@ export const DealDetailScreen = () => {
   const [targetStageId, setTargetStageId] = useState(0);
   const [reason, setReason] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  const stagesRef = useRef<ScrollView>(null);
 
   const load = useCallback(async () => {
     const [loaded, pipelines] = await Promise.all([fetchDeal(dealId), fetchPipelines()]);
@@ -96,119 +114,184 @@ export const DealDetailScreen = () => {
     );
   };
 
+  const close = () => navigation.dispatch(StackActions.pop());
+  const lost = deal?.status === 'lost';
+  const statusLabel = deal ? i18n.t(`CHATCLEAN.PIPELINE.STATUS_${deal.status.toUpperCase()}`) : '';
+
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={tailwind.style('flex-1 bg-gray-50')}>
-      <View style={tailwind.style('h-14 flex-row items-center gap-1 px-1')}>
-        <Pressable
-          onPress={() => navigation.dispatch(StackActions.pop())}
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityLabel={i18n.t('CONVERSATION.COMPOSE.CLOSE')}
-          style={tailwind.style('h-12 w-12 items-center justify-center')}>
-          <Icon icon={<CloseIcon stroke={tailwind.color('text-gray-950')} />} size={24} />
-        </Pressable>
-        <Text
-          numberOfLines={1}
-          style={tailwind.style('flex-1 text-lg leading-6 font-inter-medium-24 text-gray-950')}>
-          {deal ? `${deal.display_name} · #${deal.number}` : ''}
-        </Text>
+    <SafeAreaView
+      edges={['top', 'left', 'right']}
+      style={{ flex: 1, backgroundColor: colors.background }}>
+      <View style={{ paddingHorizontal: 20, paddingTop: 20 }}>
+        <SheetHeader
+          icon="icon35"
+          title={deal?.display_name ?? ''}
+          titleExtra={deal ? `#${deal.number}` : undefined}
+          subtitle={
+            deal ? i18n.t(`CHATCLEAN.PIPELINE.DEAL_STATE.${deal.status.toUpperCase()}`) : undefined
+          }
+          subtitleColor={lost ? colors.lost : colors.primary}
+          onClose={close}
+        />
       </View>
 
       {!deal ? (
-        <ActivityIndicator style={tailwind.style('mt-10')} />
+        <ActivityIndicator color={colors.primary} style={{ marginTop: 40 }} />
       ) : (
         <>
-          <ScrollView contentContainerStyle={tailwind.style('px-4 pb-6 gap-6')}>
-            <View style={tailwind.style('rounded-2xl bg-white px-4 py-1')}>
-              <Row label={i18n.t('CHATCLEAN.PIPELINE.VALUE')} value={formatCurrency(deal.value)} />
-              <Row
-                label={i18n.t('CHATCLEAN.PIPELINE.STATUS')}
-                value={i18n.t(`CHATCLEAN.PIPELINE.STATUS_${deal.status.toUpperCase()}`)}
-              />
+          <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }}>
+            <View
+              style={{
+                borderRadius: 16,
+                paddingHorizontal: 16,
+                backgroundColor: colors.surfaceLow,
+              }}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  paddingVertical: 12,
+                }}>
+                <Text style={[brandType.body14, { color: colors.onSurfaceVariant }]}>
+                  {i18n.t('CHATCLEAN.PIPELINE.VALUE')}
+                </Text>
+                <Text style={[brandType.label16, { color: colors.primary }]}>
+                  {formatCurrency(deal.value)}
+                </Text>
+              </View>
+              <Row label={i18n.t('CHATCLEAN.PIPELINE.STATUS')}>
+                <View
+                  style={{
+                    height: 20,
+                    paddingHorizontal: 10,
+                    borderRadius: 999,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 6,
+                    backgroundColor: lost ? colors.errorContainer : colors.primaryContainer,
+                  }}>
+                  <View
+                    style={{
+                      width: 6,
+                      height: 6,
+                      borderRadius: 3,
+                      backgroundColor: lost ? colors.onErrorContainer : colors.primary,
+                    }}
+                  />
+                  <Text
+                    style={[
+                      brandType.label12,
+                      { color: lost ? colors.onErrorContainer : colors.primary },
+                    ]}>
+                    {statusLabel}
+                  </Text>
+                </View>
+              </Row>
               {deal.contact?.name ? (
-                <Row label={i18n.t('CHATCLEAN.PIPELINE.CONTACT')} value={deal.contact.name} />
+                <Row label={i18n.t('CHATCLEAN.PIPELINE.CONTACT')}>
+                  <RowValue text={deal.contact.name} />
+                </Row>
               ) : null}
               {deal.company ? (
-                <Row label={i18n.t('CHATCLEAN.PIPELINE.COMPANY')} value={deal.company.name} />
+                <Row label={i18n.t('CHATCLEAN.PIPELINE.COMPANY')}>
+                  <RowValue text={deal.company.name} />
+                </Row>
               ) : null}
-              <Row label={i18n.t('CHATCLEAN.PIPELINE.ASSIGNEE')} value={deal.assignee.name} />
+              <Row label={i18n.t('CHATCLEAN.PIPELINE.ASSIGNEE')}>
+                <RowValue text={deal.assignee.name} />
+              </Row>
               {deal.expected_close_date ? (
-                <Row
-                  label={i18n.t('CHATCLEAN.PIPELINE.EXPECTED_CLOSE')}
-                  value={formatDate(deal.expected_close_date)}
-                />
+                <Row label={i18n.t('CHATCLEAN.PIPELINE.EXPECTED_CLOSE')}>
+                  <RowValue text={formatDate(deal.expected_close_date)} />
+                </Row>
               ) : null}
-              <Row
-                label={i18n.t('CHATCLEAN.PIPELINE.CREATED_AT')}
-                value={formatSeconds(deal.created_at)}
-              />
+              <Row label={i18n.t('CHATCLEAN.PIPELINE.CREATED_AT')}>
+                <RowValue text={formatSeconds(deal.created_at)} />
+              </Row>
               {deal.next_activity ? (
-                <Row
-                  label={i18n.t('CHATCLEAN.PIPELINE.NEXT_ACTIVITY')}
-                  value={deal.next_activity.title}
-                />
+                <Row label={i18n.t('CHATCLEAN.PIPELINE.NEXT_ACTIVITY')}>
+                  <RowValue text={deal.next_activity.title} />
+                </Row>
               ) : null}
             </View>
 
             {deal.notes ? (
-              <View style={tailwind.style('gap-2.5')}>
+              <View style={{ gap: 8 }}>
                 <SectionLabel text={i18n.t('CHATCLEAN.PIPELINE.NOTES')} />
-                <Text style={tailwind.style('text-[15px] text-gray-950')}>{deal.notes}</Text>
+                <Text style={[brandType.body14, { color: colors.onSurface }]}>{deal.notes}</Text>
               </View>
             ) : null}
 
-            {deal.products.length > 0 && (
-              <View style={tailwind.style('gap-2.5')}>
+            {deal.products.length > 0 ? (
+              <View style={{ gap: 8 }}>
                 <SectionLabel text={i18n.t('CHATCLEAN.PIPELINE.PRODUCTS')} />
-                <View style={tailwind.style('rounded-2xl bg-white px-4 py-1')}>
-                  {deal.products.map(item => (
-                    <Row
+                <View
+                  style={{
+                    borderRadius: 16,
+                    paddingHorizontal: 16,
+                    paddingVertical: 4,
+                    backgroundColor: colors.surfaceLow,
+                  }}>
+                  {deal.products.map((item, index) => (
+                    <View
                       key={item.id}
-                      label={`${item.quantity}× ${item.name}`}
-                      value={formatCurrency(item.total)}
-                    />
+                      style={{
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                        gap: 16,
+                        paddingVertical: 10,
+                        borderTopWidth: index > 0 ? 1 : 0,
+                        borderTopColor: colors.outline,
+                      }}>
+                      <Text style={[brandType.body14, { flex: 1, color: colors.onSurfaceVariant }]}>
+                        {`${item.quantity}× ${item.name}`}
+                      </Text>
+                      <Text style={[brandType.label14, { color: colors.onSurface }]}>
+                        {formatCurrency(item.total)}
+                      </Text>
+                    </View>
                   ))}
                 </View>
               </View>
-            )}
-
-            {deal.conversation ? (
-              <Pressable
-                onPress={() => openConversation(deal.conversation!.display_id)}
-                style={tailwind.style('rounded-2xl bg-white p-4 flex-row items-center gap-2')}>
-                <Text style={tailwind.style('flex-1 text-[15px] text-gray-950')}>
-                  {i18n.t('CHATCLEAN.PIPELINE.OPEN_CONVERSATION', {
-                    id: deal.conversation.display_id,
-                    inbox: deal.conversation.inbox_name,
-                  })}
-                </Text>
-                <Text
-                  style={[tailwind.style('text-[15px] font-inter-580-24'), { color: BRAND_GREEN }]}>
-                  ›
-                </Text>
-              </Pressable>
             ) : null}
 
-            <View style={tailwind.style('gap-2.5')}>
+            <View style={{ gap: 8 }}>
               <SectionLabel text={i18n.t('CHATCLEAN.PIPELINE.MOVE_STAGE')} />
-              <View style={tailwind.style('flex-row flex-wrap gap-2')}>
+              <ScrollView
+                ref={stagesRef}
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                style={{ marginHorizontal: -20 }}
+                contentContainerStyle={{ gap: 8, paddingHorizontal: 20 }}>
                 {stages.map(stage => (
-                  <Chip
+                  <View
                     key={stage.id}
-                    label={stage.name}
-                    dotColor={stage.color || DEFAULT_STAGE_COLOR}
-                    selected={targetStageId === stage.id}
-                    onPress={() => {
-                      setTargetStageId(stage.id);
-                      setReason('');
-                    }}
-                  />
+                    onLayout={event => {
+                      // Bring the deal's current stage into view when the row first draws.
+                      if (stage.id === deal.stage_id) {
+                        stagesRef.current?.scrollTo({
+                          x: Math.max(0, event.nativeEvent.layout.x - 20),
+                          animated: false,
+                        });
+                      }
+                    }}>
+                    <Chip
+                      label={stage.name}
+                      dotColor={stage.color || DEFAULT_STAGE_COLOR}
+                      selected={targetStageId === stage.id}
+                      onPress={() => {
+                        setTargetStageId(stage.id);
+                        setReason('');
+                      }}
+                    />
+                  </View>
                 ))}
-              </View>
+              </ScrollView>
             </View>
 
-            {changed && isClosingStage(target) && (
-              <View style={tailwind.style('gap-2.5')}>
+            {changed && isClosingStage(target) ? (
+              <View style={{ gap: 8 }}>
                 <SectionLabel
                   text={i18n.t(
                     target?.stage_type === 'lost'
@@ -216,10 +299,11 @@ export const DealDetailScreen = () => {
                       : 'CHATCLEAN.PIPELINE.WIN_REASON',
                   )}
                 />
-                <View style={tailwind.style('flex-row flex-wrap gap-2')}>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                   {reasons.map(item => (
                     <Chip
                       key={item}
+                      tone="tonal"
                       label={i18n.t(`CHATCLEAN.PIPELINE.REASONS.${item.toUpperCase()}`)}
                       selected={reason === item}
                       onPress={() => setReason(item)}
@@ -227,33 +311,33 @@ export const DealDetailScreen = () => {
                   ))}
                 </View>
               </View>
-            )}
+            ) : null}
+
+            {deal.conversation ? (
+              <View style={{ flexDirection: 'row' }}>
+                <PillButton
+                  tone="tonal"
+                  icon="chat"
+                  label={i18n.t('CHATCLEAN.PIPELINE.OPEN_CONVERSATION', {
+                    id: deal.conversation.display_id,
+                    inbox: deal.conversation.inbox_name,
+                  })}
+                  onPress={() => openConversation(deal.conversation!.display_id)}
+                />
+              </View>
+            ) : null}
           </ScrollView>
 
-          {changed && (
-            <View
-              style={tailwind.style(
-                'px-4 pt-3 border-t border-t-blackA-A3 bg-white',
-                `pb-[${Math.max(insets.bottom, 12)}px]`,
-              )}>
-              <Pressable
+          {changed ? (
+            <SheetFooter bottom={insets.bottom}>
+              <PillButton
+                label={i18n.t('CHATCLEAN.PIPELINE.MOVE_TO', { stage: target?.name ?? '' })}
                 onPress={save}
                 disabled={!canSave}
-                accessibilityRole="button"
-                style={[
-                  tailwind.style('h-12 rounded-2xl items-center justify-center'),
-                  { backgroundColor: BRAND_GREEN, opacity: canSave ? 1 : 0.5 },
-                ]}>
-                {isSaving ? (
-                  <ActivityIndicator color="#FFFFFF" />
-                ) : (
-                  <Text style={tailwind.style('text-[15px] font-inter-580-24 text-white')}>
-                    {i18n.t('CHATCLEAN.PIPELINE.MOVE_TO', { stage: target?.name ?? '' })}
-                  </Text>
-                )}
-              </Pressable>
-            </View>
-          )}
+                loading={isSaving}
+              />
+            </SheetFooter>
+          ) : null}
         </>
       )}
     </SafeAreaView>

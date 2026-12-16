@@ -1,6 +1,6 @@
 import { useTailwind } from '@/theme/useTailwind';
 import React, { useEffect, useState } from 'react';
-import { Text } from 'react-native';
+import { StyleProp, Text, TextStyle } from 'react-native';
 
 import { NativeView } from '@/components-next/native-components';
 import { formatTimeToShortForm, formatRelativeTime } from '@/utils/dateTimeUtils';
@@ -13,9 +13,11 @@ const DAY_IN_MS = HOUR_IN_MS * 24;
 
 type LastActivityTimeProps = {
   timestamp: number;
+  // ChatClean (CCV2-117): the brand list passes its own type and colour.
+  style?: StyleProp<TextStyle>;
 };
 
-export const LastActivityTime = ({ timestamp }: LastActivityTimeProps) => {
+export const LastActivityTime = ({ timestamp, style }: LastActivityTimeProps) => {
   const tailwind = useTailwind();
   const iosText = useIOSListText();
   const [, setTick] = useState(0);
@@ -45,10 +47,13 @@ export const LastActivityTime = ({ timestamp }: LastActivityTimeProps) => {
   return (
     <NativeView>
       <Text
-        style={tailwind.style(
-          'text-sm font-inter-420-20 leading-[16px] tracking-[0.32px] text-gray-700',
-          iosText && IOS_LIST_TEXT.meta,
-        )}>
+        style={
+          style ??
+          tailwind.style(
+            'text-sm font-inter-420-20 leading-[16px] tracking-[0.32px] text-gray-700',
+            iosText && IOS_LIST_TEXT.meta,
+          )
+        }>
         {lastActivityTime}
       </Text>
     </NativeView>

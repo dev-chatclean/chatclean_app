@@ -16,6 +16,8 @@ import { Message } from '@/types';
 import { MessageComponent } from '../message-item/Message';
 import { useRefsContext } from '@/context';
 import { MESSAGE_TYPES } from '@/constants';
+import { Text, View } from 'react-native';
+import { brandType, useBrandColors } from '@/theme/brand';
 
 export type FlashListRenderProps = {
   item: { date: string } | Message;
@@ -26,19 +28,23 @@ const AnimatedFlashlist = Animated.createAnimatedComponent(FlashList<Message | {
 
 type DateSectionProps = { item: { date: string } };
 
+// ChatClean (CCV2-117): day separator as a small pill, as in the Figma chat.
 const DateSection = ({ item }: DateSectionProps) => {
-  const tailwind = useTailwind();
+  const colors = useBrandColors();
   return (
-    <Animated.View style={tailwind.style('flex flex-row justify-center items-center py-4')}>
-      <Animated.View style={tailwind.style('rounded-lg py-1 px-[7px] bg-blackA-A3')}>
-        <Animated.Text
-          style={tailwind.style(
-            'text-cxs font-inter-420-20 tracking-[0.32px] text-blackA-A11 leading-[15px]',
-          )}>
-          {item.date}
-        </Animated.Text>
-      </Animated.View>
-    </Animated.View>
+    <View style={{ alignItems: 'center', paddingTop: 16, paddingBottom: 4 }}>
+      <View
+        style={{
+          paddingVertical: 4,
+          paddingHorizontal: 12,
+          borderRadius: 999,
+          borderWidth: 1,
+          borderColor: colors.outlineStrong,
+          backgroundColor: colors.surfaceContainer,
+        }}>
+        <Text style={[brandType.label11, { color: colors.onSurfaceVariant }]}>{item.date}</Text>
+      </View>
+    </View>
   );
 };
 

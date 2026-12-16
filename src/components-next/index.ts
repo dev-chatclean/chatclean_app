@@ -9,3 +9,4 @@ export * from './action-tabs';
 export * from './no-network';
 export * from './verification-code';
 export * from './side-toolbar';
+export * from './brand';
