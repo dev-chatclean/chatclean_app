@@ -39,9 +39,16 @@ import { clearSelection } from '@/store/conversation/conversationSelectedSlice';
 import { runCallReadiness } from '@/screens/call/utils/callReadiness';
 import { RESULTS, checkNotifications, requestNotifications } from 'react-native-permissions';
 import { CustomTabBar } from './CustomTabBar';
+import { withTabSlide } from './withTabSlide';
 import { AppUpdateRequired } from '@/screens/app-update/AppUpdateRequired';
 
 const Tab = createBottomTabNavigator();
+
+// ChatClean (CCV2-131): each tab slides in from the side of the tab picked.
+const HomeTab = withTabSlide(HomeStack);
+const ConversationsTab = withTabSlide(ConversationStack);
+const PipelineTab = withTabSlide(PipelineStack);
+const SettingsTab = withTabSlide(SettingsStack);
 
 export const Tabs = () => {
   const tailwind = useTailwind();
@@ -168,19 +175,19 @@ export const Tabs = () => {
             : undefined
         }>
         {hasConversationPermission && (
-          <Tab.Screen name="Home" component={HomeStack} options={{ headerShown: false }} />
+          <Tab.Screen name="Home" component={HomeTab} options={{ headerShown: false }} />
         )}
         {hasConversationPermission && (
           <Tab.Screen
             name="Conversations"
             options={{ headerShown: false }}
-            component={ConversationStack}
+            component={ConversationsTab}
           />
         )}
         {hasConversationPermission && (
-          <Tab.Screen name="Pipeline" component={PipelineStack} options={{ headerShown: false }} />
+          <Tab.Screen name="Pipeline" component={PipelineTab} options={{ headerShown: false }} />
         )}
-        <Tab.Screen name="Settings" options={{ headerShown: false }} component={SettingsStack} />
+        <Tab.Screen name="Settings" options={{ headerShown: false }} component={SettingsTab} />
       </Tab.Navigator>
       <AppUpdateRequired />
     </SideToolbarProvider>
