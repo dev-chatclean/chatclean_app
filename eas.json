@@ -31,6 +31,14 @@
       "extends": "base",
       "channel": "production",
       "autoIncrement": true
+    },
+    "production-simulator": {
+      "extends": "base",
+      "channel": "production",
+      "environment": "production",
+      "ios": {
+        "simulator": true
+      }
     }
   },
   "submit": {
