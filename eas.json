@@ -38,6 +38,13 @@
       "android": {
         "serviceAccountKeyPath": "./.secrets/play-service-account.json",
         "track": "internal" // (enum: production, beta, alpha, internal)
+      },
+      "ios": {
+        "ascAppId": "6848673592",
+        "appleTeamId": "V2K92K43YF",
+        "ascApiKeyPath": "./.secrets/asc-api-key.p8",
+        "ascApiKeyIssuerId": "9bc11cf5-d3bd-465c-9891-02b1b4b0d9f6",
+        "ascApiKeyId": "H745CFJ76X"
       }
     }
   }
