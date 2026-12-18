@@ -28,6 +28,7 @@ import {
   ContactLabelActions,
   ContactPreviousConversations,
 } from './components';
+import { ContactBlockAction } from './components/ContactBlockAction';
 import { AttributeList } from '@/components-next';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { TabBarExcludedScreenParamList } from '@/navigation/tabs/AppTabs';
@@ -252,6 +253,7 @@ const ContactDetailsScreen = (props: ContactDetailsScreenProps) => {
           conversation={conversation}
           caller={{ name, phone: phoneNumber, avatar: thumbnail }}
         />
+        {contactId ? <ContactBlockAction key={contactId} contactId={contactId} /> : null}
         <Animated.View style={tailwind.style(isInContactPane || IOS_DESIGN ? 'pt-8' : 'pt-10')}>
           <AttributeList list={allDetails as AttributeListType[]} />
         </Animated.View>

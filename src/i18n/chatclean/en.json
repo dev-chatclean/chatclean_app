@@ -1,5 +1,32 @@
 {
   "CHATCLEAN": {
+    "MODERATION": {
+      "BLOCK": "Block contact",
+      "UNBLOCK": "Unblock contact",
+      "BLOCKED": "Contact blocked",
+      "UNBLOCKED": "Contact unblocked",
+      "RESTRICT": "Block this contact for your entire workspace? This applies in ChatClean only.",
+      "ALLOW": "Unblock this contact for everyone in your workspace?",
+      "RETRY": "Could not load. Tap to retry.",
+      "REPORT": "Report message",
+      "HINT": "Long press to report this message",
+      "CONFIRM": "Select a reason to share this message, its attachments and sender with your workspace administrators for review.",
+      "SPAM": "Spam or scam",
+      "ABUSE": "Abuse or offensive content",
+      "SENT": "Message reported to workspace administrators",
+      "QUEUE": "Reported messages",
+      "MORE": "Load more reports",
+      "PENDING": "Review reports from your workspace",
+      "INTERNAL": "Internal chat",
+      "CONVERSATION": "Conversation #%{id}",
+      "REMOVED": "This message is no longer available.",
+      "ATTACHMENT": "Open attachment %{number}",
+      "CONTACT": "View contact and blocking options",
+      "REVIEW": "Mark as reviewed",
+      "REVIEW_HINT": "Remove this report from the pending queue? This leaves the original message unchanged.",
+      "EMPTY": "No reports awaiting review",
+      "RESTRICTED": "Only workspace administrators can review reports."
+    },
     "TIME": {
       "NOW": "now",
       "AGO": "%{time} ago",
