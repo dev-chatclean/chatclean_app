@@ -352,6 +352,33 @@
     "FOLLOW_UP_FAILED": "Não foi possível enviar o pedido. Tente de novo."
   },
   "CHATCLEAN": {
+    "MODERATION": {
+      "BLOCK": "Bloquear contato",
+      "UNBLOCK": "Desbloquear contato",
+      "BLOCKED": "Contato bloqueado",
+      "UNBLOCKED": "Contato desbloqueado",
+      "RESTRICT": "Bloquear este contato para toda a equipe? O bloqueio vale apenas no ChatClean.",
+      "ALLOW": "Desbloquear este contato para toda a equipe?",
+      "RETRY": "Não foi possível carregar. Toque para tentar de novo.",
+      "REPORT": "Denunciar mensagem",
+      "HINT": "Mantenha pressionado para denunciar esta mensagem",
+      "CONFIRM": "Escolha o motivo da denúncia. Os administradores da empresa poderão ver esta mensagem, os anexos e o remetente para análise.",
+      "SPAM": "Spam ou golpe",
+      "ABUSE": "Abuso ou conteúdo ofensivo",
+      "SENT": "Denúncia enviada aos administradores da empresa",
+      "QUEUE": "Mensagens denunciadas",
+      "MORE": "Carregar mais denúncias",
+      "PENDING": "Analisar denúncias da equipe",
+      "INTERNAL": "Chat interno",
+      "CONVERSATION": "Conversa #%{id}",
+      "REMOVED": "Esta mensagem não está mais disponível.",
+      "ATTACHMENT": "Abrir anexo %{number}",
+      "CONTACT": "Ver contato e opções de bloqueio",
+      "REVIEW": "Marcar como analisada",
+      "REVIEW_HINT": "Retirar esta denúncia da fila de análise? A mensagem original será mantida.",
+      "EMPTY": "Nenhuma denúncia aguardando análise",
+      "RESTRICTED": "Apenas administradores da empresa podem analisar denúncias."
+    },
     "TIME": {
       "NOW": "agora",
       "AGO": "há %{time}",

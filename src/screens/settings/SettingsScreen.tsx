@@ -37,7 +37,8 @@ import { IOS_DESIGN, useHaptic, useIsSplitLayout, useTabBarHeight } from '@/util
 import { SettingsHeader } from './SettingsHeader';
 import { SettingsRow, SettingsSection } from './components/SettingsGroup';
 import { DebugActions } from './components/DebugActions';
-import { selectUser } from '@/store/auth/authSelectors';
+import { StackActions, useNavigation } from '@react-navigation/native';
+import { selectCurrentUserAccount, selectUser } from '@/store/auth/authSelectors';
 import { selectLocale } from '@/store/settings/settingsSelectors';
 import { settingsActions } from '@/store/settings/settingsActions';
 import { setLocale } from '@/store/settings/settingsSlice';
@@ -86,6 +87,8 @@ const SettingsScreen = () => {
   const dispatch = useAppDispatch();
   const tabBarHeight = useTabBarHeight();
   const profile = useProfileSection();
+  const navigation = useNavigation();
+  const isAdmin = useAppSelector(selectCurrentUserAccount)?.role === 'administrator';
 
   const [showWidget, toggleWidget] = useState(false);
   const user = useSelector(selectUser);
@@ -196,6 +199,14 @@ const SettingsScreen = () => {
           </SettingsSection>
         ) : null}
         <SettingsSection title={i18n.t('SETTINGS.SUPPORT')}>
+          {isAdmin && (
+            <SettingsRow
+              icon="messageAlert"
+              title={i18n.t('CHATCLEAN.MODERATION.QUEUE')}
+              subtitle={i18n.t('CHATCLEAN.MODERATION.PENDING')}
+              onPress={() => navigation.dispatch(StackActions.push('MessageReports'))}
+            />
+          )}
           <SettingsRow
             icon="icon40"
             title={i18n.t('SETTINGS.READ_DOCS')}

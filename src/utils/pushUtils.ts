@@ -102,6 +102,9 @@ export const findChatCleanLinkFromFCM = ({
     return;
   }
   const accountLink = `${installationUrl}/chatclean/accounts/${push.account_id}`;
+  if (push.type === 'message_report') {
+    return `${accountLink}/message_reports`;
+  }
   if (push.type === 'task_reminder') {
     return `${accountLink}/tasks`;
   }
@@ -114,13 +117,14 @@ export const findChatCleanLinkFromFCM = ({
 
 export type ChatCleanLinkRoute =
   | { name: 'Tasks' }
+  | { name: 'MessageReports' }
   | {
       name: 'InternalChatRoom';
       params: { chatId: number; title: string | null; isGroup: boolean };
     };
 
 const CHATCLEAN_PATH =
-  /^\/?chatclean\/accounts\/(\d+)\/(?:tasks|internal_chats\/(\d+))(?:\?(.*))?$/;
+  /^\/?chatclean\/accounts\/(\d+)\/(?:tasks|(message_reports)|internal_chats\/(\d+))(?:\?(.*))?$/;
 
 export const parseChatCleanPath = (
   path: string,
@@ -129,7 +133,10 @@ export const parseChatCleanPath = (
   if (!match) {
     return null;
   }
-  const [, accountId, chatId, queryString = ''] = match;
+  const [, accountId, reports, chatId, queryString = ''] = match;
+  if (reports) {
+    return { accountId: Number(accountId), route: { name: 'MessageReports' } };
+  }
   if (!chatId) {
     return { accountId: Number(accountId), route: { name: 'Tasks' } };
   }

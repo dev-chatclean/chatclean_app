@@ -42,6 +42,7 @@ import { inboxSupportsReplyTo, isAWhatsAppChannel } from '@/utils';
 import { MenuOption, MessageMenu } from '../message-menu';
 import { View, Text } from 'react-native';
 import { useContainerWidth } from '@/context';
+import { confirmReport } from '@/screens/moderation/messageReports';
 import { BrandIcon } from '@/components-next/brand';
 import { brandType, useBrandColors } from '@/theme/brand';
 import { useTargetMessageAnimation } from './useTargetMessageAnimation';
@@ -252,6 +253,7 @@ const MessageWrapper = ({
 };
 
 export const MessageComponent = (props: MessageComponentProps) => {
+  const tailwind = useTailwind();
   const dispatch = useAppDispatch();
   const { conversationId } = useChatWindowContext();
   const { item, currentUserId, isEmailInbox, isTargetMessage = false } = props;
@@ -386,6 +388,15 @@ export const MessageComponent = (props: MessageComponentProps) => {
         icon: <ReplyIcon />,
         handleOnPressMenuOption: () => handleQuoteReply(message),
         destructive: false,
+      });
+    }
+
+    if (!isFailedOrProcessing && !isMyMessage() && message.id > 0) {
+      menuOptions.push({
+        title: i18n.t('CHATCLEAN.MODERATION.REPORT'),
+        icon: <BrandIcon name="messageAlert" color={tailwind.color('text-red-700')!} />,
+        handleOnPressMenuOption: () => confirmReport({ conversationId }, message.id),
+        destructive: true,
       });
     }
 

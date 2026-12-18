@@ -9,6 +9,7 @@ import { selectUserId } from '@/store/auth/authSelectors';
 import { useTailwind } from '@/theme/useTailwind';
 import { INTERNAL_CHAT_MESSAGE, onChatcleanEvent } from '@/utils/chatcleanEvents';
 import i18n from '@/i18n';
+import { confirmReport } from '@/screens/moderation/messageReports';
 
 import {
   fetchInternalChatMessages,
@@ -92,7 +93,16 @@ export const InternalChatRoomScreen = () => {
     const mine = item.sender.id === userId;
     return (
       <View style={tailwind.style('px-4 py-1', mine ? 'items-end' : 'items-start')}>
-        <View
+        <Pressable
+          disabled={mine}
+          onLongPress={() => confirmReport({ chatId }, item.id)}
+          accessibilityHint={mine ? undefined : i18n.t('CHATCLEAN.MODERATION.HINT')}
+          accessibilityActions={
+            mine ? [] : [{ name: 'longpress', label: i18n.t('CHATCLEAN.MODERATION.REPORT') }]
+          }
+          onAccessibilityAction={() => {
+            if (!mine) confirmReport({ chatId }, item.id);
+          }}
           style={[
             tailwind.style('max-w-[82%] px-3.5 py-2.5 rounded-2xl gap-0.5'),
             mine ? { backgroundColor: BRAND_GREEN } : tailwind.style('bg-white'),
@@ -112,7 +122,7 @@ export const InternalChatRoomScreen = () => {
             )}>
             {time(item.created_at)}
           </Text>
-        </View>
+        </Pressable>
       </View>
     );
   };

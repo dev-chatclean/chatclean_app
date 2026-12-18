@@ -6,9 +6,23 @@ import type {
   ContactConversationAPIResponse,
   ContactConversationPayload,
 } from './contactTypes';
-import { transformConversation } from '@/utils/camelCaseKeys';
+import { transformContact, transformConversation } from '@/utils/camelCaseKeys';
 
 export class ContactService {
+  static async getContact(contactId: number) {
+    const { data } = await apiService.get<{ payload: unknown }>(`contacts/${contactId}`, {
+      params: { include_contact_inboxes: false },
+    });
+    return transformContact(data.payload);
+  }
+
+  static async setBlocked(contactId: number, blocked: boolean) {
+    const { data } = await apiService.put<{ payload: unknown }>(`contacts/${contactId}`, {
+      blocked,
+    });
+    return transformContact(data.payload);
+  }
+
   static async getContactLabels(payload: ContactLabelsPayload) {
     const { contactId } = payload;
     const response = await apiService.get<ContactLabelsAPIResponse>(`contacts/${contactId}/labels`);

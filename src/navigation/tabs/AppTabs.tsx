@@ -26,6 +26,7 @@ import TasksScreen from '@/screens/tasks/TasksScreen';
 import { ContactsScreen } from '@/screens/contacts/ContactsScreen';
 import TaskFormScreen, { type TaskFormParams } from '@/screens/tasks/TaskFormScreen';
 import InternalChatListScreen from '@/screens/internal-chat/InternalChatListScreen';
+import { MessageReportsScreen } from '@/screens/moderation/MessageReportsScreen';
 import InternalChatRoomScreen, {
   type InternalChatRoomParams,
 } from '@/screens/internal-chat/InternalChatRoomScreen';
@@ -86,6 +87,7 @@ export type TabBarExcludedScreenParamList = {
   Tasks: undefined;
   Contacts: undefined;
   TaskForm: TaskFormParams;
+  MessageReports: undefined;
   InternalChats: undefined;
   InternalChatRoom: InternalChatRoomParams;
   NewInternalChat: undefined;
@@ -188,6 +190,11 @@ export const AppTabs = () => {
             options={{ presentation: 'modal' }}
             name="TaskForm"
             component={TaskFormScreen}
+          />
+          <Stack.Screen
+            options={{ animation: 'slide_from_right' }}
+            name="MessageReports"
+            component={MessageReportsScreen}
           />
           <Stack.Screen
             options={{ animation: 'slide_from_right' }}
